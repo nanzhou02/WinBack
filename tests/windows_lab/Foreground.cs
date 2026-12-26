@@ -48,6 +48,7 @@ internal sealed class Foreground : Form
     System.Drawing.Point point;
     uint sequence;
     int samples, wrongFront, moved, clipboard, unknown, foreignEvents, lostFocus, inputErrors;
+    int targetPid, targetSamples;
     long maxGap;
 
     public Foreground() {
@@ -73,7 +74,10 @@ internal sealed class Foreground : Form
         while(measuring) {
             IntPtr current=Grant.GetForegroundWindow();
             if(current==IntPtr.Zero) unknown++;
-            if(current!=host) wrongFront++;
+            if(current!=host) {
+                wrongFront++;
+                if(Grant.Owner(current)==targetPid) targetSamples++;
+            }
             System.Drawing.Point position;
             if(!GetCursorPos(out position)) unknown++;
             else if(position!=point) moved++;
@@ -92,6 +96,7 @@ internal sealed class Foreground : Form
     }
 
     public int Measure(Grant target) {
+        targetPid=target.Pid;
         Show();
         Activate();
         input.Focus();
@@ -150,6 +155,7 @@ internal sealed class Foreground : Form
                 wrongFront+foreignEvents+lostFocus+inputErrors+moved+clipboard+unknown==0;
             Console.WriteLine(new JavaScriptSerializer().Serialize(new {
                 clean=clean, elapsed_ms=clock.ElapsedMilliseconds, samples=samples, max_gap_ms=maxGap,
+                target_samples=targetSamples,
                 foreground_mismatches=wrongFront, foreign_events=foreignEvents, lost_focus=lostFocus,
                 pointer_changes=moved, clipboard_changes=clipboard, unknown=unknown, input_errors=inputErrors,
                 sent=expected.Length, received=input.Text.Length, exact=matched

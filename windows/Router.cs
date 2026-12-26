@@ -229,7 +229,7 @@ internal static partial class WinBack
         CheckGrant(go);
         if (!go && p.op!="find") RequireWriteFocus();
         if(!go) {
-            string ticket=CanUseControls && p.op!="find"?Ticket(p,DateTime.UtcNow.AddSeconds(60).Ticks):null;
+            string ticket=g.CanAct && p.op!="find"?Ticket(p,DateTime.UtcNow.AddSeconds(60).Ticks):null;
             return new {ok=true,session=Location(),app=g.App,title=Clip(g.Title),route=p.route,
                 operation=p.op,target=p.target,control=p.row,x=p.x,y=p.y,endX=p.endX,endY=p.endY,width=p.w,height=p.h,
                 ticket=ticket,note="仅定位，未执行。操作前请核对账号、窗口和目标。凭据 60 秒有效。"};

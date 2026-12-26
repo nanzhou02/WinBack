@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -36,14 +37,22 @@ def exercise(app, slot, pid, result):
     require(view["pid"] == pid and not view["foreground_fallback"], "wrong target")
     sid = view["session"]
     controls = inventory(live, view)
+    if app.startswith("chrome"):
+        for _ in range(4):
+            if any(c["name"] == "WB entry" and "read" in c["actions"] for c in controls):
+                break
+            time.sleep(0.6)
+            controls = inventory(live, live.observe(sid))
     result["controls"] = len(controls)
     result["roles"] = dict(Counter(c["role"] for c in controls))
     result["actions"] = dict(Counter(a for c in controls for a in c["actions"]))
     result["dialog"] = any(w["dialog"] for w in view["windows"])
 
     def act(op, control, **args):
+        result["stage"] = "plan-" + op
         plan, binding = broker.prepare(dict(session=sid, op=op, ref=control["ref"], **args))
         require(plan["route"] == "uia" and not plan["submitted"], "expected pure UIA plan")
+        result["stage"] = "execute-" + op
         out = broker.execute(binding)
         require(out["submitted"] and (op == "click" or out["verified"]), "no readback")
         result.setdefault("submissions", []).append(op)
@@ -96,24 +105,10 @@ def exercise(app, slot, pid, result):
         content, expected = "WB-001", "已找到 WB-001"
     elif app.startswith("chrome"):
         entry, button = {"name": "WB entry"}, {"name": "WB apply"}
+        content, expected = "WB-17-中文", "Confirmed WB-17-中文"
         result["page"] = {
             x: sum(c["name"] == x for c in controls) for x in ["WB entry", "WB apply", "Waiting"]
         }
-        require(not probe["canAct"] and "Chrome" in view["write_block"], "no native UIA guard")
-        require(set(result["actions"]) <= {"read"}, "unsafe action advertised")
-        field = match(controls, "read", **entry)
-        require(live.observe(sid, field["ref"])["text"] == "WB-start", "readback failed")
-        result["readback"] = True
-        pin = broker._native("--slot", slot, "scope", "root", "-", "windows")["pin"]
-        for op, label in (("set", "WB entry"), ("click", "WB apply")):
-            try:
-                broker._native("--slot", slot, "scope", "root", pin, "auto", op, label)
-            except Refused as exc:
-                require(not exc.uncertain and "Chrome" in exc.reason, "unexpected refusal")
-            else:
-                raise RuntimeError("Chrome UIA proposal accepted")
-        result["outcome"] = "verified-read-and-block"
-        return
     else:
         content = "WB-17-中文\nline two"
     field = match(controls, "set", **entry)

@@ -5,6 +5,19 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using System.Windows.Automation;
+// Test-only provider. The Windows build dispatches via NoFocus.cs instead.
+internal static class NoFocus {
+ public static Action Bind(Grant g, AutomationElement e, string op, string text) {
+    object p;
+    switch(op) {
+      case "set": e.TryGetCurrentPattern(ValuePattern.Pattern,out p); return ()=>((ValuePattern)p).SetValue(text);
+      case "invoke": e.TryGetCurrentPattern(InvokePattern.Pattern,out p); return ((InvokePattern)p).Invoke;
+      case "select": e.TryGetCurrentPattern(SelectionItemPattern.Pattern,out p); return ((SelectionItemPattern)p).Select;
+      case "toggle": e.TryGetCurrentPattern(TogglePattern.Pattern,out p); return ((TogglePattern)p).Toggle;
+      default: throw new InvalidOperationException();
+    }
+ }
+}
 public static class Runner {
  static Type T=typeof(WinBack);
  public static bool Submitted => (bool)T.GetField("submitted",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
@@ -60,24 +73,6 @@ public static class Runner {
        !vision.GetProperty("captureTested").GetBoolean() && vision.GetProperty("wgcAvailable").ValueKind==JsonValueKind.Null,
        "probe does not claim an untested capture");
    var limited=Call("readonly",probe,true);
-   var chrome=Call("chrome",probe,true);
-   Check(!chrome.GetProperty("canAct").GetBoolean() && Has(chrome,"read") && !Has(chrome,"set")
-       && !Has(chrome,"click") && Count(chrome,"patterns","set")==1,"Chrome main desktop UIA read only");
-   Call("chrome",new[]{"read",readKey},true);
-   Call("chrome",new[]{"auto","set","#Query"},false,"Chrome");
-   Call("chrome",new[]{"set",readKey,"test"},false,"Chrome");
-   Call("chrome",new[]{"invoke",invokeKey},false,"Chrome");
-   var root=Call("chrome",new[]{"scope","root","-","windows"},true);
-   string pin=root.GetProperty("pin").GetString();
-   var rows=Call("chrome",new[]{"scope","root",pin,"scan"},true);
-   Check(!root.GetProperty("canAct").GetBoolean() &&
-       rows.GetProperty("result").GetProperty("controls").EnumerateArray()
-       .All(row=>row.GetProperty("actions").EnumerateArray().All(a=>a.GetString()=="read")),
-       "scoped Chrome has no writable controls");
-   Call("chrome",new[]{"scope","root",pin,"auto","click","#Search"},false,"Chrome");
-   Call("chrome",new[]{"scope","root",pin,"run","set","#Query","stale","test"},false,"Chrome");
-   var childChrome=Child("childchrome",probe,true);
-   Check(Has(childChrome,"set"),"isolated Chrome child keeps its own foreground policy");
    Check(!Has(limited,"set") && Has(limited,"find") && Has(limited,"read") && Count(limited,"eligible","invoke")==0 &&
        Count(limited,"patterns","invoke")==1 && !limited.GetProperty("canSee").GetBoolean(),"read-only permissions are not write capabilities");
    var privacy=Call("visionsecret",probe,true).GetProperty("vision");
@@ -346,7 +341,7 @@ public class Grant {
  }
  public Guid Id = mode=="changedgrant"?Guid.NewGuid():Guid.Empty;
 
- public string App=mode.EndsWith("chrome")?"ChRoMe":"mock",Title="demo"; public int Pid=1; public long Hwnd=999;
+ public string App="mock",Title="demo"; public int Pid=1; public long Hwnd=999;
  public bool CanAct=mode!="readonly";
  public bool CanSee=mode.Contains("vision");
  public bool CanClick=>mode.Contains("visionclick");

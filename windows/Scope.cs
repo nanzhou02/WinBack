@@ -85,7 +85,7 @@ internal static partial class WinBack
         Check(now.epoch==scoped.epoch && (after || now.pin==scoped.pin),"窗口列表、标题或目标已变化。");
     }
 
-    static void InvokeOwned(InvokePattern button) {
+    static void InvokeOwned(Action button) {
         if(scoped==null || child || !g.FollowDialogs) {button.Invoke();return;}
         // Some UIA providers wait synchronously for a modal to be dismissed.
         // Only a newly bound modal permits returning early. The pending call
@@ -151,7 +151,7 @@ internal static partial class WinBack
             Focus focus=Foreground();
             return new {ok=true,strictBackground=true,session=Location(),version=1,
                 grant=bound.epoch,pin=bound.pin,selected=bound.selected,current=bound.current,
-                windows=bound.windows,pid=g.Pid,program=g.App,canAct=CanUseControls,writeBlock=WriteBlock,canSee=g.CanSee,
+                windows=bound.windows,pid=g.Pid,program=g.App,canAct=g.CanAct,canSee=g.CanSee,
                 canClick=child && g.AllowChild && g.CanAct && g.CanSee && g.CanClick,
                 followWindows=g.FollowWindows,followDialogs=g.FollowDialogs,followTitle=g.FollowTitle,
                 foreground=new {focus.state,focus.allowed},result=result};

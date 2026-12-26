@@ -340,8 +340,6 @@ internal sealed class WinBackPanel : Form
         }
         TimeSpan left = new TimeSpan(Math.Max(0L, current.UntilTicks - DateTime.UtcNow.Ticks));
         string rights = current.CanAct ? "可操作控件" : "只读控件";
-        if(WinBack.ChromeOnMain(current,child || current.AllowChild))
-            rights="Chrome 主桌面只读（防抢焦点）";
         if (current.CanSee) rights += " · 窗口识别";
         if (current.CanClick) rights += " · 点击和拖动";
         if (current.AllowChild) rights += " · 已允许转发";

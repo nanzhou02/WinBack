@@ -291,8 +291,6 @@ class Panels:
             )
         }
         result.update(app=app, windows=len(row["windows"]), program=row["program"])
-        if row.get("writeBlock"):
-            result["write_block"] = row["writeBlock"]
         if label is not None:
             controls = self._scan(s, row)
             result["match"] = [
@@ -401,8 +399,6 @@ class Panels:
             foreground=row["foreground"],
             can_switch=row["followWindows"],
         )
-        if row.get("writeBlock"):
-            info["write_block"] = row["writeBlock"]
         if visual:
             require(info["visual_allowed"], "panel and application visual permission required")
             image = self._request(s, "image", pin=row["pin"])["result"]

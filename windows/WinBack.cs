@@ -96,7 +96,6 @@ internal static partial class WinBack
             var check = Pattern<TogglePattern>(element,TogglePattern.Pattern);
             if (check!=null) { row.actions.Add("toggle"); if (!aggregate) row.state=check.Current.ToggleState.ToString(); }
         }
-        if (!aggregate && ChromeOnMain(g,child)) row.actions.RemoveAll(action=>action!="read");
         return row;
     }
     sealed class Inventory
@@ -170,7 +169,6 @@ internal static partial class WinBack
         Check(row.key==source.key && row.enabled && !row.offscreen,"控件变化、禁用或不在可见区域，请手动检查。");
         Check(row.actions.Contains(op), "当前控件不支持此操作。不会改用模拟键鼠。");
         var e=row.element;
-        Action send;
         switch(op) {
             case "set":
                 if(scoped!=null)
@@ -179,22 +177,28 @@ internal static partial class WinBack
                 else Check(text!=null && text.Length<=1024 && !text.Contains("\n") && !text.Contains("\r"), "仅支持不超过 1024 个字符的单行非敏感文本。");
                 var v = Pattern<ValuePattern>(e,ValuePattern.Pattern);
                 Check(v!=null && !v.Current.IsReadOnly && !e.Current.IsPassword,"不可写入。");
-                send=delegate { v.SetValue(scoped==null ? text : text.Replace("\n","\r\n")); }; break;
+                if(scoped!=null) text=text.Replace("\n","\r\n");
+                break;
             case "invoke":
                 var button=Pattern<InvokePattern>(e,InvokePattern.Pattern);
                 Check(button!=null,"按钮不可用。");
-                send=delegate {InvokeOwned(button);}; break;
+                break;
             case "select":
                 var item=Pattern<SelectionItemPattern>(e,SelectionItemPattern.Pattern);
                 Check(item!=null && !item.Current.IsSelected,"选项不可用或已经选中。");
-                send=item.Select; break;
+                break;
             case "toggle":
                 var check=Pattern<TogglePattern>(e,TogglePattern.Pattern);
                 Check(check!=null && source.state==row.state && row.state==text,"必须提供最新状态 On、Off 或 Indeterminate，请重新检查。");
-                send=check.Toggle; break;
+                break;
             default: throw new InvalidOperationException("不支持的操作。");
         }
-        SubmitGuarded(delegate(Action confirm) { confirm(); send(); });
+        var send=NoFocus.Bind(g,e,op,text);
+        SubmitGuarded(delegate(Action confirm) {
+            confirm();
+            if(op=="invoke") InvokeOwned(send);
+            else send();
+        });
     }
     static void DemoOnly() {
         using (var p=Process.GetProcessById(g.Pid)) {
@@ -248,7 +252,7 @@ internal static partial class WinBack
         if (op=="demo") return Demo();
         if (op=="scan") {
             var scan=Scan();
-            return new {ok=true, app=g.App, title=Clip(g.Title), pid=g.Pid, canAct=CanUseControls, writeBlock=WriteBlock,
+            return new {ok=true, app=g.App, title=Clip(g.Title), pid=g.Pid, canAct=g.CanAct,
                 session=child?"child":"main", canSee=g.CanSee, canClick=child && g.CanClick && g.CanSee && g.CanAct,
                 partial=scan.partial, skipped=scan.skipped, controls=scan.rows};
         }
