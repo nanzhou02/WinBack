@@ -128,6 +128,11 @@ def exercise(app, slot, pid, result):
         result["page"] = {
             x: sum(c["name"] == x for c in controls) for x in ["WB entry", "WB apply", "Waiting"]
         }
+        if not result["page"]["WB apply"]:
+            pin = broker._native("--slot", slot, "scope", "root", "-", "windows")["pin"]
+            raw = broker._native("--slot", slot, "scope", "root", pin, "scan")["result"]["controls"]
+            result["raw"] = len(raw)
+            result["offscreen_fixture"] = sum(c["offscreen"] and c["name"].startswith("WB ") for c in raw)
     else:
         content = "WB-17-中文\nline two"
     field = match(controls, "set", **entry)

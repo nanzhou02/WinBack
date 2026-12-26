@@ -24,8 +24,8 @@ internal static class NativeEdit
     [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW",ExactSpelling=true,CharSet=CharSet.Unicode)]
     static extern IntPtr Replace(IntPtr h,uint op,IntPtr first,string text,uint flags,uint ms,out IntPtr result);
 
-    static void Need(bool ok) {
-        if(!ok) throw new InvalidOperationException("无法确认多行编辑框、文本、选区或窗口状态，已停止。");
+    static void Need(bool ok,[System.Runtime.CompilerServices.CallerLineNumber] int step=0) {
+        if(!ok) throw new InvalidOperationException("无法确认多行编辑框、文本、选区或窗口状态，已停止。检查点 "+step);
     }
     public static bool Supported(Grant grant,int handle) {
         var h=new IntPtr(handle);

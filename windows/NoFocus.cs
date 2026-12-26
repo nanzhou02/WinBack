@@ -120,12 +120,14 @@ internal static class NoFocus
             case "set":
                 var value=Pattern<Value>(target,10002);
                 Need(value!=null && value.IsReadOnly()==0);
-                send=delegate { value.SetValue(text); };
+                var textPattern=Pattern<Legacy>(target,10018);
+                send=delegate { textPattern.SetValue(text); };
                 break;
             case "invoke":
                 var button=Pattern<Button>(target,10000);
                 Need(button!=null);
-                send=button.Invoke;
+                var buttonPattern=Pattern<Legacy>(target,10018);
+                send=buttonPattern.DoDefaultAction;
                 break;
             case "select":
                 var item=Pattern<Item>(target,10010);
