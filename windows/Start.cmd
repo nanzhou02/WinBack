@@ -19,11 +19,11 @@ if errorlevel 1 goto failed
 if errorlevel 1 goto failed
 "%FX%\csc.exe" %FLAGS% /lib:"%FX%","%FX%\WPF" /target:winexe /main:WinBackPanel /r:System.Windows.Forms.dll /r:WindowsBase.dll /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:System.Web.Extensions.dll /r:System.Xml.dll /r:System.Web.dll /r:System.Drawing.dll /out:bin\Panel.exe Panel.cs Common.cs CheckPc.cs SessionGuard.cs Bridge.cs Capabilities.cs Scope.cs Router.cs Vision.cs Wgc.cs ChildClick.cs WinBack.cs
 if errorlevel 1 goto failed
-start "" "%CD%\bin\Panel.exe"
+if /i not "%~1"=="--build-only" start "" "%CD%\bin\Panel.exe"
 popd
 exit /b 0
 :failed
 echo Build failed. Close earlier WinBack windows and check the error above.
-pause
+if /i not "%~1"=="--build-only" pause
 popd
 exit /b 1

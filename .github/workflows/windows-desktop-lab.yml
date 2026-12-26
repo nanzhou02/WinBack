@@ -1,0 +1,23 @@
+name: Windows desktop lab
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build from source without opening a panel
+        shell: cmd
+        run: call windows\Start.cmd --build-only
+      - name: Require a disposable interactive session
+        shell: powershell
+        env:
+          WB_LAB: ${{ runner.environment }}
+        run: .\tests\windows_lab\preflight.ps1
