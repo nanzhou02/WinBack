@@ -30,7 +30,7 @@ internal static class Programs
             case "chrome-app":
                 path=Path.Combine(pf,@"Google\Chrome\Application\chrome.exe");
                 string url=new Uri(Path.Combine(lab,"winback.html")).AbsoluteUri;
-                args="--no-first-run --no-default-browser-check --disable-sync --force-renderer-accessibility " +
+                args="--no-first-run --no-default-browser-check --disable-sync --force-renderer-accessibility=complete " +
                     "--user-data-dir="+Quote(Path.Combine(lab,app))+" "+(app=="chrome" ? "" : "--app=")+Quote(url);
                 writable=true;
                 break;

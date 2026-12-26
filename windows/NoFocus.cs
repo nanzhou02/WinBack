@@ -60,7 +60,7 @@ internal static class NoFocus
     interface Button { void Invoke(); }
     [ComImport, Guid("828055ad-355b-4435-86d5-3b51c14a9b1b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface Legacy {
-        void Unused00();
+        void Select(int flags);
         void DoDefaultAction();
         void SetValue([MarshalAs(UnmanagedType.LPWStr)] string text);
     }
@@ -132,12 +132,14 @@ internal static class NoFocus
             case "select":
                 var item=Pattern<Item>(target,10010);
                 Need(item!=null && item.Selected()==0);
-                send=item.Select;
+                var choice=Pattern<Legacy>(target,10018);
+                send=delegate { choice.Select(2); }; // SELFLAG_TAKESELECTION, no SELFLAG_TAKEFOCUS
                 break;
             case "toggle":
                 var toggle=Pattern<Toggle>(target,10015);
                 Need(toggle!=null && ((ToggleState)toggle.CurrentState()).ToString()==text);
-                send=toggle.ToggleState;
+                var togglePattern=Pattern<Legacy>(target,10018);
+                send=togglePattern.DoDefaultAction;
                 break;
             default: throw new InvalidOperationException("不支持的控件操作。");
         }

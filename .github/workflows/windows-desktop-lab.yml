@@ -10,6 +10,10 @@ on:
         description: I accept the Microsoft 365 Apps license for Viewer Mode only on this disposable VM (requires packages)
         type: boolean
         default: false
+      switching:
+        description: Switch between two foreground editors, move the pointer and paste markers
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,6 +22,8 @@ jobs:
   desktop:
     runs-on: windows-2022
     timeout-minutes: 12
+    env:
+      WB_SWITCH: ${{ inputs.switching }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -49,7 +55,7 @@ jobs:
         timeout-minutes: 3
         env:
           WB_LAB: ${{ runner.environment }}
-        run: python -B tests/windows_lab/exercise.py chrome chrome-app
+        run: python -B tests/windows_lab/exercise.py chrome-app chrome
       - name: Test Windows controls
         if: ${{ !inputs.packages }}
         timeout-minutes: 2

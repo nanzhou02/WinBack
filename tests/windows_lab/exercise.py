@@ -149,6 +149,16 @@ def exercise(app, slot, pid, result):
         controls = inventory(live, live.observe(sid))
         require(any(c["name"] == expected for c in controls), "result label missing")
         result["response"] = True
+    if app.startswith("chrome"):
+        checkbox = match(controls, "toggle", name="WB ready")
+        act("toggle", checkbox)
+        controls = inventory(live, live.observe(sid))
+        require(match(controls, "toggle", name="WB ready")["checked"] is True, "toggle failed")
+        radio = match(controls, "select", name="WB south")
+        act("select", radio)
+        controls = inventory(live, live.observe(sid))
+        require(match(controls, "select", name="WB south")["selected"] is True, "radio failed")
+        result["form_controls"] = True
     result["outcome"] = "verified"
 
 

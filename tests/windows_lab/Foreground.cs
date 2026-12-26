@@ -41,6 +41,16 @@ internal sealed class Foreground : Form
 
     readonly TextBox input = new TextBox { Multiline=true, Dock=DockStyle.Fill };
     readonly StringBuilder expected = new StringBuilder();
+    readonly Form peer = new Form { Text="WinBack second foreground editor" };
+    readonly TextBox other = new TextBox { Multiline=true, Dock=DockStyle.Fill };
+    readonly StringBuilder second = new StringBuilder();
+    readonly object cursorGate=new object();
+    readonly bool switching=Environment.GetEnvironmentVariable("WB_SWITCH")=="true";
+    const string Marker="WB-paste";
+    bool changing, alternate;
+    int switches, pastes, letters;
+    IntPtr peerWindow;
+    long lastKey, maxKeyGap;
     readonly Stopwatch clock = new Stopwatch();
     readonly System.Windows.Forms.Timer keys = new System.Windows.Forms.Timer { Interval=45 };
     volatile bool stop, measuring;
@@ -54,18 +64,44 @@ internal sealed class Foreground : Form
     public Foreground() {
         Text="WinBack simulated foreground user";
         Controls.Add(input);
-        input.LostFocus += delegate { if(measuring) lostFocus++; };
+        peer.Controls.Add(other);
+        input.LostFocus += delegate { if(measuring && !changing) lostFocus++; };
+        other.LostFocus += delegate { if(measuring && !changing) lostFocus++; };
         keys.Tick += delegate {
-            if(!measuring || !input.Focused || Grant.GetForegroundWindow()!=host ||
+            var editor=alternate ? other : input;
+            var body=alternate ? second : expected;
+            if(!measuring || !editor.Focused || Grant.GetForegroundWindow()!=(alternate ? peerWindow : host) ||
                 lostFocus!=0 || foreignEvents!=0 || inputErrors!=0) return;
-            ushort code = (ushort)('a'+expected.Length%26);
+            if(switching && letters>=18*(switches+1) && editor.Text==body.ToString()) {
+                if(GetClipboardSequenceNumber()!=sequence) { inputErrors++; return; }
+                editor.Paste();
+                body.Append(Marker);
+                pastes++;
+                lock(cursorGate) {
+                    if(Cursor.Position!=point) { moved++; return; }
+                    point=editor.PointToScreen(new System.Drawing.Point(25+letters%137,35));
+                    Cursor.Position=point;
+                }
+                changing=true;
+                alternate=!alternate;
+                (alternate ? peer : (Form)this).Activate();
+                if(!(alternate ? other : input).Focus()) inputErrors++;
+                changing=false;
+                switches++;
+                return;
+            }
+            long now=clock.ElapsedMilliseconds;
+            if(lastKey>0) maxKeyGap=Math.Max(maxKeyGap,now-lastKey);
+            lastKey=now;
+            ushort code = (ushort)('a'+letters%26);
             Input down=new Input { type=1 };
             down.data.keyboard.scan=code;
             down.data.keyboard.flags=4; // KEYEVENTF_UNICODE
             Input up=down;
             up.data.keyboard.flags|=2;
             if(SendInput(2,new[]{down,up},Marshal.SizeOf(typeof(Input)))!=2) inputErrors++;
-            expected.Append((char)code);
+            body.Append((char)code);
+            letters++;
         };
     }
 
@@ -74,13 +110,15 @@ internal sealed class Foreground : Form
         while(measuring) {
             IntPtr current=Grant.GetForegroundWindow();
             if(current==IntPtr.Zero) unknown++;
-            if(current!=host) {
+            if(current!=host && (!switching || current!=peerWindow)) {
                 wrongFront++;
                 if(Grant.Owner(current)==targetPid) targetSamples++;
             }
             System.Drawing.Point position;
-            if(!GetCursorPos(out position)) unknown++;
-            else if(position!=point) moved++;
+            lock(cursorGate) {
+                if(!GetCursorPos(out position)) unknown++;
+                else if(position!=point) moved++;
+            }
             if(GetClipboardSequenceNumber()!=sequence) clipboard++;
             long now=clock.ElapsedMilliseconds;
             maxGap=Math.Max(maxGap,now-last);
@@ -97,6 +135,10 @@ internal sealed class Foreground : Form
 
     public int Measure(Grant target) {
         targetPid=target.Pid;
+        if(switching) {
+            peer.Show();
+            peerWindow=peer.Handle;
+        }
         Show();
         Activate();
         input.Focus();
@@ -104,7 +146,8 @@ internal sealed class Foreground : Form
         host=Handle;
         // Earlier typing can make Windows reject Activate() in the next case.
         // Establish the next baseline with a user click on our own edit only.
-        // No window promotion, mouse events or focus repair while measuring.
+        // No promotion or focus repair while measuring. Switching mode only
+        // switches among the two known editors in response to scripted input.
         if(!input.Focused || Grant.GetForegroundWindow()!=host) {
             TopMost=true;
             Pump(250);
@@ -124,11 +167,11 @@ internal sealed class Foreground : Form
         if(!input.Focused || Grant.GetForegroundWindow()!=host)
             throw new InvalidOperationException("test foreground unavailable");
         // A synthetic marker is created on this disposable VM before sampling.
-        Clipboard.SetText("winback-lab-marker");
+        Clipboard.SetText(Marker);
         sequence=GetClipboardSequenceNumber();
         if(sequence==0 || !GetCursorPos(out point)) throw new InvalidOperationException("no baseline");
         Notice notice=delegate(IntPtr hook, uint id, IntPtr window, int obj, int child, uint thread, uint time) {
-            if(measuring && window!=host) foreignEvents++;
+            if(measuring && window!=host && (!switching || window!=peerWindow)) foreignEvents++;
         };
         IntPtr events=SetWinEventHook(3,3,IntPtr.Zero,notice,0,0,0); // EVENT_SYSTEM_FOREGROUND
         if(events==IntPtr.Zero) throw new InvalidOperationException("foreground events unavailable");
@@ -152,21 +195,23 @@ internal sealed class Foreground : Form
             Pump(150);
             measuring=false;
             monitor.Join();
-            bool matched=input.Text==expected.ToString();
-            bool clean=stop && matched && expected.Length>=10 && samples>10 &&
+            bool matched=input.Text==expected.ToString() && other.Text==second.ToString();
+            bool clean=stop && matched && letters>=10 && samples>10 && (!switching || switches>=1) &&
                 wrongFront+foreignEvents+lostFocus+inputErrors+moved+clipboard+unknown==0;
             Console.WriteLine(new JavaScriptSerializer().Serialize(new {
                 clean=clean, elapsed_ms=clock.ElapsedMilliseconds, samples=samples, max_gap_ms=maxGap,
                 target_samples=targetSamples,
                 foreground_mismatches=wrongFront, foreign_events=foreignEvents, lost_focus=lostFocus,
                 pointer_changes=moved, clipboard_changes=clipboard, unknown=unknown, input_errors=inputErrors,
-                sent=expected.Length, received=input.Text.Length, exact=matched
+                switching=switching, switches=switches, marker_pastes=pastes, key_events=letters, max_key_gap_ms=maxKeyGap,
+                sent=expected.Length+second.Length, received=input.Text.Length+other.Text.Length, exact=matched
             }));
             return clean ? 0 : 1;
         } finally {
             measuring=false;
             keys.Stop();
             UnhookWinEvent(events);
+            peer.Dispose();
             GC.KeepAlive(notice);
         }
     }
