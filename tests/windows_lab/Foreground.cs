@@ -203,13 +203,12 @@ internal sealed class Foreground : Form
             string marker=null;
             object related=null;
             if(acknowledged && app=="wechat") {
-                string diagnostic=new QtProbe().Run(target);
                 // A Qt settings sheet can be a second, independent top-level.
                 // Count only this synthetic instance; never capture its pixels.
                 var windows=Grant.Windows().Where(w=>w.Pid==target.Pid &&
                     w.Started==target.Started && w.ValidWindow()).ToArray();
                 related=new {
-                    diagnostic=diagnostic, count=windows.Length, original=windows.Any(w=>w.Hwnd==target.Hwnd),
+                    count=windows.Length, original=windows.Any(w=>w.Hwnd==target.Hwnd),
                     proxy=windows.Count(w=>w.Title.ToLowerInvariant().Contains("proxy")),
                     settings=windows.Count(w=>w.Title.ToLowerInvariant().Contains("settings")),
                     enabled=Grant.IsWindowEnabled(new IntPtr(target.Hwnd))
