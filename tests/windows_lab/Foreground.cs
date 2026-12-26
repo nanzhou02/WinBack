@@ -38,6 +38,7 @@ internal sealed class Foreground : Form
     [DllImport("user32.dll")] static extern bool GetCursorPos(out System.Drawing.Point position);
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(System.Drawing.Point position);
     [DllImport("user32.dll")] static extern uint SendInput(uint count, Input[] inputs, int size);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
 
     // This strip belongs to the simulated user. It never takes keyboard focus.
     // Count delivery, including double-clicks, rather than trusting SendInput.
@@ -190,6 +191,54 @@ internal sealed class Foreground : Form
         do { Application.DoEvents(); Thread.Sleep(5); } while(until.ElapsedMilliseconds<ms);
     }
 
+    // Negative controls run AFTER the positive measurement has been sealed
+    // and all simulated typing has stopped. Only the disposable Weixin suite
+    // can request these fixed operations, with no caller-supplied HWND.
+    static bool Request(string expected) {
+        string command=null;
+        var reader=new Thread(delegate() {command=Console.ReadLine();}) { IsBackground=true };
+        reader.Start();
+        var until=Stopwatch.StartNew();
+        while(!reader.Join(5) && until.ElapsedMilliseconds<20000) Pump(10);
+        return !reader.IsAlive && command==expected;
+    }
+
+    bool TestUserControl(Grant target) {
+        var pad=alternate ? secondPad : firstPad;
+        if(!Request("hold") || !target.ValidWindow() || target.App!="Weixin" ||
+            target.ClassName!="Qt51514QWindowIcon" || !pad.Matched ||
+            Grant.GetForegroundWindow()!=pad.Parent.Handle || WindowFromPoint(Cursor.Position)!=pad.Handle)
+            return false;
+        var press=new Input();
+        var release=new Input();
+        press.data.mouse.flags=2;
+        release.data.mouse.flags=4;
+        pad.sent++;
+        pad.Capture=true;
+        bool released=false;
+        try {
+            if(!pad.Capture || SendInput(1,new[]{press},Marshal.SizeOf(typeof(Input)))!=1) return false;
+            Pump(150);
+            if(pad.down!=pad.sent || pad.down!=pad.up+1 || !pad.Capture) return false;
+            Console.WriteLine("HELD");
+            if(!Request("release") || !pad.Capture || Grant.GetForegroundWindow()!=pad.Parent.Handle)
+                return false;
+        } finally {
+            released=SendInput(1,new[]{release},Marshal.SizeOf(typeof(Input)))==1;
+            Pump(150);
+            pad.Capture=false;
+        }
+        if(!released || !pad.Matched || Cursor.Position!=point) return false;
+        Console.WriteLine("RELEASED");
+        var h=new IntPtr(target.Hwnd);
+        if(!Request("take") || !target.ValidWindow() || Grant.GetForegroundWindow()!=pad.Parent.Handle ||
+            !SetForegroundWindow(h)) return false;
+        Pump(300);
+        if(Grant.GetForegroundWindow()!=h) return false;
+        Console.WriteLine("TAKEN");
+        return Request("done") && target.ValidWindow() && Grant.GetForegroundWindow()==h;
+    }
+
     public void Establish() {
         if(switching && !peer.Visible) {
             peer.Show();
@@ -290,6 +339,8 @@ internal sealed class Foreground : Form
                 office_marker=marker,
                 sent=expected.Length+second.Length, received=input.Text.Length+other.Text.Length, exact=matched
             }));
+            if(clean && simulateClicks && app=="wechat-click")
+                return TestUserControl(target) ? 0 : 2;
             return clean ? 0 : 1;
         } finally {
             measuring=false;

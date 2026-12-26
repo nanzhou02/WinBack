@@ -159,6 +159,56 @@ def weixin_navigation(call, sid, view, inventory, result):
     result.update(goal_verified=True, outcome="verified", stage="complete")
 
 
+def weixin_user_control(host, slot, pid, result):
+    """Separate controls. Neither refusal is a successful submission."""
+    app = "wechat-click"
+    name = "Network proxy settings"
+    backend = Windows(grants={app: slot})
+    svc = Service(backend)
+    call = svc.call
+    view = call("winback_open", dict(app=app))["observation"]
+    sid = view["session"]
+    require(view["pid"] == pid, "wrong test client")
+    checks = result["user_control"] = {}
+
+    def request(command, expected):
+        host.stdin.write(command + "\n")
+        host.stdin.flush()
+        require(host.stdout.readline().strip() == expected, "failed test gesture " + command)
+
+    def denied(invoke, reason):
+        try:
+            invoke()
+        except Refused as exc:
+            require(not exc.uncertain and reason in exc.reason, "unexpected refusal " + exc.reason)
+            return True
+        raise RuntimeError("unexpected Weixin submission")
+
+    for test in ("hold", "take"):
+        intent = call("winback_plan", dict(session=sid, op="click", target=name))
+        bound = svc.pending[-1]
+        require(intent["plan"]["provider"] == WEIXIN_PROVIDER, "wrong control plan")
+        request(test, "HELD" if test == "hold" else "TAKEN")
+
+        def execute():
+            return call("winback_execute", dict(ticket=intent["ticket"]))
+
+        checks[test] = denied(execute, "鼠标正被占用" if test == "hold" else "focus policy")
+        checks[test + "_spent"] = denied(execute, "already spent")
+        if test == "hold":
+            request("release", "RELEASED")
+        else:
+            # The broker refused before native dispatch. Check the original,
+            # unused native plan independently while the user owns Weixin.
+            checks["native_take"] = denied(
+                lambda: backend._native("--slot", slot, "scope", "root", bound.pin, "run", *bound.args),
+                "前台",
+            )
+        controls = call("winback_observe", dict(session=sid))["observation"]["controls"]
+        require([r["name"] for r in controls if "click" in r["actions"]] == [name], "page changed")
+        checks[test + "_unchanged"] = True
+
+
 def exercise(app, slot, pid, result):
     visual = {app} if app == "powerpoint" else set()
     call = Service(Windows(grants={app: slot}, agents={app}, visual=visual)).call
@@ -399,7 +449,19 @@ def run(app):
                     and result.get("viewer_banner")
                 ):
                     result["outcome"] = "verified"
-            host.wait(10)
+            if app == "wechat-click" and result["foreground"]["clean"]:
+                try:
+                    if result["outcome"] == "verified":
+                        weixin_user_control(host, slot, int(pid), result)
+                except (Refused, RuntimeError) as exc:
+                    result["issue"] = str(exc)
+                finally:
+                    if host.poll() is None:
+                        host.stdin.write("done\n")
+                        host.stdin.flush()
+            status = host.wait(10)
+            if status and not result.get("issue"):
+                result["issue"] = "test host returned " + str(status)
     return result
 
 

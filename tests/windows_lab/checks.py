@@ -94,6 +94,9 @@ def check(row, switching):
     require(row["outcome"] == "verified" and row["can_act"], "effect not verified")
     if app in WEIXIN_CLICK:
         f = row["foreground"]
+        guards = ("hold", "hold_spent", "hold_unchanged", "take", "take_spent",
+                  "native_take", "take_unchanged")
+        require(all(row["user_control"][k] is True for k in guards), "lost a user-control guard")
         require(
             f["wrong_clicks"] == 0
             and 0 < f["task_clicks"] < f["click_attempts"] == f["click_down"] == f["click_up"],

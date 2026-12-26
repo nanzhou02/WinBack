@@ -178,8 +178,6 @@ internal static partial class WinBack
     }
     static void Act(Row source,string op,string text,string before=null) {
         CheckGrant(true);
-        Check(source.weixinPage==null && source.actions.Contains(op),
-            "此控件不能直接操作。微信登录页导航需要先使用 auto click 核对目标。");
         Row row=Describe(source.element);
         Check(row.key==source.key && row.nativeEdit==source.nativeEdit && row.enabled && !row.offscreen,
             "控件变化、禁用或不在可见区域，请手动检查。");
@@ -292,6 +290,7 @@ internal static partial class WinBack
         Check(op=="read" || !inventory.partial,"控件列表不完整，已停止操作。");
         Row target=Unique(inventory,args[1]);
         if (op=="read") return new {ok=true, value=Read(target)};
+        Check(!inventory.weixinRestricted,"微信登录页导航需要先使用 auto click 核对目标。");
         Act(target,op,args.Length==3 ? args[2] : null);
         return new {ok=true, submitted=true, note="已发出操作，尚未验证结果。重新 scan 核对，勿盲目重试。"};
     }

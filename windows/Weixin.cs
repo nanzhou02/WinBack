@@ -36,9 +36,12 @@ internal static partial class WinBack
     // button in unrelated windows must never select this provider.
     static void RestrictWeixin(Inventory inv) {
         var rows=inv.rows;
-        if(!rows.Any(r=>ProxyLabel(r) || TransferLabel(r) ||
-            r.name=="Scan to log in" || r.name=="扫码登录" ||
-            r.name=="Use proxy" || r.name=="使用代理")) return;
+        // A chat message whose text happens to match one of these names
+        // does not turn a signed-in window into the login screen.
+        if(!rows.Any(r=>(r.type=="Button" && (ProxyLabel(r) || TransferLabel(r))) ||
+            (r.type=="CheckBox" && (r.name=="Use proxy" || r.name=="使用代理"))) &&
+            !(rows.Any(r=>r.type=="Text" && (r.name=="Scan to log in" || r.name=="扫码登录")) &&
+              rows.Any(r=>r.type=="Button" && (r.name=="QR Code" || r.name=="二维码")))) return;
         inv.weixinRestricted=true;
         var buttons=rows.Where(r=>r.type=="Button" && r.actions.Contains("invoke")).ToList();
         foreach(var row in rows) row.actions.RemoveAll(a=>a!="read");
@@ -75,12 +78,29 @@ internal static partial class WinBack
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h,out Rectangle rect);
     [DllImport("user32.dll")] static extern IntPtr ChildWindowFromPointEx(IntPtr h,Point point,uint flags);
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+    [StructLayout(LayoutKind.Sequential)]
+    struct GuiState {
+        public int size,flags;
+        public IntPtr active,focus,capture,menu,move,caret;
+        public Rectangle caretBounds;
+    }
+    [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint thread,ref GuiState info);
     [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW")]
     static extern IntPtr SendWeixinButton(IntPtr h,uint msg,IntPtr w,IntPtr l,uint flags,uint timeout,out IntPtr result);
 
     sealed class ButtonBinding {
         internal string signature;
         internal IntPtr position;
+    }
+
+    static bool PointerAvailable() {
+        var state=new GuiState {size=Marshal.SizeOf(typeof(GuiState))};
+        // Respect an in-progress drag, menu, window move or mouse capture,
+        // including a capture that outlives a physical button press.
+        return GetGUIThreadInfo(0,ref state) && state.active!=IntPtr.Zero &&
+            state.capture==IntPtr.Zero && state.menu==IntPtr.Zero && state.move==IntPtr.Zero &&
+            (state.flags & 0x1E)==0 && GetAsyncKeyState(1)>=0 && GetAsyncKeyState(2)>=0 &&
+            GetAsyncKeyState(4)>=0 && GetAsyncKeyState(5)>=0 && GetAsyncKeyState(6)>=0;
     }
 
     static ButtonBinding WeixinButton(Row row,Inventory inv) {
@@ -123,8 +143,7 @@ internal static partial class WinBack
             var bound=WeixinButton(live,inv);
             Check(bound.signature==p.signature,"按钮位置或页面已变化，请重新扫描。");
             var h=new IntPtr(g.Hwnd);
-            Check(GetAsyncKeyState(1)>=0 && GetAsyncKeyState(2)>=0 && GetAsyncKeyState(4)>=0,
-                "鼠标按键正被占用，已停止后台点击。");
+            Check(PointerAvailable(),"鼠标正被占用或无法核实，已停止后台点击。");
             confirm();
             IntPtr unused;
             bool down=SendWeixinButton(h,0x0201,new IntPtr(1),bound.position,0x23,800,out unused)!=IntPtr.Zero;
