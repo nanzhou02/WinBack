@@ -39,4 +39,4 @@
 
 只想停用 Skill 时，移出项目内的 `.agents/skills/winback` 目录即可。若另行登记过 MCP，需要按[接入诊断](.agents/skills/winback/references/setup.md)单独移除。不要删除其他技能或已有配置。
 
-[WinBack 使用说明](README.md) · [Windows 操作边界](windows/README.md) · [多窗口说明](windows/TASKS.md) · [现有 Windows 实测](tests/WINDOWS.md) · [微信实测范围](tests/WEIXIN.md)
+[WinBack 使用说明](README.md) · [Windows 操作边界](windows/README.md) · [多窗口说明](windows/TASKS.md) · [Windows 上的 Codex 实测](tests/WINDOWS-AGENT.md) · [Windows 基线](tests/WINDOWS.md) · [微信实测范围](tests/WEIXIN.md)

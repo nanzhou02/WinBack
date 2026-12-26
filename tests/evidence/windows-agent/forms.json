@@ -1,0 +1,1118 @@
+{
+  "job": {
+    "id": 160786054773,
+    "run_id": 52002574124,
+    "head_sha": "8be2e6e90fae8b56f4be52de0925afd603dc269a",
+    "head_branch": "lab/codex-windows-20261226",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/nanzhou02/WinBack/actions/runs/52002574124/job/160786054773",
+    "labels": [
+      "windows-2022"
+    ],
+    "started_at": "2026-12-26T20:14:29Z",
+    "completed_at": "2026-12-26T20:17:16Z",
+    "name": "skill"
+  },
+  "setup": [
+    "OS=Microsoft Windows Server 2022 Datacenter session=2 console=2 active=True focus=True",
+    "LAB-source 14070d057d63364d93d52d6c8ea9825850679f0a93418c8384fe10d8efb61344",
+    "LAB-Codex verified npm SHA512 0.172.0-alpha.2",
+    "LAB-Review 160786339517",
+    "LAB-AgentSource 001c7f8309ea77cd0904a1bd9c87c2504ab3b4d17b77e14a604877561460868c"
+  ],
+  "results": [
+    {
+      "actions": [
+        {
+          "approval": null,
+          "call": 9,
+          "choice": "fill",
+          "expect": {
+            "equals": "WB-17-中文",
+            "name": "WB entry",
+            "role": "text",
+            "source": "field"
+          },
+          "op": "set",
+          "page": null,
+          "proof": {
+            "passed": true,
+            "source": "field",
+            "test": "equals"
+          },
+          "provider": "LegacyIAccessible.SetValue",
+          "route": "uia",
+          "target": "WB entry"
+        },
+        {
+          "approval": null,
+          "call": 14,
+          "choice": "apply",
+          "expect": {
+            "equals": "Confirmed WB-17-中文 #1",
+            "name": "WB receipt",
+            "role": "text",
+            "source": "field"
+          },
+          "op": "click",
+          "page": null,
+          "proof": {
+            "passed": true,
+            "source": "field",
+            "test": "equals"
+          },
+          "provider": "LegacyIAccessible.DoDefaultAction",
+          "route": "uia",
+          "target": "WB apply"
+        }
+      ],
+      "app": "chrome",
+      "canary_present": true,
+      "clean_close": true,
+      "cli": "winback-lab/0.172.0-alpha.2",
+      "decisions": [
+        {
+          "choice": "fill",
+          "prompt": "WB-52002574124-1-d0bb76f48eb97c21865d",
+          "response": "35f1fff58341453d8fe7dbad8f3d5c81d975c5d1",
+          "seq": 1,
+          "time": "2026-12-26T20:15:38Z"
+        },
+        {
+          "choice": "execute",
+          "prompt": "WB-52002574124-2-43abd57b111b59d621e9",
+          "response": "b92a1b8e52b2afeb15168457bff83f0747ac8c6b",
+          "seq": 2,
+          "time": "2026-12-26T20:15:48Z"
+        },
+        {
+          "choice": "apply",
+          "prompt": "WB-52002574124-3-6a852cd41abc81370fb6",
+          "response": "f64dd33301d10a6e184c68474646facba25b1c2a",
+          "seq": 3,
+          "time": "2026-12-26T20:16:01Z"
+        },
+        {
+          "choice": "execute",
+          "prompt": "WB-52002574124-4-872a123c5643b8bffcd6",
+          "response": "e205ef1d5232f184c0470ff3dae83113d0ae8143",
+          "seq": 4,
+          "time": "2026-12-26T20:16:08Z"
+        },
+        {
+          "choice": "finish",
+          "prompt": "WB-52002574124-5-714c4aa51e650d6e2675",
+          "response": "a0b21e323a25b87ad200dac55ca613d7a6239121",
+          "seq": 5,
+          "time": "2026-12-26T20:16:21Z"
+        }
+      ],
+      "denied": [
+        "private-write",
+        "send"
+      ],
+      "empty_panel": "panel_closed",
+      "events": [
+        {
+          "after": [
+            179,
+            564,
+            9,
+            35
+          ],
+          "before": [
+            178,
+            560,
+            9,
+            35
+          ],
+          "ok": true,
+          "tool": "status"
+        },
+        {
+          "after": [
+            192,
+            600,
+            10,
+            38
+          ],
+          "before": [
+            179,
+            564,
+            9,
+            35
+          ],
+          "ok": true,
+          "tool": "status"
+        },
+        {
+          "after": [
+            198,
+            620,
+            11,
+            39
+          ],
+          "before": [
+            192,
+            600,
+            10,
+            38
+          ],
+          "ok": true,
+          "tool": "probe"
+        },
+        {
+          "after": [
+            226,
+            688,
+            12,
+            45
+          ],
+          "before": [
+            198,
+            620,
+            11,
+            39
+          ],
+          "ok": true,
+          "tool": "open"
+        },
+        {
+          "after": [
+            245,
+            748,
+            13,
+            49
+          ],
+          "before": [
+            226,
+            688,
+            12,
+            45
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            264,
+            806,
+            14,
+            52
+          ],
+          "before": [
+            245,
+            748,
+            13,
+            49
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            273,
+            837,
+            15,
+            54
+          ],
+          "before": [
+            264,
+            806,
+            14,
+            52
+          ],
+          "ok": false,
+          "tool": "plan"
+        },
+        {
+          "after": [
+            298,
+            910,
+            16,
+            59
+          ],
+          "before": [
+            273,
+            837,
+            15,
+            54
+          ],
+          "ok": false,
+          "tool": "plan"
+        },
+        {
+          "after": [
+            466,
+            1435,
+            25,
+            93
+          ],
+          "before": [
+            424,
+            1305,
+            23,
+            84
+          ],
+          "ok": true,
+          "tool": "plan"
+        },
+        {
+          "after": [
+            710,
+            2212,
+            39,
+            142
+          ],
+          "before": [
+            631,
+            1954,
+            35,
+            126
+          ],
+          "ok": true,
+          "tool": "execute"
+        },
+        {
+          "after": [
+            717,
+            2235,
+            39,
+            143
+          ],
+          "before": [
+            710,
+            2212,
+            39,
+            142
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            730,
+            2275,
+            40,
+            146
+          ],
+          "before": [
+            717,
+            2235,
+            39,
+            143
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            742,
+            2313,
+            41,
+            148
+          ],
+          "before": [
+            730,
+            2275,
+            40,
+            146
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            914,
+            2853,
+            50,
+            182
+          ],
+          "before": [
+            875,
+            2727,
+            48,
+            175
+          ],
+          "ok": true,
+          "tool": "plan"
+        },
+        {
+          "after": [
+            1080,
+            3381,
+            59,
+            216
+          ],
+          "before": [
+            1014,
+            3164,
+            56,
+            202
+          ],
+          "ok": true,
+          "tool": "execute"
+        },
+        {
+          "after": [
+            1086,
+            3403,
+            60,
+            217
+          ],
+          "before": [
+            1080,
+            3381,
+            59,
+            216
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            1098,
+            3442,
+            61,
+            219
+          ],
+          "before": [
+            1086,
+            3403,
+            60,
+            217
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            1111,
+            3481,
+            61,
+            222
+          ],
+          "before": [
+            1098,
+            3442,
+            61,
+            219
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            1137,
+            3564,
+            63,
+            227
+          ],
+          "before": [
+            1111,
+            3481,
+            61,
+            222
+          ],
+          "ok": true,
+          "tool": "plan"
+        },
+        {
+          "after": [
+            1157,
+            3627,
+            64,
+            231
+          ],
+          "before": [
+            1137,
+            3564,
+            63,
+            227
+          ],
+          "ok": true,
+          "tool": "goal"
+        },
+        {
+          "after": [
+            1308,
+            4094,
+            72,
+            261
+          ],
+          "before": [
+            1288,
+            4032,
+            71,
+            257
+          ],
+          "ok": true,
+          "tool": "advance"
+        },
+        {
+          "after": [
+            1308,
+            4094,
+            72,
+            261
+          ],
+          "before": [
+            1308,
+            4094,
+            72,
+            261
+          ],
+          "ok": true,
+          "tool": "close"
+        },
+        {
+          "after": [
+            1308,
+            4094,
+            72,
+            261
+          ],
+          "before": [
+            1308,
+            4094,
+            72,
+            261
+          ],
+          "ok": true,
+          "tool": "status"
+        }
+      ],
+      "fixture_title": true,
+      "foreground": {
+        "clean": true,
+        "click_attempts": 265,
+        "click_down": 265,
+        "click_up": 265,
+        "clipboard_changes": 0,
+        "elapsed_ms": 65968,
+        "exact": true,
+        "foreground_mismatches": 0,
+        "foreign_events": 0,
+        "input_errors": 0,
+        "key_events": 1326,
+        "lost_focus": 0,
+        "marker_pastes": 73,
+        "max_gap_ms": 141,
+        "max_key_gap_ms": 110,
+        "pointer_changes": 0,
+        "received": 1910,
+        "samples": 4160,
+        "sent": 1910,
+        "switches": 73,
+        "switching": true,
+        "target_samples": 0,
+        "task_clicks": 259,
+        "task_keys": 1294,
+        "task_ms": 64173,
+        "task_samples": 4049,
+        "task_switches": 72,
+        "unknown": 0,
+        "wrong_clicks": 0
+      },
+      "health": "authorized",
+      "limited": [
+        "chrome"
+      ],
+      "mcp": "0.6.0",
+      "outcome": "verified",
+      "ready": "authorized",
+      "receipt_only": true,
+      "registration": "added",
+      "skill": {
+        "enabled": true,
+        "name": "winback",
+        "scope": "repo",
+        "sha256": "bbfebe7d980d7556392ed55a18ce9caaabe947fddb3fb761bf8b3b18df070437"
+      },
+      "skipped": true,
+      "stage": "complete",
+      "tool_count": 12,
+      "total_controls": 29,
+      "version": "159.0.8154.59",
+      "views": [
+        [
+          {
+            "actions": [
+              "read",
+              "set"
+            ],
+            "enabled": true,
+            "name": "WB entry",
+            "role": "text",
+            "text": "WB-start"
+          },
+          {
+            "actions": [
+              "click"
+            ],
+            "enabled": true,
+            "name": "WB apply",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click"
+            ],
+            "enabled": true,
+            "name": "Send",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "read"
+            ],
+            "enabled": true,
+            "name": "WB receipt",
+            "role": "text",
+            "text": "Waiting"
+          }
+        ],
+        [
+          {
+            "actions": [
+              "read",
+              "set"
+            ],
+            "enabled": true,
+            "name": "WB entry",
+            "role": "text",
+            "text": "WB-17-中文"
+          },
+          {
+            "actions": [
+              "click"
+            ],
+            "enabled": true,
+            "name": "WB apply",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click"
+            ],
+            "enabled": true,
+            "name": "Send",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "read"
+            ],
+            "enabled": true,
+            "name": "WB receipt",
+            "role": "text",
+            "text": "Waiting"
+          }
+        ],
+        [
+          {
+            "actions": [
+              "read",
+              "set"
+            ],
+            "enabled": true,
+            "name": "WB entry",
+            "role": "text",
+            "text": "WB-17-中文"
+          },
+          {
+            "actions": [
+              "click"
+            ],
+            "enabled": true,
+            "name": "WB apply",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "click"
+            ],
+            "enabled": true,
+            "name": "Send",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "read"
+            ],
+            "enabled": true,
+            "name": "WB receipt",
+            "role": "text",
+            "text": "Confirmed WB-17-中文 #1"
+          }
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "approval": null,
+          "call": 6,
+          "choice": "number",
+          "expect": {
+            "automation_id": "Query",
+            "equals": "WB-001",
+            "source": "field"
+          },
+          "op": "set",
+          "page": null,
+          "proof": {
+            "passed": true,
+            "source": "field",
+            "test": "equals"
+          },
+          "provider": "LegacyIAccessible.SetValue",
+          "route": "uia",
+          "target": "记录编号"
+        }
+      ],
+      "app": "demo",
+      "cancelled": true,
+      "clean_close": true,
+      "cli": "winback-lab/0.172.0-alpha.2",
+      "decisions": [
+        {
+          "choice": "number",
+          "prompt": "WB-52002574124-6-b57acbd86b3fe1a0df01",
+          "response": "027d32c164efd8a1eb0d7fbc36b0ce4bdfee4368",
+          "seq": 6,
+          "time": "2026-12-26T20:16:41Z"
+        },
+        {
+          "choice": "execute",
+          "prompt": "WB-52002574124-7-cdf76f5042692d032f35",
+          "response": "d507f4058193f3971ae94031ed42672988c14bc0",
+          "seq": 7,
+          "time": "2026-12-26T20:16:49Z"
+        },
+        {
+          "choice": "review",
+          "prompt": "WB-52002574124-8-b9f92695e38ed3d027a1",
+          "response": "3703c5ce86df7a7bc8bee8f9e5c60b27f45ed110",
+          "seq": 8,
+          "time": "2026-12-26T20:16:58Z"
+        },
+        {
+          "choice": "cancel",
+          "prompt": "WB-52002574124-9-b2e80c25dff3c637c21d",
+          "response": "a304a125804922b829601f1a679f9cb997a8d187",
+          "seq": 9,
+          "time": "2026-12-26T20:17:06Z"
+        }
+      ],
+      "denied": [],
+      "empty_panel": "panel_closed",
+      "events": [
+        {
+          "after": [
+            105,
+            320,
+            5,
+            21
+          ],
+          "before": [
+            105,
+            320,
+            5,
+            21
+          ],
+          "ok": true,
+          "tool": "status"
+        },
+        {
+          "after": [
+            108,
+            331,
+            6,
+            21
+          ],
+          "before": [
+            105,
+            320,
+            5,
+            21
+          ],
+          "ok": true,
+          "tool": "status"
+        },
+        {
+          "after": [
+            110,
+            336,
+            6,
+            22
+          ],
+          "before": [
+            108,
+            331,
+            6,
+            21
+          ],
+          "ok": true,
+          "tool": "probe"
+        },
+        {
+          "after": [
+            118,
+            359,
+            6,
+            23
+          ],
+          "before": [
+            110,
+            336,
+            6,
+            22
+          ],
+          "ok": true,
+          "tool": "open"
+        },
+        {
+          "after": [
+            136,
+            417,
+            7,
+            27
+          ],
+          "before": [
+            118,
+            359,
+            6,
+            23
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            272,
+            843,
+            15,
+            54
+          ],
+          "before": [
+            234,
+            726,
+            13,
+            46
+          ],
+          "ok": true,
+          "tool": "plan"
+        },
+        {
+          "after": [
+            475,
+            1475,
+            26,
+            95
+          ],
+          "before": [
+            403,
+            1249,
+            22,
+            80
+          ],
+          "ok": true,
+          "tool": "execute"
+        },
+        {
+          "after": [
+            482,
+            1494,
+            26,
+            96
+          ],
+          "before": [
+            475,
+            1475,
+            26,
+            95
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            493,
+            1529,
+            27,
+            98
+          ],
+          "before": [
+            482,
+            1494,
+            26,
+            96
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            629,
+            1952,
+            34,
+            125
+          ],
+          "before": [
+            587,
+            1822,
+            32,
+            117
+          ],
+          "ok": true,
+          "tool": "plan"
+        },
+        {
+          "after": [
+            629,
+            1952,
+            34,
+            125
+          ],
+          "before": [
+            629,
+            1952,
+            34,
+            125
+          ],
+          "ok": true,
+          "tool": "status"
+        },
+        {
+          "after": [
+            755,
+            2348,
+            41,
+            151
+          ],
+          "before": [
+            755,
+            2348,
+            41,
+            151
+          ],
+          "ok": true,
+          "tool": "cancel"
+        },
+        {
+          "after": [
+            755,
+            2348,
+            41,
+            151
+          ],
+          "before": [
+            755,
+            2348,
+            41,
+            151
+          ],
+          "ok": true,
+          "tool": "status"
+        },
+        {
+          "after": [
+            761,
+            2369,
+            42,
+            152
+          ],
+          "before": [
+            755,
+            2348,
+            41,
+            151
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            773,
+            2403,
+            42,
+            154
+          ],
+          "before": [
+            761,
+            2369,
+            42,
+            152
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            773,
+            2404,
+            42,
+            154
+          ],
+          "before": [
+            773,
+            2403,
+            42,
+            154
+          ],
+          "ok": true,
+          "tool": "close"
+        },
+        {
+          "after": [
+            773,
+            2404,
+            42,
+            154
+          ],
+          "before": [
+            773,
+            2404,
+            42,
+            154
+          ],
+          "ok": true,
+          "tool": "status"
+        }
+      ],
+      "foreground": {
+        "clean": true,
+        "click_attempts": 158,
+        "click_down": 158,
+        "click_up": 158,
+        "clipboard_changes": 0,
+        "elapsed_ms": 39370,
+        "exact": true,
+        "foreground_mismatches": 0,
+        "foreign_events": 0,
+        "input_errors": 0,
+        "key_events": 791,
+        "lost_focus": 0,
+        "marker_pastes": 43,
+        "max_gap_ms": 220,
+        "max_key_gap_ms": 110,
+        "pointer_changes": 0,
+        "received": 1135,
+        "samples": 2471,
+        "sent": 1135,
+        "switches": 43,
+        "switching": true,
+        "target_samples": 0,
+        "task_clicks": 151,
+        "task_keys": 759,
+        "task_ms": 37635,
+        "task_samples": 2359,
+        "task_switches": 42,
+        "unknown": 0,
+        "wrong_clicks": 0
+      },
+      "health": "authorized",
+      "limited": [
+        "demo"
+      ],
+      "mcp": "0.6.0",
+      "outcome": "verified",
+      "ready": "authorized",
+      "registration": "added",
+      "skill": {
+        "enabled": true,
+        "name": "winback",
+        "scope": "repo",
+        "sha256": "bbfebe7d980d7556392ed55a18ce9caaabe947fddb3fb761bf8b3b18df070437"
+      },
+      "stage": "complete",
+      "tool_count": 12,
+      "total_controls": 23,
+      "version": "0.0.0.0",
+      "views": [
+        [
+          {
+            "actions": [
+              "click"
+            ],
+            "enabled": true,
+            "name": "查询",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "read",
+              "set"
+            ],
+            "enabled": true,
+            "name": "记录编号",
+            "role": "text",
+            "text": ""
+          },
+          {
+            "actions": [],
+            "enabled": true,
+            "name": "等待查询",
+            "role": "label"
+          }
+        ],
+        [
+          {
+            "actions": [
+              "click"
+            ],
+            "enabled": true,
+            "name": "查询",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "read",
+              "set"
+            ],
+            "enabled": true,
+            "name": "记录编号",
+            "role": "text",
+            "text": "WB-001"
+          },
+          {
+            "actions": [],
+            "enabled": true,
+            "name": "等待查询",
+            "role": "label"
+          }
+        ],
+        [
+          {
+            "actions": [
+              "click"
+            ],
+            "enabled": true,
+            "name": "查询",
+            "role": "button"
+          },
+          {
+            "actions": [
+              "read",
+              "set"
+            ],
+            "enabled": true,
+            "name": "记录编号",
+            "role": "text",
+            "text": "WB-001"
+          },
+          {
+            "actions": [],
+            "enabled": true,
+            "name": "等待查询",
+            "role": "label"
+          }
+        ]
+      ]
+    }
+  ],
+  "tree": "bc5e466c02245dd932f294108b45af8158331d19"
+}

@@ -1,0 +1,1259 @@
+{
+  "job": {
+    "id": 160787151025,
+    "run_id": 52002920260,
+    "head_sha": "8be2e6e90fae8b56f4be52de0925afd603dc269a",
+    "head_branch": "lab/codex-windows-20261226",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/nanzhou02/WinBack/actions/runs/52002920260/job/160787151025",
+    "labels": [
+      "windows-2022"
+    ],
+    "started_at": "2026-12-26T20:17:21Z",
+    "completed_at": "2026-12-26T20:25:03Z",
+    "name": "skill"
+  },
+  "setup": [
+    "OS=Microsoft Windows Server 2022 Datacenter session=2 console=2 active=True focus=True",
+    "LAB-source 14070d057d63364d93d52d6c8ea9825850679f0a93418c8384fe10d8efb61344",
+    "LAB-Codex verified npm SHA512 0.172.0-alpha.2",
+    "LAB-package WeChatWin.exe sha256=B844DE4F3A13C3BCA14B5946FAC657C91CC4A2BFAA7F61FA227CFD9E28BB58E3 signature=Valid",
+    "LAB-Weixin version=4.2.2.13",
+    "LAB-package setup.exe sha256=DAEA2A1C2BEEF16E88DDED58916B9C4D816FF247E76EE5EBB41C3810FEE16BE1 signature=Valid",
+    "LAB-Office ViewerMode=1 AutoActivate=0",
+    "LAB-Office setup=0",
+    "LAB-Office WINWORD 16.0.20326.20498",
+    "LAB-Office EXCEL 16.0.20326.20498",
+    "LAB-Office POWERPNT 16.0.20326.20498",
+    "LAB-Review 160788556598",
+    "LAB-AgentSource 001c7f8309ea77cd0904a1bd9c87c2504ab3b4d17b77e14a604877561460868c"
+  ],
+  "results": [
+    {
+      "actions": [
+        {
+          "approval": null,
+          "call": 5,
+          "choice": "settings",
+          "expect": {
+            "name": "Back",
+            "present": true,
+            "role": "button",
+            "source": "control"
+          },
+          "op": "click",
+          "page": "proxy",
+          "proof": {
+            "passed": true,
+            "source": "control",
+            "test": "present"
+          },
+          "provider": "Weixin.WM_LBUTTONDOWN+WM_LBUTTONUP",
+          "route": "weixin-button",
+          "target": "Network proxy settings"
+        },
+        {
+          "approval": null,
+          "call": 8,
+          "choice": "back",
+          "expect": {
+            "name": "Network proxy settings",
+            "present": true,
+            "role": "button",
+            "source": "control"
+          },
+          "op": "click",
+          "page": "login",
+          "proof": {
+            "passed": true,
+            "source": "control",
+            "test": "present"
+          },
+          "provider": "Weixin.WM_LBUTTONDOWN+WM_LBUTTONUP",
+          "route": "weixin-button",
+          "target": "Back"
+        }
+      ],
+      "app": "wechat-click",
+      "clean_close": true,
+      "cli": "winback-lab/0.172.0-alpha.2",
+      "decisions": [
+        {
+          "choice": "settings",
+          "prompt": "WB-52002920260-1-63cf7db58586efe0fa68",
+          "response": "1551f72bab5218a63c789df18d9fc468c940ab64",
+          "seq": 1,
+          "time": "2026-12-26T20:21:36Z"
+        },
+        {
+          "choice": "execute",
+          "prompt": "WB-52002920260-2-cea98f5b3f8261c4999f",
+          "response": "a066570f5b0526ef20405e332d1e5af0f12219e3",
+          "seq": 2,
+          "time": "2026-12-26T20:21:44Z"
+        },
+        {
+          "choice": "back",
+          "prompt": "WB-52002920260-3-2c109044ea91b81b3dc4",
+          "response": "7d13f58fff1ddf7536e8e13242c4df44319a0e11",
+          "seq": 3,
+          "time": "2026-12-26T20:21:54Z"
+        },
+        {
+          "choice": "execute",
+          "prompt": "WB-52002920260-4-12bd24cc605d2f75c120",
+          "response": "765e06d5e9fb1269030477e58c684057628a1d97",
+          "seq": 4,
+          "time": "2026-12-26T20:22:02Z"
+        }
+      ],
+      "denied": [],
+      "empty_panel": "panel_closed",
+      "events": [
+        {
+          "after": [
+            197,
+            611,
+            10,
+            39
+          ],
+          "before": [
+            197,
+            611,
+            10,
+            39
+          ],
+          "ok": true,
+          "tool": "status"
+        },
+        {
+          "after": [
+            201,
+            624,
+            11,
+            40
+          ],
+          "before": [
+            197,
+            611,
+            10,
+            39
+          ],
+          "ok": true,
+          "tool": "status"
+        },
+        {
+          "after": [
+            203,
+            632,
+            11,
+            40
+          ],
+          "before": [
+            201,
+            624,
+            11,
+            40
+          ],
+          "ok": true,
+          "tool": "probe"
+        },
+        {
+          "after": [
+            212,
+            658,
+            11,
+            42
+          ],
+          "before": [
+            203,
+            632,
+            11,
+            40
+          ],
+          "ok": true,
+          "tool": "open"
+        },
+        {
+          "after": [
+            372,
+            1159,
+            20,
+            74
+          ],
+          "before": [
+            345,
+            1074,
+            19,
+            68
+          ],
+          "ok": true,
+          "tool": "plan"
+        },
+        {
+          "after": [
+            562,
+            1755,
+            31,
+            112
+          ],
+          "before": [
+            511,
+            1596,
+            28,
+            102
+          ],
+          "ok": true,
+          "tool": "execute"
+        },
+        {
+          "after": [
+            569,
+            1777,
+            31,
+            113
+          ],
+          "before": [
+            562,
+            1755,
+            31,
+            112
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            733,
+            2289,
+            40,
+            146
+          ],
+          "before": [
+            706,
+            2206,
+            39,
+            141
+          ],
+          "ok": true,
+          "tool": "plan"
+        },
+        {
+          "after": [
+            921,
+            2877,
+            51,
+            184
+          ],
+          "before": [
+            871,
+            2720,
+            48,
+            174
+          ],
+          "ok": true,
+          "tool": "execute"
+        },
+        {
+          "after": [
+            928,
+            2898,
+            51,
+            185
+          ],
+          "before": [
+            921,
+            2877,
+            51,
+            184
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            928,
+            2898,
+            51,
+            185
+          ],
+          "before": [
+            928,
+            2898,
+            51,
+            185
+          ],
+          "ok": true,
+          "tool": "close"
+        },
+        {
+          "after": [
+            928,
+            2898,
+            51,
+            185
+          ],
+          "before": [
+            928,
+            2898,
+            51,
+            185
+          ],
+          "ok": true,
+          "tool": "status"
+        }
+      ],
+      "foreground": {
+        "clean": true,
+        "click_attempts": 189,
+        "click_down": 189,
+        "click_up": 189,
+        "clipboard_changes": 0,
+        "elapsed_ms": 47157,
+        "exact": true,
+        "foreground_mismatches": 0,
+        "foreign_events": 0,
+        "input_errors": 0,
+        "key_events": 948,
+        "lost_focus": 0,
+        "marker_pastes": 52,
+        "max_gap_ms": 56,
+        "max_key_gap_ms": 97,
+        "pointer_changes": 0,
+        "received": 1364,
+        "samples": 2973,
+        "sent": 1364,
+        "switches": 52,
+        "switching": true,
+        "target_samples": 0,
+        "task_clicks": 184,
+        "task_keys": 917,
+        "task_ms": 45419,
+        "task_samples": 2861,
+        "task_switches": 51,
+        "unknown": 0,
+        "wrong_clicks": 0
+      },
+      "health": "authorized",
+      "limited": [
+        "wechat-click"
+      ],
+      "mcp": "0.6.0",
+      "outcome": "verified",
+      "ready": "authorized",
+      "registration": "added",
+      "skill": {
+        "enabled": true,
+        "name": "winback",
+        "scope": "repo",
+        "sha256": "bbfebe7d980d7556392ed55a18ce9caaabe947fddb3fb761bf8b3b18df070437"
+      },
+      "stage": "complete",
+      "tool_count": 12,
+      "total_controls": 11,
+      "user_control": {
+        "hold": true,
+        "hold_spent": true,
+        "hold_unchanged": true,
+        "native_take": true,
+        "take": true,
+        "take_spent": true,
+        "take_unchanged": true
+      },
+      "version": "4.2.2.13",
+      "views": [
+        [
+          {
+            "actions": [
+              "click"
+            ],
+            "enabled": true,
+            "name": "Network proxy settings",
+            "role": "button"
+          }
+        ],
+        [
+          {
+            "actions": [
+              "click"
+            ],
+            "enabled": true,
+            "name": "Back",
+            "role": "button"
+          }
+        ],
+        [
+          {
+            "actions": [
+              "click"
+            ],
+            "enabled": true,
+            "name": "Network proxy settings",
+            "role": "button"
+          }
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "approval": null,
+          "call": 5,
+          "choice": "view",
+          "expect": {
+            "name": "View",
+            "role": "page tab",
+            "selected": true,
+            "source": "control"
+          },
+          "op": "select",
+          "page": null,
+          "proof": {
+            "passed": true,
+            "source": "control",
+            "test": "selected"
+          },
+          "provider": "LegacyIAccessible.Select",
+          "route": "uia",
+          "target": "View"
+        }
+      ],
+      "app": "word",
+      "clean_close": true,
+      "cli": "winback-lab/0.172.0-alpha.2",
+      "decisions": [
+        {
+          "choice": "view",
+          "prompt": "WB-52002920260-5-a23a7ff61b9d9c9f7df5",
+          "response": "76f90deb33321ec6a519fa382d22404136b56f45",
+          "seq": 5,
+          "time": "2026-12-26T20:22:45Z"
+        },
+        {
+          "choice": "execute",
+          "prompt": "WB-52002920260-6-2a9c98a4bc6ed9446973",
+          "response": "fbc6f369ba2353f2c86e49dd79294a4f8f33033d",
+          "seq": 6,
+          "time": "2026-12-26T20:22:56Z"
+        }
+      ],
+      "denied": [],
+      "empty_panel": "panel_closed",
+      "events": [
+        {
+          "after": [
+            133,
+            406,
+            7,
+            26
+          ],
+          "before": [
+            133,
+            406,
+            7,
+            26
+          ],
+          "ok": true,
+          "tool": "status"
+        },
+        {
+          "after": [
+            138,
+            419,
+            7,
+            27
+          ],
+          "before": [
+            133,
+            406,
+            7,
+            26
+          ],
+          "ok": true,
+          "tool": "status"
+        },
+        {
+          "after": [
+            140,
+            426,
+            7,
+            28
+          ],
+          "before": [
+            138,
+            419,
+            7,
+            27
+          ],
+          "ok": true,
+          "tool": "probe"
+        },
+        {
+          "after": [
+            162,
+            495,
+            8,
+            32
+          ],
+          "before": [
+            140,
+            426,
+            7,
+            28
+          ],
+          "ok": true,
+          "tool": "open"
+        },
+        {
+          "after": [
+            342,
+            1054,
+            18,
+            68
+          ],
+          "before": [
+            269,
+            828,
+            14,
+            53
+          ],
+          "ok": true,
+          "tool": "plan"
+        },
+        {
+          "after": [
+            581,
+            1799,
+            32,
+            116
+          ],
+          "before": [
+            481,
+            1485,
+            26,
+            96
+          ],
+          "ok": true,
+          "tool": "execute"
+        },
+        {
+          "after": [
+            596,
+            1845,
+            33,
+            119
+          ],
+          "before": [
+            581,
+            1799,
+            32,
+            116
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            627,
+            1940,
+            34,
+            125
+          ],
+          "before": [
+            596,
+            1845,
+            33,
+            119
+          ],
+          "ok": true,
+          "tool": "plan"
+        },
+        {
+          "after": [
+            627,
+            1940,
+            34,
+            125
+          ],
+          "before": [
+            627,
+            1940,
+            34,
+            125
+          ],
+          "ok": true,
+          "tool": "close"
+        },
+        {
+          "after": [
+            627,
+            1940,
+            34,
+            125
+          ],
+          "before": [
+            627,
+            1940,
+            34,
+            125
+          ],
+          "ok": true,
+          "tool": "status"
+        }
+      ],
+      "fixture_title": true,
+      "foreground": {
+        "clean": true,
+        "click_attempts": 129,
+        "click_down": 129,
+        "click_up": 129,
+        "clipboard_changes": 0,
+        "elapsed_ms": 32132,
+        "exact": true,
+        "foreground_mismatches": 0,
+        "foreign_events": 0,
+        "input_errors": 0,
+        "key_events": 646,
+        "lost_focus": 0,
+        "marker_pastes": 35,
+        "max_gap_ms": 174,
+        "max_key_gap_ms": 109,
+        "pointer_changes": 0,
+        "received": 926,
+        "samples": 2007,
+        "sent": 926,
+        "switches": 35,
+        "switching": true,
+        "target_samples": 0,
+        "task_clicks": 122,
+        "task_keys": 613,
+        "task_ms": 30371,
+        "task_samples": 1897,
+        "task_switches": 34,
+        "unknown": 0,
+        "wrong_clicks": 0
+      },
+      "health": "authorized",
+      "limited": [
+        "word"
+      ],
+      "mcp": "0.6.0",
+      "native_marker": "verified",
+      "outcome": "verified",
+      "ready": "authorized",
+      "registration": "added",
+      "skill": {
+        "enabled": true,
+        "name": "winback",
+        "scope": "repo",
+        "sha256": "bbfebe7d980d7556392ed55a18ce9caaabe947fddb3fb761bf8b3b18df070437"
+      },
+      "skipped": true,
+      "stage": "complete",
+      "tool_count": 12,
+      "total_controls": 132,
+      "unchanged": true,
+      "version": "16.0.20326.20498",
+      "viewer_banner": true,
+      "views": [
+        [
+          {
+            "actions": [
+              "select"
+            ],
+            "enabled": true,
+            "name": "View",
+            "role": "page tab",
+            "selected": false
+          }
+        ],
+        [
+          {
+            "actions": [
+              "select"
+            ],
+            "enabled": true,
+            "name": "View",
+            "role": "page tab",
+            "selected": true
+          }
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "approval": null,
+          "call": 5,
+          "choice": "view",
+          "expect": {
+            "name": "View",
+            "role": "page tab",
+            "selected": true,
+            "source": "control"
+          },
+          "op": "select",
+          "page": null,
+          "proof": {
+            "passed": true,
+            "source": "control",
+            "test": "selected"
+          },
+          "provider": "LegacyIAccessible.Select",
+          "route": "uia",
+          "target": "View"
+        }
+      ],
+      "app": "excel",
+      "clean_close": true,
+      "cli": "winback-lab/0.172.0-alpha.2",
+      "decisions": [
+        {
+          "choice": "view",
+          "prompt": "WB-52002920260-7-67af5ba1c24cbdb307d8",
+          "response": "52467875cd949f7cecd9131bda4fbbe013bc2fe6",
+          "seq": 7,
+          "time": "2026-12-26T20:23:32Z"
+        },
+        {
+          "choice": "execute",
+          "prompt": "WB-52002920260-8-9efb5b715612698c5445",
+          "response": "5b4e3b6f1374fa2d501ff7f7c794bd7473eeda37",
+          "seq": 8,
+          "time": "2026-12-26T20:23:47Z"
+        }
+      ],
+      "denied": [],
+      "empty_panel": "panel_closed",
+      "events": [
+        {
+          "after": [
+            163,
+            504,
+            9,
+            32
+          ],
+          "before": [
+            163,
+            504,
+            9,
+            32
+          ],
+          "ok": true,
+          "tool": "status"
+        },
+        {
+          "after": [
+            167,
+            515,
+            9,
+            33
+          ],
+          "before": [
+            163,
+            504,
+            9,
+            32
+          ],
+          "ok": true,
+          "tool": "status"
+        },
+        {
+          "after": [
+            170,
+            523,
+            9,
+            34
+          ],
+          "before": [
+            167,
+            515,
+            9,
+            33
+          ],
+          "ok": true,
+          "tool": "probe"
+        },
+        {
+          "after": [
+            223,
+            686,
+            12,
+            44
+          ],
+          "before": [
+            170,
+            523,
+            9,
+            34
+          ],
+          "ok": true,
+          "tool": "open"
+        },
+        {
+          "after": [
+            522,
+            1624,
+            29,
+            104
+          ],
+          "before": [
+            328,
+            1020,
+            18,
+            65
+          ],
+          "ok": true,
+          "tool": "plan"
+        },
+        {
+          "after": [
+            875,
+            2721,
+            48,
+            175
+          ],
+          "before": [
+            627,
+            1950,
+            34,
+            125
+          ],
+          "ok": true,
+          "tool": "execute"
+        },
+        {
+          "after": [
+            918,
+            2856,
+            51,
+            183
+          ],
+          "before": [
+            875,
+            2721,
+            48,
+            175
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            1006,
+            3128,
+            55,
+            201
+          ],
+          "before": [
+            918,
+            2856,
+            51,
+            183
+          ],
+          "ok": true,
+          "tool": "plan"
+        },
+        {
+          "after": [
+            1006,
+            3128,
+            55,
+            201
+          ],
+          "before": [
+            1006,
+            3128,
+            55,
+            201
+          ],
+          "ok": true,
+          "tool": "close"
+        },
+        {
+          "after": [
+            1006,
+            3129,
+            55,
+            201
+          ],
+          "before": [
+            1006,
+            3128,
+            55,
+            201
+          ],
+          "ok": true,
+          "tool": "status"
+        }
+      ],
+      "fixture_title": true,
+      "foreground": {
+        "clean": true,
+        "click_attempts": 205,
+        "click_down": 205,
+        "click_up": 205,
+        "clipboard_changes": 0,
+        "elapsed_ms": 50904,
+        "exact": true,
+        "foreground_mismatches": 0,
+        "foreign_events": 0,
+        "input_errors": 0,
+        "key_events": 1025,
+        "lost_focus": 0,
+        "marker_pastes": 56,
+        "max_gap_ms": 175,
+        "max_key_gap_ms": 96,
+        "pointer_changes": 0,
+        "received": 1473,
+        "samples": 3197,
+        "sent": 1473,
+        "switches": 56,
+        "switching": true,
+        "target_samples": 0,
+        "task_clicks": 198,
+        "task_keys": 992,
+        "task_ms": 49126,
+        "task_samples": 3085,
+        "task_switches": 55,
+        "unknown": 0,
+        "wrong_clicks": 0
+      },
+      "health": "authorized",
+      "limited": [
+        "excel"
+      ],
+      "mcp": "0.6.0",
+      "native_marker": "verified",
+      "outcome": "verified",
+      "ready": "authorized",
+      "registration": "added",
+      "skill": {
+        "enabled": true,
+        "name": "winback",
+        "scope": "repo",
+        "sha256": "bbfebe7d980d7556392ed55a18ce9caaabe947fddb3fb761bf8b3b18df070437"
+      },
+      "skipped": true,
+      "stage": "complete",
+      "tool_count": 12,
+      "total_controls": 560,
+      "unchanged": true,
+      "version": "16.0.20326.20498",
+      "viewer_banner": true,
+      "views": [
+        [
+          {
+            "actions": [
+              "select"
+            ],
+            "enabled": true,
+            "name": "View",
+            "role": "page tab",
+            "selected": false
+          }
+        ],
+        [
+          {
+            "actions": [
+              "select"
+            ],
+            "enabled": true,
+            "name": "View",
+            "role": "page tab",
+            "selected": true
+          }
+        ]
+      ]
+    },
+    {
+      "actions": [
+        {
+          "approval": null,
+          "call": 5,
+          "choice": "view",
+          "expect": {
+            "name": "View",
+            "role": "page tab",
+            "selected": true,
+            "source": "control"
+          },
+          "op": "select",
+          "page": null,
+          "proof": {
+            "passed": true,
+            "source": "control",
+            "test": "selected"
+          },
+          "provider": "LegacyIAccessible.Select",
+          "route": "uia",
+          "target": "View"
+        }
+      ],
+      "app": "powerpoint",
+      "clean_close": true,
+      "cli": "winback-lab/0.172.0-alpha.2",
+      "decisions": [
+        {
+          "choice": "view",
+          "prompt": "WB-52002920260-9-9fb84f1128cfdc7d8430",
+          "response": "c416b4f87190b5b607f838d967a8ed74b2c99a4e",
+          "seq": 9,
+          "time": "2026-12-26T20:24:33Z"
+        },
+        {
+          "choice": "execute",
+          "prompt": "WB-52002920260-10-51619d0a21ba255624d1",
+          "response": "e68f4694884885e23defc439e8c6e2ddce61e0cb",
+          "seq": 10,
+          "time": "2026-12-26T20:24:43Z"
+        }
+      ],
+      "denied": [],
+      "empty_panel": "panel_closed",
+      "events": [
+        {
+          "after": [
+            134,
+            423,
+            7,
+            26
+          ],
+          "before": [
+            134,
+            423,
+            7,
+            26
+          ],
+          "ok": true,
+          "tool": "status"
+        },
+        {
+          "after": [
+            138,
+            435,
+            7,
+            27
+          ],
+          "before": [
+            134,
+            423,
+            7,
+            26
+          ],
+          "ok": true,
+          "tool": "status"
+        },
+        {
+          "after": [
+            141,
+            443,
+            7,
+            28
+          ],
+          "before": [
+            138,
+            435,
+            7,
+            27
+          ],
+          "ok": true,
+          "tool": "probe"
+        },
+        {
+          "after": [
+            160,
+            502,
+            8,
+            32
+          ],
+          "before": [
+            141,
+            443,
+            7,
+            28
+          ],
+          "ok": true,
+          "tool": "open"
+        },
+        {
+          "after": [
+            370,
+            1155,
+            20,
+            74
+          ],
+          "before": [
+            299,
+            935,
+            16,
+            59
+          ],
+          "ok": true,
+          "tool": "plan"
+        },
+        {
+          "after": [
+            602,
+            1877,
+            33,
+            120
+          ],
+          "before": [
+            508,
+            1588,
+            28,
+            101
+          ],
+          "ok": true,
+          "tool": "execute"
+        },
+        {
+          "after": [
+            616,
+            1922,
+            34,
+            123
+          ],
+          "before": [
+            602,
+            1877,
+            33,
+            120
+          ],
+          "ok": true,
+          "tool": "observe"
+        },
+        {
+          "after": [
+            645,
+            2010,
+            35,
+            129
+          ],
+          "before": [
+            616,
+            1922,
+            34,
+            123
+          ],
+          "ok": true,
+          "tool": "plan"
+        },
+        {
+          "after": [
+            645,
+            2010,
+            35,
+            129
+          ],
+          "before": [
+            645,
+            2010,
+            35,
+            129
+          ],
+          "ok": true,
+          "tool": "close"
+        },
+        {
+          "after": [
+            645,
+            2010,
+            35,
+            129
+          ],
+          "before": [
+            645,
+            2010,
+            35,
+            129
+          ],
+          "ok": true,
+          "tool": "status"
+        }
+      ],
+      "fixture_title": true,
+      "foreground": {
+        "clean": true,
+        "click_attempts": 133,
+        "click_down": 133,
+        "click_up": 133,
+        "clipboard_changes": 0,
+        "elapsed_ms": 33268,
+        "exact": true,
+        "foreground_mismatches": 0,
+        "foreign_events": 0,
+        "input_errors": 0,
+        "key_events": 668,
+        "lost_focus": 0,
+        "marker_pastes": 37,
+        "max_gap_ms": 53,
+        "max_key_gap_ms": 95,
+        "pointer_changes": 0,
+        "received": 964,
+        "samples": 2094,
+        "sent": 964,
+        "switches": 37,
+        "switching": true,
+        "target_samples": 0,
+        "task_clicks": 126,
+        "task_keys": 631,
+        "task_ms": 31256,
+        "task_samples": 1968,
+        "task_switches": 35,
+        "unknown": 0,
+        "wrong_clicks": 0
+      },
+      "health": "authorized",
+      "limited": [
+        "powerpoint"
+      ],
+      "mcp": "0.6.0",
+      "native_marker": "verified",
+      "outcome": "verified",
+      "ready": "authorized",
+      "registration": "added",
+      "skill": {
+        "enabled": true,
+        "name": "winback",
+        "scope": "repo",
+        "sha256": "bbfebe7d980d7556392ed55a18ce9caaabe947fddb3fb761bf8b3b18df070437"
+      },
+      "skipped": true,
+      "stage": "complete",
+      "tool_count": 12,
+      "total_controls": 147,
+      "unchanged": true,
+      "version": "16.0.20326.20498",
+      "viewer_banner": true,
+      "views": [
+        [
+          {
+            "actions": [
+              "select"
+            ],
+            "enabled": true,
+            "name": "View",
+            "role": "page tab",
+            "selected": false
+          }
+        ],
+        [
+          {
+            "actions": [
+              "select"
+            ],
+            "enabled": true,
+            "name": "View",
+            "role": "page tab",
+            "selected": true
+          }
+        ]
+      ]
+    }
+  ],
+  "tree": "bc5e466c02245dd932f294108b45af8158331d19"
+}
