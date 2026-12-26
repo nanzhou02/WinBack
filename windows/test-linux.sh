@@ -25,14 +25,14 @@ gcc -shared -fPIC -Werror -Wall tests/screen.c tests/window_api.c -o "$testdir/l
 refs=()
 for f in "$lib"/*.dll; do refs+=("-r:$f"); done
 "$dotnet_bin" "$csc" -noconfig -nostdlib+ -nologo -langversion:12 -main:Runner \
-    "-out:$testdir/Runner.dll" "${refs[@]}" tests/Runner.cs tests/Stubs.cs ./WinBack.cs ./Router.cs ./Capabilities.cs ./Scope.cs
+    "-out:$testdir/Runner.dll" "${refs[@]}" tests/Runner.cs tests/Stubs.cs ./WinBack.cs ./NativeEdit.cs ./Router.cs ./Capabilities.cs ./Scope.cs
 printf '{"runtimeOptions":{"tfm":"net8.0","framework":{"name":"Microsoft.NETCore.App","version":"%s"}}}\n' "$version" > "$testdir/Runner.runtimeconfig.json"
 "$dotnet_bin" "$testdir/Runner.dll" | tee "$testdir/results.txt"
-grep -Fxq 'Total: 196, failures: 0' "$testdir/results.txt"
+grep -Fxq 'Total: 209, failures: 0' "$testdir/results.txt"
 "$dotnet_bin" "$csc" -noconfig -nostdlib+ -nologo -langversion:5 -main:WindowApi \
-    "-out:$testdir/WindowApi.dll" "${refs[@]}" tests/WindowApi.cs ./Common.cs
+    "-out:$testdir/WindowApi.dll" "${refs[@]}" tests/WindowApi.cs ./Common.cs ./NativeEdit.cs
 "$dotnet_bin" exec --runtimeconfig "$testdir/Runner.runtimeconfig.json" "$testdir/WindowApi.dll" | tee -a "$testdir/results.txt"
-grep -Fxq 'Window API: 20, failures: 0' "$testdir/results.txt"
+grep -Fxq 'Window API: 48, failures: 0' "$testdir/results.txt"
 if [[ -n "${WB_BROKER_PYTHON:-}" ]]; then
     export WB_DOTNET="$dotnet_bin" WB_RUNNER="$testdir/Runner.dll"
     printf '%s\n' '#!/usr/bin/env bash' 'exec "$WB_DOTNET" "$WB_RUNNER" "$@"' >"$testdir/adapter"
@@ -44,6 +44,6 @@ command -v tesseract >/dev/null || { echo '另需安装 Tesseract 和英语数�
 echo 'Tesseract English recognition + original WinBack.Matches'
 tesseract tests/synthetic.png stdout -l eng --psm 6 tsv > "$testdir/words.tsv"
 "$dotnet_bin" "$csc" -noconfig -nostdlib+ -nologo -langversion:12 -main:Test \
-  "-out:$testdir/Test.dll" "${refs[@]}" tests/Test.cs tests/Runner.cs tests/Stubs.cs ./WinBack.cs ./Router.cs ./Capabilities.cs ./Scope.cs
+  "-out:$testdir/Test.dll" "${refs[@]}" tests/Test.cs tests/Runner.cs tests/Stubs.cs ./WinBack.cs ./NativeEdit.cs ./Router.cs ./Capabilities.cs ./Scope.cs
 "$dotnet_bin" exec --runtimeconfig "$testdir/Runner.runtimeconfig.json" "$testdir/Test.dll" "$testdir/words.tsv" | tee "$testdir/ocr.txt"
 grep -Fxq 'Checks: 8, failures: 0' "$testdir/ocr.txt"

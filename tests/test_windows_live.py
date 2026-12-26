@@ -48,6 +48,8 @@ class Native:
         self.foreground = False
         self.title = "Stock"
         self.reject_write = False
+        self.native_edit = False
+        self.force_route = None
         self.calls = []
 
     def __call__(self, flag, slot, scope, selected, pin, op, *args):
@@ -85,7 +87,14 @@ class Native:
         else:
             controls = (
                 [
-                    ui("1", "Report", "Document", ("read", "set"), multiline=True),
+                    ui(
+                        "1",
+                        "Report",
+                        "Document",
+                        ("read", "set"),
+                        multiline=True,
+                        nativeEdit=self.native_edit,
+                    ),
                     ui("2", "Details"),
                     ui("3", "New window"),
                 ]
@@ -105,13 +114,24 @@ class Native:
             assert docs and not self.foreground
             act, target = args[:2]
             (hit,) = [c for c in controls if "@" + c["key"] == target]
+            route = self.force_route or (
+                "win32-edit" if hit.get("nativeEdit") and act == "set" else "uia"
+            )
+            provider = (
+                "EM_REPLACESEL"
+                if route == "win32-edit"
+                else "LegacyIAccessible.SetValue"
+                if act == "set"
+                else "LegacyIAccessible.DoDefaultAction"
+            )
             if op == "auto":
                 result = dict(
                     operation=act,
                     target=target,
                     ticket="native-only",
                     session="main",
-                    route="uia",
+                    route=route,
+                    provider=provider,
                     control=hit,
                 )
             else:
@@ -128,7 +148,7 @@ class Native:
                 if hit["name"] == "New window":
                     self.count += 1
                     self.values[slot, self.count - 1] = ""
-                result = dict(submitted=True, session="main", route="uia")
+                result = dict(submitted=True, session="main", route=route, provider=provider)
         return dict(
             strictBackground=True,
             session="main",
@@ -432,6 +452,65 @@ class WindowsTasks(unittest.TestCase):
         self.assertEqual(s["state"], "needs_review")
         self.assertEqual(s["verification"]["unchecked_exports"], ["notes"])
         self.assertNotIn("all checked", s["summary"])
+
+    def test_multiline_edit_uses_its_own_verified_non_pointer_route(self):
+        self.native.native_edit = True
+        checks = [dict(app="notes", source="document", equals="文档\n第二行")]
+        state = self.call("winback_goal", self.goal(checks=checks))["task"]
+        state = self.advance(state, "set", field="c0", text="文档\n第二行", plan=["Write"])
+        state = self.advance(state, "finish", summary="verified")
+        self.assertEqual(state["state"], "complete")
+        self.assertEqual(state["steps"][-1]["route"], "win32-edit")
+        self.assertTrue(state["steps"][-1]["verified"])
+        self.assertEqual(self.native.values["docs", 0], "文档\n第二行")
+        self.assertEqual(self.native.sent, [("set", "Report")])
+
+    def test_silent_accessibility_click_is_not_replayed_or_marked_complete(self):
+        def silent(*args):
+            reply = self.native(*args)
+            self.native.popup = False
+            return reply
+
+        scope = [dict(session=self.sid, targets=["Details"])]
+        with patch.object(self.backend, "_native", silent):
+            task = self.call("winback_goal", self.goal(scope=scope))["task"]
+            task = self.advance(
+                task, "press", target="Details", plan=["Inspect the next view"], timeout_ms=100
+            )
+        self.assertEqual(task["state"], "stopped")
+        self.assertTrue(task["maybe_submitted"])
+        self.assertFalse(task["retry_automatically"])
+        self.assertFalse(task["steps"][0]["observed_change"])
+        self.assertEqual(self.native.sent, [("click", "Details")])
+
+    def test_changed_dispatch_provider_spends_the_ticket(self):
+        def mismatch(*args):
+            reply = self.native(*args)
+            if args[5] == "run":
+                reply["result"]["provider"] = "UIAutomation"
+            return reply
+
+        plan = self.call(
+            "winback_plan", dict(session=self.sid, op="set", target="Report", text="x")
+        )
+        with patch.object(self.backend, "_native", mismatch):
+            for first in (True, False):
+                with self.assertRaises(Refused) as caught:
+                    self.call("winback_execute", dict(ticket=plan["ticket"]))
+                self.assertEqual(caught.exception.uncertain, first)
+        self.assertEqual(self.native.sent, [("set", "Report")])
+
+    def test_edit_route_cannot_be_substituted_for_uia_or_used_for_clicks(self):
+        for native, route, intent in (
+            (False, "win32-edit", dict(op="set", target="Report", text="x")),
+            (True, "uia", dict(op="set", target="Report", text="x")),
+            (True, "win32-edit", dict(op="click", target="Details")),
+        ):
+            self.native.native_edit = native
+            self.native.force_route = route
+            with self.subTest(intent=intent), self.assertRaises(Refused):
+                self.call("winback_plan", dict(session=self.sid, **intent))
+        self.assertFalse(self.native.sent)
 
     def test_incorrect_native_readback_is_uncertain(self):
         self.native.reject_write = True

@@ -1,0 +1,294 @@
+{
+  "issues": [],
+  "job": {
+    "completed_at": "2026-12-26T17:54:01Z",
+    "conclusion": "success",
+    "head_sha": "226c6d8b2c4ea20be4b9449e25085520c1246948",
+    "html_url": "https://github.com/nanzhou02/WinBack/actions/runs/51985489195/job/160731480860",
+    "id": 160731480860,
+    "run_id": 51985489195,
+    "started_at": "2026-12-26T17:52:17Z",
+    "status": "completed"
+  },
+  "results": [
+    {
+      "actions": {
+        "click": 4,
+        "read": 3,
+        "select": 2,
+        "set": 1,
+        "toggle": 1
+      },
+      "app": "chrome-app",
+      "can_act": true,
+      "controls": 16,
+      "dialog": false,
+      "foreground": {
+        "clean": true,
+        "clipboard_changes": 0,
+        "elapsed_ms": 17772,
+        "exact": true,
+        "foreground_mismatches": 0,
+        "foreign_events": 0,
+        "input_errors": 0,
+        "key_events": 354,
+        "lost_focus": 0,
+        "marker_pastes": 19,
+        "max_gap_ms": 28,
+        "max_key_gap_ms": 97,
+        "pointer_changes": 0,
+        "received": 506,
+        "samples": 1184,
+        "sent": 506,
+        "switches": 19,
+        "switching": true,
+        "target_samples": 0,
+        "task_keys": 322,
+        "task_ms": 16032,
+        "task_samples": 1073,
+        "task_switches": 18,
+        "unknown": 0
+      },
+      "form_controls": true,
+      "outcome": "verified",
+      "page": {
+        "WB apply": 1,
+        "WB entry": 2,
+        "Waiting": 1
+      },
+      "providers": [
+        "LegacyIAccessible.SetValue",
+        "LegacyIAccessible.DoDefaultAction",
+        "LegacyIAccessible.DoDefaultAction",
+        "LegacyIAccessible.Select"
+      ],
+      "readback": true,
+      "response": true,
+      "roles": {
+        "button": 5,
+        "check box": 1,
+        "document": 1,
+        "group": 1,
+        "label": 3,
+        "pane": 1,
+        "radio button": 2,
+        "text": 2
+      },
+      "route": "uia",
+      "stage": "execute-select",
+      "submissions": [
+        "set",
+        "click",
+        "toggle",
+        "select"
+      ]
+    },
+    {
+      "actions": {
+        "click": 11,
+        "read": 3,
+        "select": 3,
+        "set": 2,
+        "toggle": 1
+      },
+      "app": "chrome",
+      "can_act": true,
+      "controls": 27,
+      "dialog": false,
+      "foreground": {
+        "clean": true,
+        "clipboard_changes": 0,
+        "elapsed_ms": 16422,
+        "exact": true,
+        "foreground_mismatches": 0,
+        "foreign_events": 0,
+        "input_errors": 0,
+        "key_events": 328,
+        "lost_focus": 0,
+        "marker_pastes": 18,
+        "max_gap_ms": 22,
+        "max_key_gap_ms": 96,
+        "pointer_changes": 0,
+        "received": 472,
+        "samples": 1089,
+        "sent": 472,
+        "switches": 18,
+        "switching": true,
+        "target_samples": 0,
+        "task_keys": 295,
+        "task_ms": 14687,
+        "task_samples": 977,
+        "task_switches": 17,
+        "unknown": 0
+      },
+      "form_controls": true,
+      "outcome": "verified",
+      "page": {
+        "WB apply": 1,
+        "WB entry": 2,
+        "Waiting": 1
+      },
+      "providers": [
+        "LegacyIAccessible.SetValue",
+        "LegacyIAccessible.DoDefaultAction",
+        "LegacyIAccessible.DoDefaultAction",
+        "LegacyIAccessible.Select"
+      ],
+      "readback": true,
+      "response": true,
+      "roles": {
+        "button": 14,
+        "check box": 1,
+        "document": 1,
+        "group": 1,
+        "label": 2,
+        "page tab": 1,
+        "pane": 2,
+        "radio button": 2,
+        "text": 2,
+        "toolbar": 1
+      },
+      "route": "uia",
+      "stage": "execute-select",
+      "submissions": [
+        "set",
+        "click",
+        "toggle",
+        "select"
+      ]
+    },
+    {
+      "actions": {
+        "click": 7,
+        "read": 6,
+        "set": 1
+      },
+      "app": "notepad",
+      "can_act": true,
+      "controls": 26,
+      "dialog": false,
+      "foreground": {
+        "clean": true,
+        "clipboard_changes": 0,
+        "elapsed_ms": 4945,
+        "exact": true,
+        "foreground_mismatches": 0,
+        "foreign_events": 0,
+        "input_errors": 0,
+        "key_events": 96,
+        "lost_focus": 0,
+        "marker_pastes": 5,
+        "max_gap_ms": 17,
+        "max_key_gap_ms": 94,
+        "pointer_changes": 0,
+        "received": 136,
+        "samples": 317,
+        "sent": 136,
+        "switches": 5,
+        "switching": true,
+        "target_samples": 0,
+        "task_keys": 65,
+        "task_ms": 3223,
+        "task_samples": 206,
+        "task_switches": 4,
+        "unknown": 0
+      },
+      "outcome": "verified",
+      "providers": [
+        "EM_REPLACESEL"
+      ],
+      "readback": true,
+      "roles": {
+        "button": 7,
+        "custom": 1,
+        "document": 1,
+        "menu item": 6,
+        "menubar": 2,
+        "scrollbar": 2,
+        "statusbar": 1,
+        "text": 5,
+        "titlebar": 1
+      },
+      "route": "win32-edit",
+      "stage": "execute-set",
+      "submissions": [
+        "set"
+      ]
+    },
+    {
+      "actions": {
+        "click": 5,
+        "read": 1,
+        "set": 1
+      },
+      "app": "demo",
+      "can_act": true,
+      "controls": 23,
+      "dialog": false,
+      "foreground": {
+        "clean": true,
+        "clipboard_changes": 0,
+        "elapsed_ms": 7992,
+        "exact": true,
+        "foreground_mismatches": 0,
+        "foreign_events": 0,
+        "input_errors": 0,
+        "key_events": 158,
+        "lost_focus": 0,
+        "marker_pastes": 8,
+        "max_gap_ms": 20,
+        "max_key_gap_ms": 94,
+        "pointer_changes": 0,
+        "received": 222,
+        "samples": 512,
+        "sent": 222,
+        "switches": 8,
+        "switching": true,
+        "target_samples": 0,
+        "task_keys": 127,
+        "task_ms": 6271,
+        "task_samples": 401,
+        "task_switches": 7,
+        "unknown": 0
+      },
+      "outcome": "verified",
+      "providers": [
+        "LegacyIAccessible.SetValue",
+        "LegacyIAccessible.DoDefaultAction"
+      ],
+      "readback": true,
+      "response": true,
+      "roles": {
+        "button": 5,
+        "label": 14,
+        "menu item": 1,
+        "menubar": 1,
+        "text": 1,
+        "titlebar": 1
+      },
+      "route": "uia",
+      "stage": "execute-click",
+      "submissions": [
+        "set",
+        "click"
+      ]
+    }
+  ],
+  "setup": [
+    "OS=Microsoft Windows Server 2022 Datacenter session=2 console=2 active=True focus=True",
+    "Google\\Chrome\\Application\\chrome.exe 159.0.8154.59",
+    "Python 3.12.10",
+    "LAB-source 13e12d8166dd6d5c596aa57acae1639faa849cdcf551a0610ea1e1700be8471d",
+    "LAB-setup chrome-app VERSION 159.0.8154.59",
+    "LAB-setup chrome-app WINDOW Chrome_WidgetWin_1 root=True enabled=True fixture=True",
+    "LAB-setup chrome-app WINDOW active-at-start=True",
+    "LAB-setup chrome VERSION 159.0.8154.59",
+    "LAB-setup chrome WINDOW Chrome_WidgetWin_1 root=True enabled=True fixture=True",
+    "LAB-setup chrome WINDOW active-at-start=True",
+    "LAB-setup notepad VERSION 10.0.20348.1 (WinBuild.160101.0800)",
+    "LAB-setup notepad WINDOW Notepad root=True enabled=True fixture=True",
+    "LAB-setup notepad WINDOW active-at-start=True",
+    "LAB-setup demo VERSION 0.0.0.0",
+    "LAB-setup demo WINDOW active-at-start=True"
+  ]
+}

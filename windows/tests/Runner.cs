@@ -5,6 +5,20 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using System.Windows.Automation;
+// Test-only provider. The Windows build dispatches via NoFocus.cs instead.
+internal static class NoFocus {
+ public static Action Bind(Grant g, AutomationElement e, string op, string text) {
+    if(Grant.mode=="group-noaccess") throw new InvalidOperationException("不提供后台接口");
+    object p;
+    switch(op) {
+      case "set": e.TryGetCurrentPattern(ValuePattern.Pattern,out p); return ()=>((ValuePattern)p).SetValue(text);
+      case "invoke": e.TryGetCurrentPattern(InvokePattern.Pattern,out p); return ((InvokePattern)p).Invoke;
+      case "select": e.TryGetCurrentPattern(SelectionItemPattern.Pattern,out p); return ((SelectionItemPattern)p).Select;
+      case "toggle": e.TryGetCurrentPattern(TogglePattern.Pattern,out p); return ((TogglePattern)p).Toggle;
+      default: throw new InvalidOperationException();
+    }
+ }
+}
 public static class Runner {
  static Type T=typeof(WinBack);
  public static bool Submitted => (bool)T.GetField("submitted",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
@@ -17,7 +31,7 @@ public static class Runner {
  }
  static JsonElement Call(string mode, string[] args, bool success,string err="",string action="",bool revoke=false) {
      T.GetField("submitted", BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,false);
-     Grant.mode=mode;Grant.reads=0;Grant.revoked=false;Grant.ct=0;Grant.action="";Vision.captures=0;
+     Grant.mode=mode;Grant.reads=0;Grant.valueReads=0;Grant.revoked=false;Grant.ct=0;Grant.action="";Vision.captures=0;
      var run=T.GetMethod("Run",BindingFlags.NonPublic|BindingFlags.Static);
      bool ok=false;
      try {
@@ -62,6 +76,18 @@ public static class Runner {
    var limited=Call("readonly",probe,true);
    Check(!Has(limited,"set") && Has(limited,"find") && Has(limited,"read") && Count(limited,"eligible","invoke")==0 &&
        Count(limited,"patterns","invoke")==1 && !limited.GetProperty("canSee").GetBoolean(),"read-only permissions are not write capabilities");
+   var login=Call("login",probe,true);
+   Check(!login.GetProperty("canAct").GetBoolean() && !Has(login,"click") && Has(login,"read") &&
+       login.GetProperty("recommendations").EnumerateArray().Any(r=>r.GetString()==WinBack.LoginWarning),
+       "known activating login window downgraded to read-only");
+   var blocked=Call("login",new[]{"auto","click","#Search"},true);
+   Check(blocked.GetProperty("ticket").ValueKind==JsonValueKind.Null,"risky window cannot get a ticket");
+   Call("login",new[]{"invoke",invokeKey},false,"登录窗口");
+   var protectedWindow=Call("group-login",new[]{"scope","root","-","windows"},true);
+   Check(!protectedWindow.GetProperty("canAct").GetBoolean(),"scoped grant also enforces the login restriction");
+   Check(!WinBack.RiskyLogin(new Grant{App="WeChat",ClassName="WeChatMainWndForPC"}) &&
+       !WinBack.RiskyLogin(new Grant{App="Other",ClassName="WeChatLoginWndForPC"}),
+       "do not restrict other processes or a different client window");
    var privacy=Call("visionsecret",probe,true).GetProperty("vision");
    Check(!privacy.GetProperty("passwordCheckPassed").GetBoolean() && !privacy.GetProperty("captureCandidate").GetBoolean() &&
        Vision.captures==0 && Grant.reads==0,"password blocks image candidate without reading values");
@@ -137,6 +163,11 @@ public static class Runner {
     Call("group",exec,true,"","set:第一行\r\n第二行\r\n");
     Call("group-title",exec,false,"变化");
     Call("group-drift",exec,false,"变化");
+    Call("group-latedrift",exec,false,"原文已变化");
+    Check(!Submitted,"text drift between ticket validation and dispatch blocked");
+    Call("group-noaccess",new[]{"scope","root",pin,"auto","set","@"+key},false,"后台接口");
+    Call("group-noaccess",exec,false,"后台接口");
+    Check(!Submitted,"no fallback if the main-session accessibility pattern is absent");
     var nested=Call("group-popup",windows,true);
     var modal=nested.GetProperty("windows")[1];
     Check(modal.GetProperty("modal").GetBoolean() && nested.GetProperty("current").GetString()==modal.GetProperty("key").GetString()
@@ -311,7 +342,7 @@ public static class Runner {
 public class Grant {
  public static string mode,action;
  public static string value="测试";
- public static bool revoked; public static int ct; public static int reads; public static volatile bool borrowed;
+ public static bool revoked; public static int ct; public static int reads,valueReads; public static volatile bool borrowed;
  public static bool SelectSlot(string name)=>true;
  public static bool Multiline(int handle)=>mode.StartsWith("group");
  public bool FollowWindows=mode.StartsWith("group"), FollowDialogs=mode.StartsWith("group") && mode!="group-nongrant",FollowTitle=mode.StartsWith("group");
@@ -339,6 +370,7 @@ public class Grant {
    ct++;
    if(mode=="expired"||mode=="midexpiry"&&ct>4)return null;
    var current=new Grant();current.Id=mode=="changedgrant"?new Guid("00112233-0000-0000-0000-000000000000"):new Guid("91112233-0000-0000-0000-000000000000");
+   if(mode.EndsWith("login")) {current.App="WeChat";current.ClassName="WeChatLoginWndForPC";}
    return current;
  }
  public static bool IsIconic(IntPtr h)=>mode=="minimized";
@@ -389,7 +421,17 @@ namespace System.Windows.Automation {
      }
  }}
  public class TextPattern { public static AutomationPattern Pattern=new AutomationPattern(); public TextPattern DocumentRange=>this; public string GetText(int n)=>"Read Only"; }
- public class ValuePattern {public ValuePattern Current=>this; public string Value {get {Grant.reads++; return Grant.mode=="group-drift"?"外部修改":Grant.value;}} public bool IsReadOnly=false;public static AutomationPattern Pattern=new AutomationPattern();public void SetValue(string s){Grant.action="set:"+s;}}
+ public class ValuePattern {
+   public ValuePattern Current=>this;
+   public string Value {get {
+     Grant.reads++;
+     Grant.valueReads++;
+     return Grant.mode=="group-drift" || (Grant.mode=="group-latedrift" && Grant.valueReads>1) ? "外部修改" : Grant.value;
+   }}
+   public bool IsReadOnly=false;
+   public static AutomationPattern Pattern=new AutomationPattern();
+   public void SetValue(string s){Grant.action="set:"+s;}
+ }
  public class AutomationElement {
    public AutomationElement Current=>this;
    public int NativeWindowHandle=19;

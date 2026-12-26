@@ -1,0 +1,59 @@
+[
+  {
+    "job_id": 160719598715,
+    "url": "https://github.com/nanzhou02/WinBack/actions/runs/51981752243/job/160719598715",
+    "commit": "2e94959c3c7da5118a36414c53ea9a2a42360535",
+    "version": "4.2.2.13",
+    "target": "Transfer files only",
+    "provider": "LegacyIAccessible.DoDefaultAction",
+    "submitted": true,
+    "controls_before": 11,
+    "controls_after": 11,
+    "visible_text_changed": false,
+    "related": null,
+    "clean": true,
+    "effect_verified": false
+  },
+  {
+    "job_id": 160722549376,
+    "url": "https://github.com/nanzhou02/WinBack/actions/runs/51982671749/job/160722549376",
+    "commit": "802593f0b3e8148897b0f80ba701cfbb4b116901",
+    "version": "4.2.2.13",
+    "target": "Network proxy settings",
+    "provider": "LegacyIAccessible.DoDefaultAction",
+    "submitted": true,
+    "controls_before": 11,
+    "controls_after": 11,
+    "visible_text_changed": false,
+    "related": {
+      "count": 1,
+      "enabled": true,
+      "original": true,
+      "proxy": 0,
+      "settings": 0
+    },
+    "clean": true,
+    "effect_verified": false
+  },
+  {
+    "job_id": 160723995859,
+    "url": "https://github.com/nanzhou02/WinBack/actions/runs/51983131873/job/160723995859",
+    "commit": "2543c8bad91ba1d9f3d2ae2bacb471b81889a228",
+    "version": "4.2.2.13",
+    "target": "Close",
+    "provider": "LegacyIAccessible.DoDefaultAction",
+    "submitted": true,
+    "controls_before": 11,
+    "controls_after": 11,
+    "visible_text_changed": false,
+    "related": {
+      "count": 1,
+      "enabled": true,
+      "original": true,
+      "proxy": 0,
+      "settings": 0
+    },
+    "clean": true,
+    "effect_verified": false
+  }
+]

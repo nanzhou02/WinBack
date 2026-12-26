@@ -30,11 +30,12 @@ internal static partial class WinBack
         if (!condition) throw new InvalidOperationException(message);
     }
     static void CheckGrant(bool write,bool after=false) {
-        Grant live = Grant.Current();
+        Grant live = EffectiveGrant();
         Check(live != null && live.Id == g.Id, "窗口、标题或授权已变化。请在面板中重新选择，再扫描。");
         if (child) Check(SessionGuard.IsChild() && live.AllowChild,"子会话已断开或未授权。");
         else Check(SessionGuard.Here>0 && SessionGuard.Here==SessionGuard.ConsoleId &&
             SessionGuard.Active(SessionGuard.Here),"主桌面会话不可用，已停止。");
+        Check(!write || child || (!RiskyLogin(g) && !RiskyLogin(live)), LoginWarning);
         Check(!write || (g.CanAct && live.CanAct), "当前仅有读取权限。操作需要在面板中单独授权。");
         if (scoped!=null) {
             CheckScope(live,after);
@@ -57,7 +58,7 @@ internal static partial class WinBack
     sealed class Row
     {
         public string key, type, id, name;
-        public bool enabled, offscreen, multiline;
+        public bool enabled, offscreen, multiline, nativeEdit;
         public List<string> actions = new List<string>();
         public string state;
         [ScriptIgnore] public AutomationElement element;
@@ -83,6 +84,10 @@ internal static partial class WinBack
                 if ((type!="Document" || scoped!=null) && !value.Current.IsReadOnly) row.actions.Add("set");
             } else if (scoped!=null && Pattern<TextPattern>(element,TextPattern.Pattern)!=null) {
                 row.actions.Add("read");
+                if(row.multiline && !scoped.modal && NativeEdit.Supported(g,c.NativeWindowHandle)) {
+                    row.nativeEdit=true;
+                    row.actions.Add("set");
+                }
             }
         }
         if (type=="Button" || type=="Hyperlink" || type=="MenuItem" || type=="SplitButton") {
@@ -163,13 +168,16 @@ internal static partial class WinBack
         }
         return value.Length<=1024 ? value : value.Substring(0,Char.IsHighSurrogate(value[1023]) ? 1023 : 1024)+"…";
     }
-    static void Act(Row source,string op,string text) {
+    static void Act(Row source,string op,string text,string before=null) {
         CheckGrant(true);
         Row row=Describe(source.element);
-        Check(row.key==source.key && row.enabled && !row.offscreen,"控件变化、禁用或不在可见区域，请手动检查。");
+        Check(row.key==source.key && row.nativeEdit==source.nativeEdit && row.enabled && !row.offscreen,
+            "控件变化、禁用或不在可见区域，请手动检查。");
         Check(row.actions.Contains(op), "当前控件不支持此操作。不会改用模拟键鼠。");
         var e=row.element;
-        Action send;
+        // Standard patterns are reserved for a separately authorized child
+        // session where the target must already be the foreground window.
+        Action send=null;
         switch(op) {
             case "set":
                 if(scoped!=null)
@@ -177,23 +185,41 @@ internal static partial class WinBack
                         !text.Any(ch=>Char.IsControl(ch) && ch!='\n' && ch!='\t'),"只支持有限长度的非敏感文本。");
                 else Check(text!=null && text.Length<=1024 && !text.Contains("\n") && !text.Contains("\r"), "仅支持不超过 1024 个字符的单行非敏感文本。");
                 var v = Pattern<ValuePattern>(e,ValuePattern.Pattern);
-                Check(v!=null && !v.Current.IsReadOnly && !e.Current.IsPassword,"不可写入。");
-                send=delegate { v.SetValue(scoped==null ? text : text.Replace("\n","\r\n")); }; break;
+                Check(!e.Current.IsPassword && (row.nativeEdit ? v==null : v!=null && !v.Current.IsReadOnly),"不可写入。");
+                if(scoped!=null) text=text.Replace("\n","\r\n");
+                if(row.nativeEdit) {
+                    Check(before!=null,"缺少编辑框原文。");
+                    send=NativeEdit.Bind(g,e.Current.NativeWindowHandle,before,text,delegate { CheckGrant(true); });
+                } else if(child) send=delegate { v.SetValue(text); };
+                break;
             case "invoke":
                 var button=Pattern<InvokePattern>(e,InvokePattern.Pattern);
                 Check(button!=null,"按钮不可用。");
-                send=delegate {InvokeOwned(button);}; break;
+                if(child) send=button.Invoke;
+                break;
             case "select":
                 var item=Pattern<SelectionItemPattern>(e,SelectionItemPattern.Pattern);
                 Check(item!=null && !item.Current.IsSelected,"选项不可用或已经选中。");
-                send=item.Select; break;
+                if(child) send=item.Select;
+                break;
             case "toggle":
                 var check=Pattern<TogglePattern>(e,TogglePattern.Pattern);
                 Check(check!=null && source.state==row.state && row.state==text,"必须提供最新状态 On、Off 或 Indeterminate，请重新检查。");
-                send=check.Toggle; break;
+                if(child) send=check.Toggle;
+                break;
             default: throw new InvalidOperationException("不支持的操作。");
         }
-        SubmitGuarded(delegate(Action confirm) { confirm(); send(); });
+        if(send==null) send=NoFocus.Bind(g,e,op,text);
+        SubmitGuarded(delegate(Action confirm) {
+            Row last=Describe(e);
+            Check(last.key==row.key && last.nativeEdit==row.nativeEdit && last.state==row.state &&
+                last.enabled && !last.offscreen && last.actions.Contains(op),"提交前控件已变化。");
+            if(scoped!=null && op=="set")
+                Check(before!=null && Read(last)==before,"提交前原文已变化，停止覆盖。");
+            confirm();
+            if(op=="invoke") InvokeOwned(send);
+            else send();
+        });
     }
     static void DemoOnly() {
         using (var p=Process.GetProcessById(g.Pid)) {
@@ -218,7 +244,7 @@ internal static partial class WinBack
         Check(args.Length>0,"用法见 README.md，先运行 scan。");
         string op=args[0].ToLowerInvariant();
         if (!child) {
-            g=Grant.Current();
+            g=EffectiveGrant();
             Check(g!=null,"未找到有效授权。请启动面板、选择一个窗口并授权。");
             Check(SessionGuard.Here==SessionGuard.ConsoleId && SessionGuard.Here>0 && SessionGuard.Active(SessionGuard.Here),
                  "请在本机主桌面运行命令。子会话只需打开面板。");

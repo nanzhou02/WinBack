@@ -85,7 +85,7 @@ internal static partial class WinBack
         Check(now.epoch==scoped.epoch && (after || now.pin==scoped.pin),"窗口列表、标题或目标已变化。");
     }
 
-    static void InvokeOwned(InvokePattern button) {
+    static void InvokeOwned(Action button) {
         if(scoped==null || child || !g.FollowDialogs) {button.Invoke();return;}
         // Some UIA providers wait synchronously for a modal to be dismissed.
         // Only a newly bound modal permits returning early. The pending call

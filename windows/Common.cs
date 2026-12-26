@@ -98,6 +98,16 @@ public sealed class Grant
             }
         } catch (Exception) { return false; }
     }
+    // Some windows have an owned, visible drop shadow. Only this exact
+    // non-interactive leaf can be excluded. Unknown styles still block.
+    static bool PassiveShadow(IntPtr h,Grant item) {
+        const uint popup=0x80000000,visible=0x10000000,disabled=0x08000000,clipSiblings=0x04000000;
+        const int noActivate=0x08000000,layered=0x80000,toolWindow=0x80,transparent=0x20;
+        return item.ClassName=="popupshadow" && item.Title.Length==0 &&
+            unchecked((uint)GetWindowLong(h,-16))==(popup|visible|disabled|clipSiblings) &&
+            GetWindowLong(h,-20)==(noActivate|layered|toolWindow|transparent) &&
+            !IsWindowEnabled(h) && GetWindow(h,5)==IntPtr.Zero; // GW_CHILD
+    }
     // This process has already been selected by HWND, executable and start time.
     // Other regular top levels require the additional same-class panel grant.
     // Only a visible, direct owner edge can extend a disabled window to a modal.
@@ -127,6 +137,7 @@ public sealed class Grant
                 if(item.Title.Length>=1023 || (!owned && String.IsNullOrWhiteSpace(item.Title))) safe=false;
                 if(h==anchor && !FollowTitle && Title!=item.Title) safe=false;
                 if(!item.ValidWindow() || GetWindow(h,4)!=parent || Text(h,true)!=item.Title) safe=false;
+                if(safe && owned && PassiveShadow(h,item)) return true;
                 result.Add(item);
             } catch {safe=false;}
             return safe;

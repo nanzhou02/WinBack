@@ -1,0 +1,192 @@
+[
+  {
+    "id": 160709126430,
+    "run_id": 51978444549,
+    "head_sha": "c0de6c7862ac9fa7d392d80344641b80168bacca",
+    "html_url": "https://github.com/nanzhou02/WinBack/actions/runs/51978444549/job/160709126430",
+    "results": [
+      {
+        "app": "chrome-app",
+        "outcome": "incomplete",
+        "uncertain": true,
+        "foreground": {
+          "lost_focus": 1,
+          "foreign_events": 4,
+          "samples": 546,
+          "clean": false
+        }
+      }
+    ]
+  },
+  {
+    "id": 160710627598,
+    "run_id": 51978913509,
+    "head_sha": "a2f7598c81b7e03ad0415def095b6af4ac5c7a40",
+    "html_url": "https://github.com/nanzhou02/WinBack/actions/runs/51978913509/job/160710627598",
+    "results": [
+      {
+        "app": "demo",
+        "outcome": "incomplete",
+        "uncertain": true,
+        "foreground": {
+          "lost_focus": 1,
+          "foreign_events": 0,
+          "samples": 370,
+          "clean": false
+        }
+      }
+    ]
+  },
+  {
+    "id": 160712106106,
+    "run_id": 51979394624,
+    "head_sha": "d712a302054988c80ac46e172db95eb81c53714b",
+    "html_url": "https://github.com/nanzhou02/WinBack/actions/runs/51979394624/job/160712106106",
+    "results": [
+      {
+        "app": "chrome",
+        "stage": "execute-set",
+        "outcome": "incomplete",
+        "uncertain": true,
+        "foreground": {
+          "lost_focus": 1,
+          "target_samples": 98,
+          "foreign_events": 4,
+          "samples": 535,
+          "clean": false
+        }
+      },
+      {
+        "app": "demo",
+        "stage": "execute-set",
+        "outcome": "incomplete",
+        "uncertain": true,
+        "foreground": {
+          "lost_focus": 1,
+          "target_samples": 198,
+          "foreign_events": 0,
+          "samples": 379,
+          "clean": false
+        }
+      }
+    ]
+  },
+  {
+    "id": 160713669563,
+    "run_id": 51979887738,
+    "head_sha": "3169ab325b54123cb4d072f2a10051868e71002e",
+    "html_url": "https://github.com/nanzhou02/WinBack/actions/runs/51979887738/job/160713669563",
+    "results": [
+      {
+        "app": "chrome",
+        "stage": "execute-click",
+        "outcome": "incomplete",
+        "uncertain": true,
+        "foreground": {
+          "lost_focus": 1,
+          "target_samples": 82,
+          "foreign_events": 4,
+          "samples": 531,
+          "clean": false
+        }
+      },
+      {
+        "app": "demo",
+        "stage": "execute-click",
+        "outcome": "incomplete",
+        "uncertain": true,
+        "foreground": {
+          "lost_focus": 1,
+          "target_samples": 68,
+          "foreign_events": 0,
+          "samples": 253,
+          "clean": false
+        }
+      }
+    ]
+  },
+  {
+    "id": 160714391653,
+    "run_id": 51980113985,
+    "head_sha": "379f9dfe3be9a922bedb52e82ae7b560b8c50891",
+    "html_url": "https://github.com/nanzhou02/WinBack/actions/runs/51980113985/job/160714391653",
+    "results": [
+      {
+        "app": "chrome",
+        "stage": "execute-click",
+        "submissions": [
+          "set"
+        ],
+        "outcome": "incomplete",
+        "uncertain": true,
+        "foreground": {
+          "lost_focus": 1,
+          "target_samples": 80,
+          "foreign_events": 2,
+          "samples": 983,
+          "clean": false
+        }
+      },
+      {
+        "app": "demo",
+        "stage": "execute-click",
+        "submissions": [
+          "set"
+        ],
+        "outcome": "incomplete",
+        "uncertain": true,
+        "foreground": {
+          "lost_focus": 1,
+          "target_samples": 67,
+          "foreign_events": 0,
+          "samples": 403,
+          "clean": false
+        }
+      }
+    ]
+  },
+  {
+    "id": 160723256886,
+    "run_id": 51982897818,
+    "head_sha": "29cb6b6588a1bd98b44e4b53e70501c0b972dfb2",
+    "html_url": "https://github.com/nanzhou02/WinBack/actions/runs/51982897818/job/160723256886",
+    "pilot": "Qt IUIAutomationInvokePattern.Invoke, network proxy settings button only",
+    "results": [
+      {
+        "app": "wechat",
+        "stage": "execute-click",
+        "outcome": "incomplete",
+        "uncertain": true,
+        "foreground": {
+          "lost_focus": 1,
+          "target_samples": 149,
+          "foreign_events": 1,
+          "samples": 550,
+          "clean": false
+        }
+      }
+    ]
+  },
+  {
+    "id": 160728614518,
+    "run_id": 51984580207,
+    "head_sha": "4d87b091b845b84533c4d36fd43c6e215978874c",
+    "html_url": "https://github.com/nanzhou02/WinBack/actions/runs/51984580207/job/160728614518",
+    "pilot": "Classic 3.9.12.57 Transfer files only via LegacyIAccessible.DoDefaultAction",
+    "results": [
+      {
+        "app": "wechat-classic",
+        "stage": "execute-click",
+        "outcome": "incomplete",
+        "uncertain": true,
+        "foreground": {
+          "lost_focus": 1,
+          "target_samples": 68,
+          "foreign_events": 1,
+          "samples": 324,
+          "clean": false
+        }
+      }
+    ]
+  }
+]

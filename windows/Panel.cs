@@ -290,7 +290,7 @@ internal sealed class WinBackPanel : Form
             status.Text = "窗口已变化，请重新选择";
             return;
         }
-        g.CanAct = consent.Checked;
+        g.CanAct = consent.Checked && (child || relay.Checked || !WinBack.RiskyLogin(g));
         g.CanSee = capture.Checked;
         g.CanClick = child && g.CanAct && g.CanSee && pointer.Checked;
         g.AllowChild = relay.Checked;
@@ -349,6 +349,7 @@ internal sealed class WinBackPanel : Form
         status.Text = string.Format("{0}   ·   剩余 {1:00}:{2:00}", rights, (int)left.TotalMinutes, left.Seconds);
         hint.Text = child && !current.AllowChild ?
             "主会话无法调用此窗口。如需转发，请停止授权，重新选择窗口和权限。" :
+            !child && !current.AllowChild && WinBack.RiskyLogin(current) ? WinBack.LoginWarning :
             "保持面板运行。MCP 授权名为 "+Grant.Slot+"。"+(current.FollowTitle?"标题变化后需重新核对文档。":"标题变化会结束授权。");
     }
 

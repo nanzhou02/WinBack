@@ -8,6 +8,22 @@ using System.Windows.Automation;
 // Reading a selected window never grants permission to activate it.
 internal static partial class WinBack
 {
+    // A real classic WeChat login button activated the process even through
+    // LegacyIAccessible. Never probe that behaviour by clicking on the user’s
+    // desktop. Restrict just that window, not the signed-in application.
+    internal const string LoginWarning="经典微信登录窗口的按钮会抢占前台，主桌面仅允许读取。";
+    internal static bool RiskyLogin(Grant target) {
+        return target!=null && String.Equals(target.App,"WeChat",StringComparison.OrdinalIgnoreCase) &&
+            target.ClassName=="WeChatLoginWndForPC";
+    }
+    // Also applied to grants from older panels and to every subsequent
+    // authorization check, so the epoch and all owned windows agree.
+    static Grant EffectiveGrant() {
+        var live=Grant.Current();
+        if(!child && RiskyLogin(live) && !live.AllowChild) live.CanAct=false;
+        return live;
+    }
+
     sealed class Focus {
         public IntPtr hwnd;
         public int owner;
@@ -138,7 +154,8 @@ internal static partial class WinBack
         if (point) operations.Add("point");
         var tips=new List<string>();
         if (!focus.allowed) tips.Add(focus.reason);
-        if (!g.CanAct) tips.Add("仅允许读取。修改需要在授权面板中单独确认。");
+        if (!child && RiskyLogin(g)) tips.Add(LoginWarning);
+        else if (!g.CanAct) tips.Add("仅允许读取。修改需要在授权面板中单独确认。");
         if (inv.partial) tips.Add("控件树不完整。请缩小范围，暂停根据控件或文字执行操作。");
         if (eligible.Any(pair=>pair.Key!="read" && pair.Value>0))
             tips.Add("先用 scan 核对目标，再用 auto 取得操作计划。");

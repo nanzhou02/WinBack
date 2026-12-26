@@ -48,13 +48,15 @@
 | 字段 | 如何判断 |
 |---|---|
 | `strictBackground`、`session` | 本版严格后台策略始终开启。会话为 `main` 或 `child`。旧程序如果不支持此检查，应重新编译。 |
-| `canAct`、`canSee`、`canClick` | 分别表示已授权控件操作、视觉识别及子会话指针操作。授权本身不保证应用兼容。主桌面的 `canClick` 始终为假，仍可通过控件执行 Invoke。 |
+| `canAct`、`canSee`、`canClick` | 分别表示已授权控件操作、视觉识别及子会话指针操作。授权本身不保证应用兼容。主桌面的 `canClick` 始终为假，仍可调用符合条件的控件默认动作。 |
 | `foreground` | `state` 为 `target`、`same-process`、`other` 或 `unknown`。仅主桌面的 `other` 或子桌面的 `target` 满足操作焦点条件。若 `allowed=false`，请查看 `reason`。只读检查仍可使用。 |
 | `uia` | `patterns` 按 read、set、invoke、select、toggle 统计支持的操作。一个控件可支持多项。另有 `visited`、`skipped`、`partial` 和结合状态与权限筛选出的 `eligible`。候选数不保证按名称可唯一定位。 |
 | `vision` | `authorized`、`physicalPixels`、`passwordCheckPassed` 和 `captureCandidate` 反映采集前提。未授权时跳过额外密码检查。`ocrAvailable` 和 `wgcAvailable` 检查系统组件，`null` 表示未确认。`captureTested=false`，实际画面支持情况需另行授权验证。 |
 | `operations`、`recommendations` | 列出当前可尝试的操作和中文提示。`find` 为定位，`read` 读取指定控件，`point` 只限已授权子会话。任何修改都需再次核对目标、窗口与授权。 |
 
 主桌面的目标窗口或同一进程的其他窗口正在前台、前台身份不明或主会话不可用时，工具拒绝修改及相应的操作计划。请手动切换到其他程序。子会话内的目标窗口须位于该子桌面前台。工具不会切换主桌面窗口、代发主桌面键鼠或在执行失败后自动重试。
+
+**微信登录窗口**　经典微信 3.9 的登录按钮在测试中抢过前台。主桌面针对 `WeChat.exe` 的 `WeChatLoginWndForPC` 强制只读，旧面板的写入授权也不会生效。微信 4.2 登录页只验证了读取，建议只给读取权限。两个版本都未验证登录后的聊天操作。详见[微信测试记录](../tests/WINDOWS.md#如何理解微信结果)。
 
 ## 何时使用第三层
 
@@ -84,7 +86,8 @@
 
 ## 识别、隐私和已知边界
 
-- **控件**　UI Automation 可读控件名、设置可写输入框、点击支持 Invoke 的按钮、选择项目及切换复选框。单窗口接口最多 260 个节点，MCP 多应用模式最多 4,096 个节点，每页 80 项，深度上限 22 层。多应用模式在发现密码控件或扫描不完整时拒绝继续。
+- **控件**　UI Automation 可读控件名、设置可写输入框、点击按钮、选择项目及切换复选框。单窗口接口最多 260 个节点，MCP 多应用模式最多 4,096 个节点，每页 80 项，深度上限 22 层。多应用模式在发现密码控件或扫描不完整时拒绝继续。
+- **主桌面**　普通的 `SetValue` 或 `Invoke` 有时会把目标带到前台。WinBack 关闭当前 UIA 客户端的自动聚焦，核对进程、窗口和完整的控件运行时标识，再调用 `LegacyIAccessible`。接口缺失时停止。经典多行编辑框还有[范围受限的文本路径](TASKS.md)。`probe` 和 `scan` 显示候选能力，`auto` 才逐项核实执行接口，`run` 还会重新验证。目标软件自身仍可能改变前台。
 - **视觉**　先尝试 PrintWindow 获取客户区。捕获失败或近乎纯色时，会尝试 Windows Graphics Capture（Windows 10 1903 起，系统可能显示边框）。只针对选定窗口，拒绝把整个显示器截图当成替代。Windows OCR 按用户语言识别文字。图片可能过时、缺块或识别错误，GPU、受保护内容或动态动画可能不可用。
 - **图片交给 AI**　普通 OCR 在本机完成。单窗口命令 `preview` 将 PNG 保存在 bin 下，文件名为 Window-随机编号.png。多应用 MCP 里的 `winback_observe` 配合 `visual:true` 会直接返回窗口图像，自动任务将原图交给模型还需要 `preview:true` 和相应观察决策。本包不自带视觉模型。预览文件用后请删除。禁止向模型提供密码、验证码、密钥等。工具会检查密码控件，但自绘密码框和敏感字段不一定能被识别。
 - **权限**　工具使用本机内存和仅本机用户访问的命名管道。它不安装服务，不上传截图，不收集登录凭据。控件、文字、截图可能随 AI 客户端进入模型上下文或日志。授权面板只约束本工具，无法限制其他本地程序或 AI 客户端自行执行其他命令。保留正常权限审批。
@@ -101,6 +104,6 @@
 | 子面板识别失败 | 保持主面板和子会话查看器运行，等待几秒，在子桌面重新打开同一目录中的 bin\Panel.exe。检查两端授权及软件安装路径。若无法多开，请不要同时启动第二份。 |
 | 超时、图像变化或状态未知 | 先人工核对实际结果。不要连点或自动重试。授权失效时重新选定窗口。 |
 
-**验证范围**　源代码以 C# 5 对照 .NET Framework 4.8 引用程序集编译。Linux 上的模拟检查覆盖探测、窗口归属、弹窗、前台切换与指针路由，另有 Python 调用 C# 命令和 Tesseract 英文结果匹配检查。具体数量和运行命令见[测试记录](../tests/P0.md)。Windows 本机组件、跨会话通信、显示焦点和应用兼容性仍待实机验证。
+**验证范围**　[Windows Server 2022 实测](../tests/WINDOWS.md)在交互式桌面编译并运行正式程序，包括用 Windows OCR 读取样例幻灯片。另有 Linux 上的交叉编译与[模拟回归](../tests/P0.md)。Windows 10/11、不同 OCR 语言、子会话和登录后的第三方应用仍需单独验证。
 
 [给本机 AI 的操作说明](LOCAL_AI.md) · [微软子会话文档](https://learn.microsoft.com/windows/win32/termserv/child-sessions) · [Windows.Graphics.Capture](https://learn.microsoft.com/windows/uwp/audio-video-camera/screen-capture) · [OpenAI Computer Use](https://learn.chatgpt.com/docs/computer-use)

@@ -278,8 +278,28 @@ class Windows:
         if route in ("child-ocr", "child-image", "child-drag"):
             if session != "child" or not probe.get("canClick"):
                 raise Refused("coordinate input needs a separately authorized child session")
-        elif route not in ("uia", "ocr-uia"):
+        elif route not in ("uia", "ocr-uia") and not (
+            route == "win32-edit" and probe.get("version") == 1
+        ):
             raise Refused("unapproved action method")
+
+    @staticmethod
+    def _provider(plan, action):
+        # An older WinBack.exe can report the same 'uia' route and still
+        # activate the target with InvokePattern. Reject it before dispatch.
+        provider = plan.get("provider")
+        if plan["session"] == "main":
+            expected = {
+                "set": "LegacyIAccessible.SetValue",
+                "click": "LegacyIAccessible.DoDefaultAction",
+                "toggle": "LegacyIAccessible.DoDefaultAction",
+                "select": "LegacyIAccessible.Select",
+            }.get(action)
+            if plan["route"] == "win32-edit":
+                expected = "EM_REPLACESEL" if action == "set" else None
+            if not expected or provider != expected:
+                raise Refused("missing background provider; rebuild with windows/Start.cmd")
+        return provider
 
     def prepare(self, job):
         if self.live.grants:
@@ -294,24 +314,26 @@ class Windows:
             raise Refused("field too long")
         plan = self._native("auto", op, target)
         self._check(info, plan.get("route"), plan.get("session"))
+        provider = self._provider(plan, op)
         ticket = plan.pop("ticket", None)
         if not ticket:
             raise Refused("no native action ticket")
         args = ["run", op, target, ticket]
         if op == "set":
             args.append(job["text"])
-        return plan, (args, plan["route"], plan["session"])
+        return plan, (args, plan["route"], plan["session"], provider)
 
     def execute(self, payload):
         if self.live.grants:
             return self.live.execute(payload)
-        args, route, session = payload
+        args, route, session, provider = payload
         self._check(self.probe(), route, session)
         result = self._native(*args)
         if (
             result.get("submitted") is not True
             or result.get("session") != session
             or result.get("route") != route
+            or result.get("provider") != provider
         ):
             raise Refused("ambiguous Windows response", uncertain=True)
         return dict(
