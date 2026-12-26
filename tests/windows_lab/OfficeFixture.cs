@@ -3,6 +3,7 @@
 // Verify the HWND, PID and single file before checking that slide. No activation.
 // https://learn.microsoft.com/windows/win32/api/oleacc/nf-oleacc-accessibleobjectfromwindow
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -30,11 +31,16 @@ internal static class OfficeFixture
         try {
             // Reads an already running instance only on this disposable desktop.
             // Never instantiate or activate an application to verify a fixture.
-            var ppt=Marshal.GetActiveObject("PowerPoint.Application");
             stage="identity";
-            var hwnd=new IntPtr(Convert.ToInt32(Get(ppt,"HWND")));
-            if(hwnd!=new IntPtr(target.Hwnd) || Grant.Owner(hwnd)!=target.Pid ||
-                !target.ValidWindow()) return "wrong-owner";
+            var processes=Process.GetProcessesByName("POWERPNT");
+            try {
+                if(processes.Length!=1 || processes[0].Id!=target.Pid ||
+                    processes[0].MainWindowHandle!=new IntPtr(target.Hwnd) ||
+                    !target.ValidWindow()) return "wrong-owner";
+            } finally { foreach(var p in processes) p.Dispose(); }
+            stage="running";
+            var ppt=Marshal.GetActiveObject("PowerPoint.Application");
+            stage="presentations";
             var files=Get(ppt,"Presentations");
             if(Convert.ToInt32(Get(files,"Count"))!=1) return "wrong-file-count";
             stage="filename";
@@ -47,7 +53,9 @@ internal static class OfficeFixture
             var text=Get(Get(Get(title,"TextFrame"),"TextRange"),"Text");
             return Convert.ToString(text).Trim()=="WB-Office-17" && target.ValidWindow()
                 ? "verified" : "marker-mismatch";
-        } catch(Exception ex) {return stage+"-"+ex.GetType().Name;}
+        } catch(Exception ex) {
+            return stage+"-"+ex.GetBaseException().GetType().Name+"-"+ex.GetBaseException().HResult.ToString("X8");
+        }
     }
 
     public static string Verify(Grant target,string app) {

@@ -132,6 +132,7 @@ internal static class Programs
             if(viewer && (!target.Title.ToLowerInvariant().Contains("winback") ||
                 !Grant.IsWindowEnabled(new IntPtr(target.Hwnd)))) throw new InvalidOperationException("viewer blocked");
             target.CanAct=writable || viewer;
+            target.CanSee=app=="powerpoint";
             target.FollowTitle=writable;
             target.FollowDialogs=false;
             return target;

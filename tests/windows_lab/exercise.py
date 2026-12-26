@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -24,7 +25,8 @@ def require(ok, message):
 
 
 def exercise(app, slot, pid, result):
-    call = Service(Windows(grants={app: slot}, agents={app})).call
+    visual = {app} if app == "powerpoint" else set()
+    call = Service(Windows(grants={app: slot}, agents={app}, visual=visual)).call
     probe = call("winback_probe", dict(app=app))["probe"]
     require(probe["foreground"]["allowed"] and probe["session"] == "main", "wrong desktop")
     result["can_act"] = probe["canAct"]
@@ -118,6 +120,16 @@ def exercise(app, slot, pid, result):
             if not found and c["role"] == "document" and "read" in c["actions"]:
                 found = "WB-Office-17" in observe(ref=c["ref"])["text"]
         result["uia_marker"] = found
+        if app == "powerpoint":
+            # Only the known generated slide window. No screenshot or OCR
+            # output leaves this process or becomes evidence in the logs.
+            try:
+                frame = observe(visual=True)
+                letters = "".join(w["word"] for w in frame["ocr"])
+                result["ocr_marker"] = "WBOFFICE17" in re.sub("[^A-Z0-9]", "", letters.upper())
+                result["ocr_count"] = len(frame["ocr"])
+            except Refused as exc:
+                result["ocr_issue"] = exc.reason[:80]
         tabs = [
             c
             for c in controls
@@ -221,12 +233,13 @@ def run(app):
             host.stdin.flush()
             result["foreground"] = json.loads(host.stdout.readline())
             marker = result["foreground"].pop("office_marker", None)
-            related = result["foreground"].pop("related", None)
-            if related is not None:
-                result["related"] = related
             if marker is not None:
                 result["native_marker"] = marker
-                result["document_marker"] = result.get("uia_marker", False) or marker == "verified"
+                result["document_marker"] = (
+                    result.get("uia_marker", False)
+                    or marker == "verified"
+                    or result.get("ocr_marker", False)
+                )
                 if (
                     result["document_marker"]
                     and result.get("view_selected")

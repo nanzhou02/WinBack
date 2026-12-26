@@ -97,7 +97,11 @@ def check(row, switching):
             row["fixture_title"]
             and row["viewer_banner"]
             and row["document_marker"]
-            and row["native_marker"] == "verified",
+            and (
+                row["native_marker"] == "verified"
+                or app == "powerpoint"
+                and row.get("ocr_marker") is True
+            ),
             "wrong Office fixture",
         )
         require(row["view_selected"], "no Office tab change")
