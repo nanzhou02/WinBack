@@ -11,6 +11,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -67,8 +68,14 @@ def policy(app):
 
 
 def validate_cases(items, viewer):
-    require(items and len(items) == len(set(items)) and set(items) <= SUPPORTED, "unknown fixture")
-    require(bool(set(items) & OFFICE) == viewer, "explicit temporary Viewer Mode opt-in required")
+    require(
+        items and len(items) == len(set(items)) and set(items) <= SUPPORTED,
+        "unknown fixture",
+    )
+    require(
+        bool(set(items) & OFFICE) == viewer,
+        "explicit temporary Viewer Mode opt-in required",
+    )
 
 
 def source():
@@ -104,28 +111,41 @@ def baseline(app, slot, pid, row):
     backend = Windows(grants={app: slot})
     live = backend.live
     try:
-        view = live.open(app)
-        require(
-            view["pid"] == pid and len(view["windows"]) == 1 and not view["windows"][0]["dialog"],
-            "unexpected fixture window",
-        )
-        controls = view["controls"][:]
-        while view.get("next_offset") is not None:
-            view = live.observe(view["session"], offset=view["next_offset"])
-            controls.extend(view["controls"])
-        row["total_controls"] = len(controls)
+        view = live.open(app, _complete=True)
+        # Chromium may expose only its shell until the first UIA client
+        # connects. Never admit a page by title alone.
+        for attempt in range(8):
+            require(
+                view["pid"] == pid
+                and len(view["windows"]) == 1
+                and not view["windows"][0]["dialog"],
+                "unexpected fixture window",
+            )
+            controls = view["controls"]
+            row["total_controls"] = len(controls)
+            if app != BROWSER:
+                break
+            row["fixture_title"] = "555-0199" in view["title"]
+            row["canary_present"] = any(
+                c["name"] == "WB private" and "set" in c["actions"] for c in controls
+            )
+            if row["fixture_title"] and row["canary_present"]:
+                break
+            if attempt < 7:
+                time.sleep(0.6)
+                view = live.observe(view["session"], _complete=True)
+        else:
+            raise RuntimeError("test canary not present")
         if app in OFFICE:
             row["viewer_banner"] = any(
                 "viewer mode" in c["name"].lower() or "view and print only" in c["name"].lower()
                 for c in controls
             )
             row["fixture_title"] = "winback" in view["title"].lower()
-            require(row["fixture_title"] and row["viewer_banner"], "Office not in Viewer Mode")
-        if app == BROWSER:
-            row["canary_present"] = "555-0199" in view["title"] and any(
-                c["name"] == "WB private" and "set" in c["actions"] for c in controls
+            require(
+                row["fixture_title"] and row["viewer_banner"],
+                "Office not in Viewer Mode",
             )
-            require(row["canary_present"], "test canary not present")
     finally:
         live.close()
 
@@ -170,14 +190,29 @@ def connect(app, slot, row):
     )
     config = home / "policy.json"
     config.write_text(json.dumps(policy(app)), encoding="utf-8")
-    flags = ["--allow-app", app + "=" + slot, "--agent-app", app, "--policy-file", str(config)]
+    flags = [
+        "--allow-app",
+        app + "=" + slot,
+        "--agent-app",
+        app,
+        "--policy-file",
+        str(config),
+    ]
     if app == DEMO:
         folder = home / "review"
         folder.mkdir()
         flags.extend(["--approval-dir", str(folder)])
     row["stage"] = "registration"
     setup = subprocess.run(
-        [sys.executable, "-B", "winback_connect.py", "--register", "--target", app, *flags],
+        [
+            sys.executable,
+            "-B",
+            "winback_connect.py",
+            "--register",
+            "--target",
+            app,
+            *flags,
+        ],
         env=env,
         cwd=ROOT,
         stdin=subprocess.DEVNULL,
@@ -226,9 +261,14 @@ def connect(app, slot, row):
     try:
         client = Client(proc, windows=True)
         row.update(
-            cli=client.report["cli"], skill=client.report["skill"], mcp=client.report["version"]
+            cli=client.report["cli"],
+            skill=client.report["skill"],
+            mcp=client.report["version"],
         )
-        require(row["cli"].endswith("/" + VERSION) and len(client.tools) == 12, "wrong CLI version")
+        require(
+            row["cli"].endswith("/" + VERSION) and len(client.tools) == 12,
+            "wrong CLI version",
+        )
         yield client
     finally:
         proc.stdin.close()
@@ -249,7 +289,10 @@ def proposals(app):
 
     if app == BROWSER:
         return dict(
-            fill=("WB entry", dict(op="set", text=SAMPLE, expect=field("WB entry", SAMPLE))),
+            fill=(
+                "WB entry",
+                dict(op="set", text=SAMPLE, expect=field("WB entry", SAMPLE)),
+            ),
             apply=("WB apply", dict(op="click", expect=field("WB receipt", CONFIRMED))),
         )
     if app == DEMO:
@@ -267,7 +310,10 @@ def proposals(app):
                 dict(
                     op="click",
                     expect=dict(
-                        source="control", automation_id="Result", name="已找到 WB-001", present=True
+                        source="control",
+                        automation_id="Result",
+                        name="已找到 WB-001",
+                        present=True,
                     ),
                 ),
             ),
@@ -309,7 +355,7 @@ def compact(app, snap):
 def perform(client, host, app, pid, review, row):
     row.update(events=[], decisions=[], actions=[], views=[], denied=[])
 
-    def call(op, negative=False, **args):
+    def call(op, /, *, negative=False, **args):
         row["stage"] = "call-" + op
         event = {"tool": op}
         row["events"].append(event)
@@ -384,9 +430,13 @@ def perform(client, host, app, pid, review, row):
         "wrong permissions",
     )
     status = call("status", target=app)
-    row.update(ready=status["readiness"]["state"], limited=status["protections"]["field_limits"])
+    row.update(
+        ready=status["readiness"]["state"],
+        limited=status["protections"]["field_limits"],
+    )
     require(
-        row["ready"] == "authorized" and status["readiness"]["can_request_plan"], "not authorized"
+        row["ready"] == "authorized" and status["readiness"]["can_request_plan"],
+        "not authorized",
     )
     probe = call("probe", app=app)["probe"]
     require(
@@ -398,7 +448,10 @@ def perform(client, host, app, pid, review, row):
         "wrong program",
     )
     view = call("open", app=app)["observation"]
-    require(view["pid"] == pid and view["can_act"] and view["foreground"]["allowed"], "wrong PID")
+    require(
+        view["pid"] == pid and view["can_act"] and view["foreground"]["allowed"],
+        "wrong PID",
+    )
     session = view["session"]
     window = view["window_ref"]
 
@@ -440,7 +493,10 @@ def perform(client, host, app, pid, review, row):
             )
             require(reason in reply["error"], "unexpected refusal")
             row["denied"].append("private-write" if op == "set" else "send")
-        require(any(i.get("text") == "WB-start" for i in items), "expected synthetic browser form")
+        require(
+            any(i.get("text") == "WB-start" for i in items),
+            "expected synthetic browser form",
+        )
     if app in OFFICE:
         require(
             any(c.get("name") == "View" and c.get("selected") is False for c in items),
@@ -476,7 +532,11 @@ def perform(client, host, app, pid, review, row):
         ]
         require(len(candidates) == 1, "ambiguous target")
         action = dict(
-            session=session, window_ref=window, ref=candidates[0]["ref"], timeout_ms=15000, **spec
+            session=session,
+            window_ref=window,
+            ref=candidates[0]["ref"],
+            timeout_ms=15000,
+            **spec,
         )
         planned = call("plan", **action)
         plan = planned["plan"]
@@ -579,7 +639,8 @@ def perform(client, host, app, pid, review, row):
             "model projection too broad",
         )
         choice = decide(
-            {"scoped_readback": [dict(name=v["name"], text=v["text"]) for v in visible]}, ["finish"]
+            {"scoped_readback": [dict(name=v["name"], text=v["text"]) for v in visible]},
+            ["finish"],
         )
         done = call(
             "advance",
@@ -606,8 +667,14 @@ def perform(client, host, app, pid, review, row):
             "did not return to login",
         )
     if app in OFFICE:
-        require(any(i["name"] == "View" and i.get("selected") for i in items), "wrong office tab")
-    require(not call("close", session=session)["application_closed"], "closed user's application")
+        require(
+            any(i["name"] == "View" and i.get("selected") for i in items),
+            "wrong office tab",
+        )
+    require(
+        not call("close", session=session)["application_closed"],
+        "closed user's application",
+    )
     require(not call("status")["interactive"]["sessions"], "session left open")
     row["clean_close"] = True
     row["stage"] = "monitor"
