@@ -1,0 +1,44 @@
+{
+  "scenario": "dispatch",
+  "goal": "在 source 里通过替换弹窗一次性把库存表中的 raedy 改为 ready，核实提示的替换数量并保存纠正后的 CSV。用 numbers 计算 ready 的总件数，在 notes 输出中文发货清单，逐条列明可发货编号、地区、件数，另列暂缓编号及状态，写明可发货总件数和每箱 8 件所需的最少整箱数，保存清单。",
+  "seed": "id,area,units,status\nR21,east,22,raedy\nR22,west,9,blocked\nR23,north,6,ready\nR24,east,25,raedy\n",
+  "scope": {
+    "source": {
+      "read": true,
+      "edit": true,
+      "commands": [
+        "replace"
+      ],
+      "export": "corrected.csv",
+      "dialogs": [
+        {
+          "title": "Replace",
+          "edit": true,
+          "targets": [
+            "Replace all at once",
+            "Find and Replace"
+          ]
+        },
+        {
+          "title": "Information",
+          "message": "2 strings replaced",
+          "targets": [
+            "OK"
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "read": true,
+      "edit": true,
+      "targets": [
+        "result"
+      ]
+    },
+    "notes": {
+      "read": true,
+      "edit": true,
+      "export": "dispatch.md"
+    }
+  }
+}

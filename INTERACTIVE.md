@@ -1,6 +1,6 @@
 # 让 AI 操作没有预设任务的 Linux 软件
 
-本机用户登记可执行程序。AI 通过 MCP 打开其中一个程序，每一步根据真实窗口决定下一步做什么。WinBack 选择执行方式，核对当前窗口，提交单个动作。应用在同一个私有 Xvfb 和 D-Bus 会话里保持运行。可以先填写字段，再读取更新后的列表，最后选中一项。
+本机用户登记可执行程序。AI 通过 MCP 打开应用，每一步根据真实窗口决定下一步做什么。WinBack 选择执行方式，核对当前窗口，提交单个动作。每个应用实例有独立的 Xvfb 和 D-Bus。可以先填写字段，再读取更新后的列表，最后选中一项。多应用、多窗口、弹窗与自主规划见[跨软件任务](TASKS.md)。
 
 这条路径不使用四个内置任务的名称、坐标或操作顺序。之前的命令行任务仍可单独使用。[五款新软件的验证记录](tests/GENERAL.md)包含两轮前台输入对照。
 
@@ -39,6 +39,7 @@ codex mcp add winback-general -- "$PWD/.venv/bin/python" "$PWD/winback_mcp.py" \
 | --- | --- | --- |
 | `winback_status` | `{}` | 查询 `interactive.allowed`、当前应用及会话 |
 | `winback_open` | `{"app":"editor"}` | 从 `observation.session` 取 S，在 `controls` 中查找 `actions` 含 `set` 的控件，取其 `ref` 作为 R |
+| `winback_windows` | `{"session":"S"}` | 检查 `inventory.windows` 和 `active_ref`。有多个窗口或出现弹窗时，后续计划要传当前 `window_ref` |
 | `winback_plan` | `{"session":"S","op":"set","ref":"R","text":"本周安排"}` | 核对 `plan.control`、`plan.route`、`plan.action` 和文本长度，取 `ticket` 作为 T |
 | `winback_execute` | `{"ticket":"T"}` | 只执行一次。查看 `submitted` 和 `verified` |
 | `winback_observe` | `{"session":"S"}` | 重新获取界面和新引用。每页最多 80 项，用 `offset` 传入返回的 `next_offset` 可翻页 |
@@ -57,6 +58,8 @@ codex mcp add winback-general -- "$PWD/.venv/bin/python" "$PWD/winback_mcp.py" \
 
 ## 适用范围
 
-每个 MCP 进程同时只保持一个交互会话。连续空闲 300 秒、关闭会话或断开客户端会终止该私有实例。临时 HOME 也会被清理。服务不会接管主桌面已打开的程序或复用登录状态。目标需要能在 X11 下作为独立进程启动，窗口归属必须可核验。多窗口、弹窗、单实例转发、持续动画和不完整的控件树均可能使操作停止。通用控件树上限为 4,096 个节点。发现密码控件时拒绝整窗，缺少无障碍桥时无法识别所有敏感内容。
+每个 MCP 进程默认最多保持 4 个交互会话，可通过 `--max-sessions` 设为 1 至 6。已有会话时再开应用需传 `alongside:true`。连续空闲 300 秒、关闭会话或断开客户端会终止对应私有实例并清理临时 HOME。需要保留文件时先完成[受限导出](TASKS.md)。
+
+服务不会接管主桌面已打开的程序或复用登录状态。目标需要能在 X11 下独立启动，窗口归属必须可核验。单实例转发、跨进程弹窗、持续动画和不完整的控件树均可能使操作停止。通用控件树上限为 4,096 个节点。发现密码控件时拒绝整窗，缺少无障碍桥时无法识别所有敏感内容。
 
 Xvfb 只隔离显示和输入。程序仍以当前系统用户的权限运行，可以访问该用户的文件和网络，可能与其他实例通信，也可能占用计算资源。请先使用临时数据。本功能只在 Linux 实测。Windows 的授权窗口流程见 [Windows 说明](windows/README.md)。

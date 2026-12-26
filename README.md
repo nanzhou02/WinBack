@@ -4,6 +4,7 @@
 
 | 我想做什么 | 入口 | 目前的验证范围 |
 | --- | --- | --- |
+| 让 AI 在多个应用和窗口间完成任务 | [任务规划与弹窗授权](TASKS.md) · [四轮 AI 实测](tests/TASKS.md) | Linux 上完成两种报价、库存纠错与发货清单、跨窗口编写指南。五款 GUI、50 个动作，前台 7,061 次并发按键均与预期一致 |
 | 让 AI 连续操作新软件 | [Linux 通用会话](INTERACTIVE.md) · [五款软件联测](tests/GENERAL.md) | 实时探测控件，自动选择 AT-SPI、控件位置或 OCR，支持私有画面点击和拖动 |
 | 让 AI 调用 WinBack | [MCP 安装、配置与工具说明](MCP.md) · [端到端联测](tests/README.md) | 官方 SDK 客户端与本机 stdio 服务在 Linux 实测，Codex CLI 在临时配置中验证注册 |
 | 授权并操作 Windows 桌面窗口 | [Windows 使用说明](windows/README.md) · [本机 AI 接入](windows/LOCAL_AI.md) | C# 交叉编译、153 项模拟逻辑检查和 8 项 OCR 匹配检查。需继续验证 Windows 真机 |
@@ -13,9 +14,11 @@
 
 ## 后台操作流程
 
-1. **探测**　Linux 用 `winback_open` 打开本机授权的应用，之后用 `winback_observe` 反复查看同一窗口。旧任务和只读诊断可用 `winback_probe`。Windows 只检查面板授权的目标。
-2. **计划**　`winback_plan` 选择可用方法并返回 60 秒一次性票据。不能定位、条件不满足或能力不足时停止。
-3. **执行与核验**　`winback_execute` 提交前复核目标。通用会话可回读文本、开关和选中状态，点击后需重新观察实际效果。`winback_cancel` 可取消未执行的计划。
+1. **探测**　Linux 用 `winback_open` 打开已登记的应用，用 `winback_windows` 查窗口归属，用 `winback_observe` 查看当前控件。旧任务和只读诊断可用 `winback_probe`。Windows 只检查面板授权的目标。
+2. **规划**　单步操作用 `winback_plan` 取得一次性票据。Linux 还可以授权 `winback_goal`，由 MCP 客户端的模型根据每一步的新观察选择下一步。支持 MCP Sampling 和客户端逐轮决策。
+3. **执行与核验**　`winback_execute` 提交前复核目标。自动任务同样逐步计划、执行、读回，遇到未知弹窗或结果不明时停止。`winback_cancel` 可丢弃单步票据，`winback_stop` 可停止后续规划。
+
+实测用真实应用和独立的前台 Mousepad 模拟持续打字、移动指针及粘贴。可查看[报价单](tests/evidence/agent-quote/jobs/quote.md)、[小额报价单](tests/evidence/agent-quote-small/jobs/quote.md)、[纠正后的库存表](tests/evidence/agent-dispatch/jobs/corrected.csv)、[发货清单](tests/evidence/agent-dispatch/jobs/dispatch.md)和[设置指南](tests/evidence/agent-guide/jobs/guide.md)。数据均为测试样例。
 
 **严格后台模式**没有前台回退开关。它限制 WinBack 自己的行为，无法阻止外部程序自行弹窗或占用计算资源。Linux 和 Windows 的可用动作不同。详细限制见 [MCP 使用边界](MCP.md)。
 

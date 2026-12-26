@@ -1,0 +1,584 @@
+{
+  "client_display": ":276",
+  "mode": "sampling",
+  "apps": {
+    "source": {
+      "program": "l3afpad",
+      "pid": 26554,
+      "display": ":315",
+      "server_pid": 26503,
+      "window": 8388611,
+      "title": "(Untitled)",
+      "atspi": true,
+      "final_windows": [
+        {
+          "title": "corrected.csv",
+          "active": true,
+          "dialog": false,
+          "modal": false
+        }
+      ]
+    },
+    "numbers": {
+      "program": "mate-calc",
+      "pid": 26620,
+      "display": ":316",
+      "server_pid": 26573,
+      "window": 8388611,
+      "title": "Calculator",
+      "atspi": true,
+      "final_windows": [
+        {
+          "title": "Calculator",
+          "active": true,
+          "dialog": false,
+          "modal": false
+        }
+      ]
+    },
+    "notes": {
+      "program": "mousepad",
+      "pid": 26689,
+      "display": ":317",
+      "server_pid": 26649,
+      "window": 8388611,
+      "title": "Untitled 1 - Mousepad",
+      "atspi": true,
+      "final_windows": [
+        {
+          "title": "~/dispatch.md - Mousepad",
+          "active": true,
+          "dialog": false,
+          "modal": false
+        }
+      ]
+    }
+  },
+  "images": {
+    "source.png": "60c7e5c56169f7fef85a825183fe580952ef5681d8ff5113e9db473b48fb8364",
+    "numbers.png": "5e7c0a83f08b36f95f2416df26d87abd7fd0512d04a0587faf3107a886bdb2f9",
+    "notes.png": "c5fbd2e07f128911dcb5749fb01ab242d89df03fa8bb0080653a579130f8fe3e"
+  },
+  "protocol": "2025-11-25",
+  "task": {
+    "state": "complete",
+    "plan": [
+      "已核实替换两处并导出纠正后的 CSV",
+      "只合计 ready 的 R21、R23、R24 三单",
+      "用合计件数测算最少箱数，在清单单列 R22 暂缓"
+    ],
+    "turns": 14,
+    "actions": 19,
+    "artifacts": {
+      "source": {
+        "file": "corrected.csv",
+        "bytes": 94,
+        "sha256": "ecd524ae2f416933b53608369a2105fed3711e47694f6fa1244bc45fb3d776e9"
+      },
+      "notes": {
+        "file": "dispatch.md",
+        "bytes": 592,
+        "sha256": "3f403c82f502a4347bb3cc5d60bc07b65fd169079bf28c9541b9a0003705b2ca"
+      }
+    },
+    "maybe_submitted": false,
+    "retry_automatically": false,
+    "summary": "替换提示和 CSV 复核一致，共纠正两处。已保存 corrected.csv 和 dispatch.md。三单共 53 件，至少装 7 箱。R22 的 9 件暂缓发货。",
+    "steps": [
+      {
+        "app": "source",
+        "op": "command",
+        "action": "command",
+        "route": "XTEST",
+        "title": "*(Untitled)",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26554,
+        "display": ":315",
+        "server_pid": 26503,
+        "start_ns": 7484907588014,
+        "execution_ns": 7485026904178,
+        "time_ns": 7485144964983,
+        "end_ns": 7485145454638,
+        "verified": false,
+        "command": "replace",
+        "evidence": {
+          "private_display": ":315",
+          "focused_window": 8388611,
+          "xtest": true
+        },
+        "observed_change": true
+      },
+      {
+        "app": "source",
+        "op": "type",
+        "action": "type",
+        "route": "XTEST",
+        "title": "Replace",
+        "modal": true,
+        "window": 8388677,
+        "pid": 26554,
+        "display": ":315",
+        "server_pid": 26503,
+        "start_ns": 7488921572459,
+        "execution_ns": 7488960214590,
+        "time_ns": 7489389099307,
+        "end_ns": 7489389510181,
+        "verified": true,
+        "evidence": {
+          "private_display": ":315",
+          "focused_window": 8388677,
+          "xtest": true
+        },
+        "observed_change": true
+      },
+      {
+        "app": "source",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Replace",
+        "modal": true,
+        "window": 8388677,
+        "pid": 26554,
+        "display": ":315",
+        "server_pid": 26503,
+        "start_ns": 7492779031790,
+        "execution_ns": 7492832788806,
+        "time_ns": 7492918313952,
+        "end_ns": 7492918979814,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "text"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "source",
+        "op": "toggle",
+        "action": "toggle",
+        "route": "AT-SPI",
+        "title": "Replace",
+        "modal": true,
+        "window": 8388677,
+        "pid": 26554,
+        "display": ":315",
+        "server_pid": 26503,
+        "start_ns": 7496213899084,
+        "execution_ns": 7496244248646,
+        "time_ns": 7496290402077,
+        "end_ns": 7496290767162,
+        "verified": true,
+        "control": {
+          "name": "Replace all at once",
+          "role": "check box"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "source",
+        "op": "click",
+        "action": "click",
+        "route": "AT-SPI",
+        "title": "Replace",
+        "modal": true,
+        "window": 8388677,
+        "pid": 26554,
+        "display": ":315",
+        "server_pid": 26503,
+        "start_ns": 7500055970820,
+        "execution_ns": 7500112433667,
+        "time_ns": 7500159497626,
+        "end_ns": 7500159912906,
+        "verified": false,
+        "control": {
+          "name": "Find and Replace",
+          "role": "button"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "source",
+        "op": "click",
+        "action": "click",
+        "route": "AT-SPI",
+        "title": "",
+        "modal": true,
+        "window": 8389944,
+        "pid": 26554,
+        "display": ":315",
+        "server_pid": 26503,
+        "start_ns": 7504410738210,
+        "execution_ns": 7504452654915,
+        "time_ns": 7504507584207,
+        "end_ns": 7504511308821,
+        "verified": false,
+        "control": {
+          "name": "OK",
+          "role": "button"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "source",
+        "op": "command",
+        "action": "command",
+        "route": "XTEST",
+        "title": "*(Untitled)",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26554,
+        "display": ":315",
+        "server_pid": 26503,
+        "start_ns": 7507931122917,
+        "execution_ns": 7508003180768,
+        "time_ns": 7508056254682,
+        "end_ns": 7508056547867,
+        "verified": false,
+        "command": "save_as",
+        "evidence": {
+          "private_display": ":315",
+          "focused_window": 8388611,
+          "xtest": true
+        }
+      },
+      {
+        "app": "source",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Save As",
+        "modal": true,
+        "window": 8390007,
+        "pid": 26554,
+        "display": ":315",
+        "server_pid": 26503,
+        "start_ns": 7508497218007,
+        "execution_ns": 7508622591000,
+        "time_ns": 7508760657717,
+        "end_ns": 7508764181098,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "text"
+        }
+      },
+      {
+        "app": "source",
+        "op": "click",
+        "action": "click",
+        "route": "AT-SPI",
+        "title": "Save As",
+        "modal": true,
+        "window": 8390007,
+        "pid": 26554,
+        "display": ":315",
+        "server_pid": 26503,
+        "start_ns": 7509220711365,
+        "execution_ns": 7509351293707,
+        "time_ns": 7509477938925,
+        "end_ns": 7509478589704,
+        "verified": false,
+        "control": {
+          "name": "Save As",
+          "role": "button"
+        }
+      },
+      {
+        "app": "source",
+        "op": "collect",
+        "action": "collect",
+        "route": "verified file",
+        "title": "corrected.csv",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26554,
+        "display": ":315",
+        "server_pid": 26503,
+        "start_ns": 7510211449888,
+        "execution_ns": 7510221460728,
+        "time_ns": 7510230499803,
+        "end_ns": 7510231101164,
+        "verified": true,
+        "sha256": "ecd524ae2f416933b53608369a2105fed3711e47694f6fa1244bc45fb3d776e9",
+        "bytes": 94
+      },
+      {
+        "app": "numbers",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Calculator",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26620,
+        "display": ":316",
+        "server_pid": 26573,
+        "start_ns": 7514953354744,
+        "execution_ns": 7515269700083,
+        "time_ns": 7515476633139,
+        "end_ns": 7515477122099,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "editbar"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "numbers",
+        "op": "click",
+        "action": "click",
+        "route": "AT-SPI",
+        "title": "Calculator",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26620,
+        "display": ":316",
+        "server_pid": 26573,
+        "start_ns": 7518786622689,
+        "execution_ns": 7519123119974,
+        "time_ns": 7519356576303,
+        "end_ns": 7519357086059,
+        "verified": false,
+        "control": {
+          "name": "result",
+          "role": "button"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "numbers",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Calculator",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26620,
+        "display": ":316",
+        "server_pid": 26573,
+        "start_ns": 7523399201778,
+        "execution_ns": 7523854482689,
+        "time_ns": 7524054123539,
+        "end_ns": 7524054484805,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "editbar"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "numbers",
+        "op": "click",
+        "action": "click",
+        "route": "AT-SPI",
+        "title": "Calculator",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26620,
+        "display": ":316",
+        "server_pid": 26573,
+        "start_ns": 7527585138225,
+        "execution_ns": 7528096989168,
+        "time_ns": 7528583766241,
+        "end_ns": 7528584467019,
+        "verified": false,
+        "control": {
+          "name": "result",
+          "role": "button"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Untitled 1 - Mousepad",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26689,
+        "display": ":317",
+        "server_pid": 26649,
+        "start_ns": 7537535744524,
+        "execution_ns": 7537898617591,
+        "time_ns": 7538381159673,
+        "end_ns": 7538381675633,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "text"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "notes",
+        "op": "command",
+        "action": "command",
+        "route": "XTEST",
+        "title": "*Untitled 1 - Mousepad",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26689,
+        "display": ":317",
+        "server_pid": 26649,
+        "start_ns": 7543419954588,
+        "execution_ns": 7543867562318,
+        "time_ns": 7544674864104,
+        "end_ns": 7544675308783,
+        "verified": false,
+        "command": "save_as",
+        "evidence": {
+          "private_display": ":317",
+          "focused_window": 8388611,
+          "xtest": true
+        }
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Save As",
+        "modal": true,
+        "window": 8388688,
+        "pid": 26689,
+        "display": ":317",
+        "server_pid": 26649,
+        "start_ns": 7545332739598,
+        "execution_ns": 7545876634343,
+        "time_ns": 7546517853560,
+        "end_ns": 7546518314033,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "text"
+        }
+      },
+      {
+        "app": "notes",
+        "op": "click",
+        "action": "click",
+        "route": "AT-SPI",
+        "title": "Save As",
+        "modal": true,
+        "window": 8388688,
+        "pid": 26689,
+        "display": ":317",
+        "server_pid": 26649,
+        "start_ns": 7547494482081,
+        "execution_ns": 7547957357516,
+        "time_ns": 7548348741174,
+        "end_ns": 7548349186384,
+        "verified": false,
+        "control": {
+          "name": "Save",
+          "role": "button"
+        }
+      },
+      {
+        "app": "notes",
+        "op": "collect",
+        "action": "collect",
+        "route": "verified file",
+        "title": "~/dispatch.md - Mousepad",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26689,
+        "display": ":317",
+        "server_pid": 26649,
+        "start_ns": 7549628590892,
+        "execution_ns": 7549631675032,
+        "time_ns": 7549634156980,
+        "end_ns": 7549634337978,
+        "verified": true,
+        "sha256": "3f403c82f502a4347bb3cc5d60bc07b65fd169079bf28c9541b9a0003705b2ca",
+        "bytes": 592
+      }
+    ],
+    "history": [
+      {
+        "app": "source",
+        "op": "command",
+        "command": "replace",
+        "plan": [
+          "在替换窗口纠正 R21 和 R24 的状态拼写",
+          "核实两处替换，保留暂缓状态并导出库存表",
+          "用计算器合计可发货数量，按每箱 8 件核算用箱数",
+          "按地区和编号列明发货与暂缓项目，保存发货清单"
+        ]
+      },
+      {
+        "app": "source",
+        "op": "type",
+        "field": "c8"
+      },
+      {
+        "app": "source",
+        "op": "set",
+        "field": "c6"
+      },
+      {
+        "app": "source",
+        "op": "press",
+        "target": "Replace all at once"
+      },
+      {
+        "app": "source",
+        "op": "press",
+        "target": "Find and Replace"
+      },
+      {
+        "app": "source",
+        "op": "press",
+        "target": "OK"
+      },
+      {
+        "app": "source",
+        "op": "save"
+      },
+      {
+        "app": "numbers",
+        "op": "set",
+        "field": "c36",
+        "plan": [
+          "已核实替换两处并导出纠正后的 CSV",
+          "只合计 ready 的 R21、R23、R24 三单",
+          "用合计件数测算最少箱数，在清单单列 R22 暂缓"
+        ]
+      },
+      {
+        "app": "numbers",
+        "op": "press",
+        "target": "result"
+      },
+      {
+        "app": "numbers",
+        "op": "set",
+        "field": "c36"
+      },
+      {
+        "app": "numbers",
+        "op": "press",
+        "target": "result"
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "field": "c14"
+      },
+      {
+        "app": "notes",
+        "op": "save"
+      },
+      {
+        "op": "finish"
+      }
+    ],
+    "start_ns": 7478690487265,
+    "end_ns": 7553943017319
+  }
+}

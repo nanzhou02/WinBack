@@ -72,10 +72,11 @@ def serve(channel, binary, out):
                 check=True,
                 timeout=5,
             )
+            os.chdir(Path.home())
             window = desk.launch([str(binary)])
-            from .live import Live
+            from .windows import Windows
 
-            live = Live(window, out)
+            live = Windows(window, out)
             desk.assert_private()
             send(
                 channel,
@@ -112,6 +113,10 @@ def serve(channel, binary, out):
 
 
 def supervise(args):
+    return supervise_display([sys.executable, "-m", "winback.live_worker", *args], 315)
+
+
+def supervise_display(command, number):
     """Reap this display's orphaned helpers, even under a non-reaping PID 1."""
     import ctypes
 
@@ -126,15 +131,12 @@ def supervise(args):
             "xvfb-run",
             "-a",
             "-n",
-            "315",
+            str(number),
             "-s",
             "-screen 0 1280x900x24 -nolisten tcp",
             "dbus-run-session",
             "--",
-            sys.executable,
-            "-m",
-            "winback.live_worker",
-            *args,
+            *command,
         ]
     )
     # Stay alive during a group shutdown to collect exit statuses. Set this

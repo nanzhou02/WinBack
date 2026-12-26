@@ -69,6 +69,7 @@ def details(row):
             "enabled",
             "visible",
             "multiline",
+            "focused",
             "rect",
             "checked",
             "selected",

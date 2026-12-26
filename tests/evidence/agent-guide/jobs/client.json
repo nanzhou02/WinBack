@@ -1,0 +1,448 @@
+{
+  "client_display": ":275",
+  "mode": "sampling",
+  "apps": {
+    "settings": {
+      "program": "xfce4-accessibility-settings",
+      "pid": 28098,
+      "display": ":315",
+      "server_pid": 28058,
+      "window": 8388615,
+      "title": "Accessibility",
+      "atspi": true,
+      "final_windows": [
+        {
+          "title": "Accessibility",
+          "active": true,
+          "dialog": true,
+          "modal": false
+        }
+      ]
+    },
+    "options": {
+      "program": "fltk-options",
+      "pid": 28170,
+      "display": ":316",
+      "server_pid": 28130,
+      "window": 8388611,
+      "title": "FLTK Options",
+      "atspi": false,
+      "final_windows": [
+        {
+          "title": "FLTK Options",
+          "active": true,
+          "dialog": false,
+          "modal": false
+        }
+      ]
+    },
+    "notes": {
+      "program": "mousepad",
+      "pid": 28243,
+      "display": ":317",
+      "server_pid": 28195,
+      "window": 8388611,
+      "title": "Untitled 1 - Mousepad",
+      "atspi": true,
+      "final_windows": [
+        {
+          "title": "*Untitled 1 - Mousepad",
+          "active": false,
+          "dialog": false,
+          "modal": false
+        },
+        {
+          "title": "~/guide.md - Mousepad",
+          "active": true,
+          "dialog": false,
+          "modal": false
+        }
+      ]
+    }
+  },
+  "images": {
+    "view-04.png": "21c3435aacce9db10ef15922a2ce2989ffcf805619ba41fb769d4d15a6a6bcca",
+    "settings.png": "4908f4002b5e1b9daecf072bd9590492a54b27f619b7275b4fdb3f1e70581dad",
+    "options.png": "21c3435aacce9db10ef15922a2ce2989ffcf805619ba41fb769d4d15a6a6bcca",
+    "notes.png": "963cd55554e4c0239abaedf9602471c6c41c1a45fb9ce4052eff7500c5f4cf44"
+  },
+  "protocol": "2025-11-25",
+  "task": {
+    "state": "complete",
+    "plan": [
+      "已核对 Xfce 五项开关",
+      "OCR 漏掉了选项标识，直接核对 FLTK 拖放页截图",
+      "把检查记录和指南草稿放在两个独立窗口中",
+      "切换窗口交叉核对，保存中文指南"
+    ],
+    "turns": 12,
+    "actions": 13,
+    "artifacts": {
+      "notes": {
+        "file": "guide.md",
+        "bytes": 1222,
+        "sha256": "996fd62d2428a71fd81017f5462851bace122e59c54f8da645a08af5056916c2"
+      }
+    },
+    "maybe_submitted": false,
+    "retry_automatically": false,
+    "summary": "已核对 Xfce 五项辅助开关和 FLTK 的 OPTION_DND_TEXT。用两个 Mousepad 窗口交叉检查原始记录与草稿，已在第二个窗口保存并核对 guide.md，未改动任何设置。",
+    "steps": [
+      {
+        "app": "settings",
+        "op": "select",
+        "action": "select",
+        "route": "AT-SPI",
+        "title": "Accessibility",
+        "modal": false,
+        "window": 8388615,
+        "pid": 28098,
+        "display": ":315",
+        "server_pid": 28058,
+        "start_ns": 7746671694513,
+        "execution_ns": 7747350448941,
+        "time_ns": 7747935317778,
+        "end_ns": 7747935729973,
+        "verified": true,
+        "control": {
+          "name": "Keyboard",
+          "role": "page tab"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "settings",
+        "op": "select",
+        "action": "select",
+        "route": "AT-SPI",
+        "title": "Accessibility",
+        "modal": false,
+        "window": 8388615,
+        "pid": 28098,
+        "display": ":315",
+        "server_pid": 28058,
+        "start_ns": 7751130323672,
+        "execution_ns": 7751266869154,
+        "time_ns": 7751485446605,
+        "end_ns": 7751485899841,
+        "verified": true,
+        "control": {
+          "name": "Mouse",
+          "role": "page tab"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "options",
+        "op": "click",
+        "action": "click",
+        "route": "OCR + XTEST",
+        "title": "FLTK Options",
+        "modal": false,
+        "window": 8388611,
+        "pid": 28170,
+        "display": ":316",
+        "server_pid": 28130,
+        "start_ns": 7755919903661,
+        "execution_ns": 7758545743465,
+        "time_ns": 7761234730192,
+        "end_ns": 7761235406705,
+        "verified": false,
+        "evidence": {
+          "private_display": ":316",
+          "focused_window": 8388611,
+          "xtest": true
+        },
+        "target": "Drag",
+        "observed_change": true
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Untitled 1 - Mousepad",
+        "modal": false,
+        "window": 8388611,
+        "pid": 28243,
+        "display": ":317",
+        "server_pid": 28195,
+        "start_ns": 7778843503806,
+        "execution_ns": 7779679760338,
+        "time_ns": 7780379414365,
+        "end_ns": 7780380157677,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "text"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "notes",
+        "op": "command",
+        "action": "command",
+        "route": "XTEST",
+        "title": "*Untitled 1 - Mousepad",
+        "modal": false,
+        "window": 8388611,
+        "pid": 28243,
+        "display": ":317",
+        "server_pid": 28195,
+        "start_ns": 7785467697608,
+        "execution_ns": 7786064948305,
+        "time_ns": 7786808628094,
+        "end_ns": 7786809307727,
+        "verified": false,
+        "command": "new_window",
+        "evidence": {
+          "private_display": ":317",
+          "focused_window": 8388611,
+          "xtest": true
+        },
+        "observed_change": true
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Untitled 2 - Mousepad",
+        "modal": false,
+        "window": 8388682,
+        "pid": 28243,
+        "display": ":317",
+        "server_pid": 28195,
+        "start_ns": 7794037544536,
+        "execution_ns": 7794802128208,
+        "time_ns": 7795296427567,
+        "end_ns": 7795297025859,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "text"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "notes",
+        "op": "switch",
+        "action": "switch",
+        "route": "private window manager",
+        "title": "*Untitled 2 - Mousepad",
+        "modal": false,
+        "window": 8388682,
+        "pid": 28243,
+        "display": ":317",
+        "server_pid": 28195,
+        "start_ns": 7798321943740,
+        "execution_ns": 7798333771443,
+        "time_ns": 7798479946987,
+        "end_ns": 7798480416643,
+        "verified": true,
+        "observed_change": true
+      },
+      {
+        "app": "notes",
+        "op": "switch",
+        "action": "switch",
+        "route": "private window manager",
+        "title": "*Untitled 1 - Mousepad",
+        "modal": false,
+        "window": 8388611,
+        "pid": 28243,
+        "display": ":317",
+        "server_pid": 28195,
+        "start_ns": 7803931482134,
+        "execution_ns": 7803937508299,
+        "time_ns": 7804027070694,
+        "end_ns": 7804027438779,
+        "verified": true,
+        "observed_change": true
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "*Untitled 2 - Mousepad",
+        "modal": false,
+        "window": 8388682,
+        "pid": 28243,
+        "display": ":317",
+        "server_pid": 28195,
+        "start_ns": 7813783455997,
+        "execution_ns": 7814333542883,
+        "time_ns": 7814775099343,
+        "end_ns": 7814775544958,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "text"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "notes",
+        "op": "command",
+        "action": "command",
+        "route": "XTEST",
+        "title": "*Untitled 2 - Mousepad",
+        "modal": false,
+        "window": 8388682,
+        "pid": 28243,
+        "display": ":317",
+        "server_pid": 28195,
+        "start_ns": 7818211057990,
+        "execution_ns": 7819160180190,
+        "time_ns": 7820028385152,
+        "end_ns": 7820029579056,
+        "verified": false,
+        "command": "save_as",
+        "evidence": {
+          "private_display": ":317",
+          "focused_window": 8388682,
+          "xtest": true
+        }
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Save As",
+        "modal": true,
+        "window": 8388920,
+        "pid": 28243,
+        "display": ":317",
+        "server_pid": 28195,
+        "start_ns": 7820676094993,
+        "execution_ns": 7820963701844,
+        "time_ns": 7821190256939,
+        "end_ns": 7821190718218,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "text"
+        }
+      },
+      {
+        "app": "notes",
+        "op": "click",
+        "action": "click",
+        "route": "AT-SPI",
+        "title": "Save As",
+        "modal": true,
+        "window": 8388920,
+        "pid": 28243,
+        "display": ":317",
+        "server_pid": 28195,
+        "start_ns": 7821873672482,
+        "execution_ns": 7822140064566,
+        "time_ns": 7822434580650,
+        "end_ns": 7822435061883,
+        "verified": false,
+        "control": {
+          "name": "Save",
+          "role": "button"
+        }
+      },
+      {
+        "app": "notes",
+        "op": "collect",
+        "action": "collect",
+        "route": "verified file",
+        "title": "~/guide.md - Mousepad",
+        "modal": false,
+        "window": 8388682,
+        "pid": 28243,
+        "display": ":317",
+        "server_pid": 28195,
+        "start_ns": 7823686179621,
+        "execution_ns": 7823688996282,
+        "time_ns": 7823691494212,
+        "end_ns": 7823691758223,
+        "verified": true,
+        "sha256": "996fd62d2428a71fd81017f5462851bace122e59c54f8da645a08af5056916c2",
+        "bytes": 1222
+      }
+    ],
+    "history": [
+      {
+        "app": "settings",
+        "op": "press",
+        "target": "Keyboard",
+        "plan": [
+          "只读核对键盘页、鼠标页各开关的名称与状态",
+          "检查 FLTK 的文本拖放选项和标识",
+          "创建两份独立文档，分别保留检查记录和建议稿",
+          "切回原始记录核对，在第二窗口完成并保存指南"
+        ]
+      },
+      {
+        "app": "settings",
+        "op": "press",
+        "target": "Mouse",
+        "record": "Keyboard 页的 Use sticky keys、Use slow keys、Use bounce keys 均未勾选。"
+      },
+      {
+        "app": "options",
+        "op": "press",
+        "target": "Drag",
+        "record": "Mouse 页的 Show location of pointer on keypress 和 Use mouse emulation 均未勾选。"
+      },
+      {
+        "app": "options",
+        "op": "observe",
+        "image": true,
+        "plan": [
+          "已核对 Xfce 五项开关",
+          "OCR 漏掉了选项标识，直接核对 FLTK 拖放页截图",
+          "把检查记录和指南草稿放在两个独立窗口中",
+          "切换窗口交叉核对，保存中文指南"
+        ]
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "field": "c14",
+        "record": "FLTK 截图显示 Drag And Drop Options 下的 OPTION_DND_TEXT，对应 Allow dragging Text。System 与 User 均为 default，说明为 Default is on."
+      },
+      {
+        "app": "notes",
+        "op": "command",
+        "command": "new_window"
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "field": "c14"
+      },
+      {
+        "app": "notes",
+        "op": "switch",
+        "destination": "w0"
+      },
+      {
+        "app": "notes",
+        "op": "switch",
+        "destination": "w1",
+        "record": "已在第一窗口核对五个英文控件名、未勾选状态、拖放标识及 System 和 User 的默认值。"
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "field": "c14"
+      },
+      {
+        "app": "notes",
+        "op": "save"
+      },
+      {
+        "op": "finish"
+      }
+    ],
+    "start_ns": 7734738139632,
+    "end_ns": 7829633726340
+  }
+}

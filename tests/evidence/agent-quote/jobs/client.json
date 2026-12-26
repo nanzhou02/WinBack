@@ -1,0 +1,325 @@
+{
+  "client_display": ":275",
+  "mode": "sampling",
+  "apps": {
+    "source": {
+      "program": "l3afpad",
+      "pid": 26044,
+      "display": ":315",
+      "server_pid": 25989,
+      "window": 8388611,
+      "title": "(Untitled)",
+      "atspi": true,
+      "final_windows": [
+        {
+          "title": "*(Untitled)",
+          "active": true,
+          "dialog": false,
+          "modal": false
+        }
+      ]
+    },
+    "numbers": {
+      "program": "mate-calc",
+      "pid": 26113,
+      "display": ":316",
+      "server_pid": 26063,
+      "window": 8388611,
+      "title": "Calculator",
+      "atspi": true,
+      "final_windows": [
+        {
+          "title": "Calculator",
+          "active": true,
+          "dialog": false,
+          "modal": false
+        }
+      ]
+    },
+    "notes": {
+      "program": "mousepad",
+      "pid": 26192,
+      "display": ":317",
+      "server_pid": 26142,
+      "window": 8388611,
+      "title": "Untitled 1 - Mousepad",
+      "atspi": true,
+      "final_windows": [
+        {
+          "title": "~/quote.md - Mousepad",
+          "active": true,
+          "dialog": false,
+          "modal": false
+        }
+      ]
+    }
+  },
+  "images": {
+    "source.png": "e05de56342426a13cc5ee953f09160c5176596253e7fd2effeb94705f7dc80e6",
+    "numbers.png": "b73249066bccebe3c9a08c258f75145df1de889d28a4563df13d374613f63321",
+    "notes.png": "8d0298cbdeaf8e9a723c196fbdb40366252e7854aa6834a121bdd2a3b668d141"
+  },
+  "protocol": "2025-11-25",
+  "task": {
+    "state": "complete",
+    "plan": [
+      "已核实商品合计 1310 元，达到九折免运费条件",
+      "用计算器确认折后应付金额",
+      "在报价单列出明细、优惠与运费，保存并校验"
+    ],
+    "turns": 7,
+    "actions": 9,
+    "artifacts": {
+      "notes": {
+        "file": "quote.md",
+        "bytes": 445,
+        "sha256": "1bdb9123cdcbcb73c31f76c49de5bcbf8a443000f8296c0326999a39549ad8ec"
+      }
+    },
+    "maybe_submitted": false,
+    "retry_automatically": false,
+    "summary": "已保存并核对报价单 Q-481。两项商品合计 1310 元，九折优惠 131 元，运费 0 元，最终应付 1179 元。",
+    "steps": [
+      {
+        "app": "numbers",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Calculator",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26113,
+        "display": ":316",
+        "server_pid": 26063,
+        "start_ns": 7423158574367,
+        "execution_ns": 7424107197368,
+        "time_ns": 7424478951806,
+        "end_ns": 7424479353116,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "editbar"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "numbers",
+        "op": "click",
+        "action": "click",
+        "route": "AT-SPI",
+        "title": "Calculator",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26113,
+        "display": ":316",
+        "server_pid": 26063,
+        "start_ns": 7427324898791,
+        "execution_ns": 7427790011348,
+        "time_ns": 7428116553872,
+        "end_ns": 7428116947826,
+        "verified": false,
+        "control": {
+          "name": "result",
+          "role": "button"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "numbers",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Calculator",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26113,
+        "display": ":316",
+        "server_pid": 26063,
+        "start_ns": 7433097564689,
+        "execution_ns": 7433418208164,
+        "time_ns": 7434043193999,
+        "end_ns": 7434043640961,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "editbar"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "numbers",
+        "op": "click",
+        "action": "click",
+        "route": "AT-SPI",
+        "title": "Calculator",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26113,
+        "display": ":316",
+        "server_pid": 26063,
+        "start_ns": 7438550777696,
+        "execution_ns": 7438979382264,
+        "time_ns": 7439561147759,
+        "end_ns": 7439562366565,
+        "verified": false,
+        "control": {
+          "name": "result",
+          "role": "button"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Untitled 1 - Mousepad",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26192,
+        "display": ":317",
+        "server_pid": 26142,
+        "start_ns": 7446564491279,
+        "execution_ns": 7447171731371,
+        "time_ns": 7447535256991,
+        "end_ns": 7447535668962,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "text"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "notes",
+        "op": "command",
+        "action": "command",
+        "route": "XTEST",
+        "title": "*Untitled 1 - Mousepad",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26192,
+        "display": ":317",
+        "server_pid": 26142,
+        "start_ns": 7450453717135,
+        "execution_ns": 7450811621981,
+        "time_ns": 7451176230280,
+        "end_ns": 7451176577390,
+        "verified": false,
+        "command": "save_as",
+        "evidence": {
+          "private_display": ":317",
+          "focused_window": 8388611,
+          "xtest": true
+        }
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Save As",
+        "modal": true,
+        "window": 8388683,
+        "pid": 26192,
+        "display": ":317",
+        "server_pid": 26142,
+        "start_ns": 7451878971841,
+        "execution_ns": 7452073688332,
+        "time_ns": 7452310119901,
+        "end_ns": 7452310618249,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "text"
+        }
+      },
+      {
+        "app": "notes",
+        "op": "click",
+        "action": "click",
+        "route": "AT-SPI",
+        "title": "Save As",
+        "modal": true,
+        "window": 8388683,
+        "pid": 26192,
+        "display": ":317",
+        "server_pid": 26142,
+        "start_ns": 7452936171139,
+        "execution_ns": 7453221648760,
+        "time_ns": 7453549848930,
+        "end_ns": 7453550681554,
+        "verified": false,
+        "control": {
+          "name": "Save",
+          "role": "button"
+        }
+      },
+      {
+        "app": "notes",
+        "op": "collect",
+        "action": "collect",
+        "route": "verified file",
+        "title": "~/quote.md - Mousepad",
+        "modal": false,
+        "window": 8388611,
+        "pid": 26192,
+        "display": ":317",
+        "server_pid": 26142,
+        "start_ns": 7454736730687,
+        "execution_ns": 7454742095747,
+        "time_ns": 7454749055971,
+        "end_ns": 7454749282296,
+        "verified": true,
+        "sha256": "1bdb9123cdcbcb73c31f76c49de5bcbf8a443000f8296c0326999a39549ad8ec",
+        "bytes": 445
+      }
+    ],
+    "history": [
+      {
+        "app": "numbers",
+        "op": "set",
+        "field": "c36",
+        "plan": [
+          "核对 Q-481 的两行数量与单价，在计算器中求商品合计",
+          "按 900 元门槛选择折扣与运费，核实应付金额",
+          "编制中文报价单，保存并核对导出文件"
+        ]
+      },
+      {
+        "app": "numbers",
+        "op": "press",
+        "target": "result"
+      },
+      {
+        "app": "numbers",
+        "op": "set",
+        "field": "c36",
+        "plan": [
+          "已核实商品合计 1310 元，达到九折免运费条件",
+          "用计算器确认折后应付金额",
+          "在报价单列出明细、优惠与运费，保存并校验"
+        ]
+      },
+      {
+        "app": "numbers",
+        "op": "press",
+        "target": "result"
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "field": "c14"
+      },
+      {
+        "app": "notes",
+        "op": "save"
+      },
+      {
+        "op": "finish"
+      }
+    ],
+    "start_ns": 7415765871996,
+    "end_ns": 7459160526804
+  }
+}

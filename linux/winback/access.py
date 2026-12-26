@@ -64,7 +64,9 @@ def root(pid: int, timeout=5):
             app = matches[0]
             if app.get_role() == Atspi.Role.APPLICATION and app.get_child_count() > 0:
                 app._winback_identity = expected
-                _guard(app)
+                # A cached AT-SPI root can outlive a dialog. The next scan binds
+                # a new window after this process-level check.
+                _guard(app, verify_frame=False)
                 return app
         if time.monotonic() >= deadline:
             if desktop is not None and not matches and not unreadable:
@@ -73,14 +75,20 @@ def root(pid: int, timeout=5):
         time.sleep(0.05)
 
 
-def _guard(app, node=None):
+def _guard(app, node=None, *, verify_frame=True):
     expected = getattr(app, "_winback_identity", None)
     require(
         expected and _identity(expected[0]) == expected and app.get_process_id() == expected[0],
         "target process no longer matches",
     )
-    if hasattr(app, "_winback_frame"):
-        require(_single_frame(app).path == app._winback_frame, "accessible window changed")
+    if verify_frame and hasattr(app, "_winback_frame"):
+        bound = getattr(app, "_winback_active_window", None)
+        frame = (
+            _active_frame(app, bound)
+            if bound is not None and bound is not False
+            else _single_frame(app)
+        )
+        require(frame.path == app._winback_frame, "accessible window changed")
     if node is not None:
         require(
             node.app == app.app and node.get_process_id() == expected[0],
@@ -94,7 +102,7 @@ def _guard(app, node=None):
         )
 
 
-def _single_frame(app):
+def _frames(app):
     count = app.get_child_count()
     require(0 < count <= 32, "unexpected top-level window count")
     frames = []
@@ -103,14 +111,65 @@ def _single_frame(app):
         require(node is not None and node.app == app.app, "unverified application child")
         if _shown(node.get_state_set()):
             frames.append(node)
+    return frames
+
+
+def _single_frame(app):
+    frames = _frames(app)
     require(len(frames) == 1, "no unique visible accessible window")
     return frames[0]
+
+
+def _active_frame(app, window):
+    """Resolve an active X client to one visible accessibility top-level."""
+    window.guard()
+    frames = _frames(app)
+    active = [f for f in frames if f.get_state_set().contains(Atspi.StateType.ACTIVE)]
+    if len(frames) == 1 and not active:
+        active = frames
+    require(len(active) == 1, "ambiguous active accessible window")
+    frame = active[0]
+    title = window.title()
+    # GTK gives some untitled, owned message boxes a role name ("Information")
+    # only on the accessibility bus. Still require a matching active modal,
+    # a verified transient parent and geometry before admitting such a box.
+    alert = (
+        not title
+        and getattr(window, "owned_modal", False) is True
+        and frame.get_role() == Atspi.Role.ALERT
+        and frame.get_state_set().contains(Atspi.StateType.MODAL)
+    )
+    require(
+        (frame.get_name() or "") == title or alert, "active window and accessibility title mismatch"
+    )
+    # AT-SPI bounds may include WM borders. Require the active frame to cover
+    # the client center if there is another visible frame or the title is empty.
+    if len(frames) > 1 or not title:
+        rect = frame.get_extents(Atspi.CoordType.SCREEN)
+        x, y = window.origin()
+        geo = window.w.get_geometry()
+        cx, cy = x + geo.width // 2, y + geo.height // 2
+        require(
+            rect.x <= cx < rect.x + rect.width and rect.y <= cy < rect.y + rect.height,
+            "active accessible window and X client bounds disagree",
+        )
+    return frame
+
+
+def bind_active(app, window):
+    _pump()
+    _guard(app, verify_frame=False)
+    frame = _active_frame(app, window)
+    app._winback_active_window = window
+    app._winback_frame = frame.path
+    return frame
 
 
 def bind_window(app, title):
     """Require one matching top-level window. Retain its path as the title changes."""
     _pump()
-    _guard(app)
+    _guard(app, verify_frame=False)
+    app._winback_active_window = None
     frame = _single_frame(app)
     require(title and frame.get_name() == title, "window and accessibility title mismatch")
     app._winback_frame = frame.path

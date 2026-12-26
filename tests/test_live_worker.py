@@ -71,7 +71,8 @@ def session():
         return SimpleNamespace(proc=app)
     yield SimpleNamespace(name=":315", server=os.getpid(), launch=launch, assert_private=lambda: None)
 
-sys.modules["linux.winback.desktop"] = sys.modules["linux.winback.live"] = sys.modules[__name__]
+Windows = Live
+sys.modules["linux.winback.desktop"] = sys.modules["linux.winback.windows"] = sys.modules[__name__]
 child.IDLE_SECONDS = float(sys.argv.pop())
 with patch.object(child.subprocess, "run"):
     child.main()

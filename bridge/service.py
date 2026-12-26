@@ -107,14 +107,26 @@ def tools(backend):
             ),
         )
     elif backend.live.grants:
+        if backend.agents:
+            from .planner import TOOLS
+
+            specs.update(TOOLS)
         # Keep the root schema an object for clients that reject a top-level oneOf.
         token = {"type": "string", "pattern": "^[a-f0-9]{32}$"}
         session = {"session": token}
-        apps = {"app": {"type": "string", "enum": sorted(backend.live.grants)}}
+        apps = {
+            "app": {"type": "string", "enum": sorted(backend.live.grants)},
+            "alongside": {"type": "boolean"},
+        }
         specs["winback_open"] = (
             "Launch one locally approved GUI in a new private desktop. Returns observation "
-            "and session for a multi-step task. Never attaches to an existing window.",
+            "and session for a multi-step task. Set alongside=true to keep other sessions open.",
             obj(apps, ["app"]),
+        )
+        specs["winback_windows"] = (
+            "List same-process windows, owner relationships, active_ref and blocking dialogs "
+            "on this session's private desktop. Window references cannot be shared across sessions.",
+            obj(session, ["session"]),
         )
         specs["winback_observe"] = (
             "Scan the live window. Use offset for another page, or ref alone to read one control. "
@@ -136,8 +148,21 @@ def tools(backend):
         )
         props = plan["properties"]
         props["text"]["minLength"] = 0
-        props["op"]["enum"].extend(["click", "set", "toggle", "select"])
-        props.update(**session, ref=token, target=string(160))
+        props["op"]["enum"].extend(["click", "set", "toggle", "select", "switch"])
+        props.update(**session, ref=token, target=string(160), window_ref=token, destination=token)
+        if backend.live.shortcuts:
+            props["op"]["enum"].extend(["command", "type"])
+            props["command"] = {
+                "type": "string",
+                "enum": ["save_as", "new_window", "find", "replace", "cancel"],
+            }
+        if backend.live.exports:
+            props["op"]["enum"].append("collect")
+            props["filename"] = {
+                "type": "string",
+                "pattern": r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\.(txt|csv|tsv|md|json)$",
+            }
+            props["sha256"] = {"type": "string", "pattern": "^[a-f0-9]{64}$"}
         if backend.live.visual:
             point = {
                 "type": "array",
@@ -149,10 +174,13 @@ def tools(backend):
             props.update(frame=token, start=point, finish=point)
         specs["winback_plan"] = (
             "For an open GUI, provide session, op (click, set, toggle or select) and either "
-            "ref from observe or exact target label. Only set takes text. The server chooses "
+            "ref from observe or exact target label. Set takes text. With shortcut permission type accepts [a-z0-9 -] in an empty focused field. The server chooses "
             "the method. Check plan.action for a click resolved to select or toggle. "
             "With visual permission on a window without accessibility, point takes "
             "frame and start=[x,y] in image pixels; drag also takes finish. "
+            "Include the current window_ref for multiple windows or any popup. Switch uses destination "
+            "from winback_windows. Optional command uses a named private accelerator. Collect requires "
+            "an opted-in new file and matching sha256. Never accept an unexpected dialog. "
             "Review, then execute once. For legacy recipes omit session. " + plan_doc,
             plan,
         )
@@ -170,30 +198,98 @@ class Service:
             name: Draft202012Validator(schema) for name, (_, schema) in self.specs.items()
         }
         self.pending = None
+        self.task = None
         self.lock = threading.Lock()
 
-    def call(self, name, arguments):
+    def call(self, name, arguments, sampler=None):
+        current = self.task
+        stopping = name == "winback_stop" and arguments == {} and name in self.specs
+        if stopping and current:
+            current.cancelled.set()
         if not self.lock.acquire(blocking=False):
+            if stopping and current:
+                return dict(
+                    stop_requested=True, policy="strict_background", foreground_fallback=False
+                )
             raise Refused("another operation is in progress")
         try:
             if self.pending and self.clock() >= self.pending[0]:
                 self.pending = None
+            if (
+                self.task
+                and self.task.mode == "client"
+                and name != "winback_advance"
+                and time.monotonic() >= self.task.deadline
+            ):
+                self.task = None
             if name not in self.specs or not self.validators[name].is_valid(arguments):
                 raise Refused(
                     "unknown tool or invalid parameters; foreground overrides are forbidden"
                 )
-            result = self._dispatch(name, copy.deepcopy(arguments))
+            if name in ("winback_goal", "winback_advance", "winback_stop"):
+                result = self._task(name, copy.deepcopy(arguments), sampler)
+            else:
+                if self.task and name not in ("winback_status", "winback_windows"):
+                    raise Refused("finish or stop the active goal before separate actions")
+                result = self._dispatch(name, copy.deepcopy(arguments))
             return dict(**result, policy="strict_background", foreground_fallback=False)
         finally:
             self.lock.release()
 
+    def _task(self, name, args, sampler):
+        from .planner import Task
+
+        if name == "winback_stop":
+            self.task = None
+            self.pending = None
+            return dict(stop_requested=True)
+        if name == "winback_goal":
+            if self.task:
+                raise Refused("a task is already active")
+            if args["mode"] == "sampling" and sampler is None:
+                raise Refused("MCP sampling not supported by client; choose client mode")
+            self.pending = None
+            self.task = Task(self, args)
+        elif (
+            not self.task
+            or self.task.mode != "client"
+            or not secrets.compare_digest(self.task.token, args["turn"])
+        ):
+            raise Refused("stale or invalid turn")
+        task = self.task
+        try:
+            state = task.begin() if name == "winback_goal" else task.advance(args["decision"])
+            while task.mode == "sampling" and state["state"] == "waiting":
+                task._guard()
+                choice = sampler(state["instructions"], state["context"])
+                state = task.advance(choice)
+        except Refused as exc:
+            state = task.stop(exc.reason, exc.uncertain)
+        except Exception as exc:
+            state = task.stop("planner interrupted: " + type(exc).__name__)
+        finally:
+            self.pending = None
+            if task.state != "waiting" or task.mode == "sampling":
+                self.task = None
+        return dict(task=state)
+
     def _dispatch(self, name, args):
         if name == "winback_status":
-            return dict(platform=self.backend.platform, **self.backend.status())
+            status = dict(platform=self.backend.platform, **self.backend.status())
+            if self.task:
+                status["active_goal"] = dict(
+                    mode=self.task.mode,
+                    state=self.task.state,
+                    turns=len(self.task.choices),
+                    actions=len(self.task.events),
+                )
+            return status
         if name == "winback_probe":
             return {"probe": self.backend.probe(**args)}
         if name == "winback_open":
             return {"observation": self.backend.live.open(**args)}
+        if name == "winback_windows":
+            return {"inventory": self.backend.live.windows(**args)}
         if name == "winback_close":
             closed = self.backend.live.close(**args)
             self.pending = None

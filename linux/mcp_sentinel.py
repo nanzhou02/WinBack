@@ -40,7 +40,7 @@ def terminate(proc):
         proc.wait()
 
 
-def monitor(desk, out, moving, command, report):
+def monitor(desk, out, moving, command, report, timeout):
     from winback import bench
     from winback.desktop import Stop
 
@@ -59,7 +59,7 @@ def monitor(desk, out, moving, command, report):
     started, stop = threading.Event(), threading.Event()
     with ThreadPoolExecutor(max_workers=1) as pool:
         writer = pool.submit(
-            bench.type_stream, front, out, started, stop, moving, deadline_seconds=170
+            bench.type_stream, front, out, started, stop, moving, deadline_seconds=timeout + 20
         )
         try:
             if not started.wait(5):
@@ -75,13 +75,13 @@ def monitor(desk, out, moving, command, report):
                     start_new_session=True,
                 )
                 try:
-                    deadline = time.monotonic() + 150
+                    deadline = time.monotonic() + timeout
                     while proc.poll() is None:
                         if writer.done():
                             writer.result()
                             raise Stop("input stopped before the command exited")
                         if time.monotonic() >= deadline:
-                            raise Stop("command exceeded 150 seconds")
+                            raise Stop(f"command exceeded {timeout} seconds")
                         time.sleep(0.02)
                 finally:
                     terminate(proc)
@@ -102,12 +102,13 @@ def worker():
 
     out, result = map(Path, sys.argv[1:3])
     moving = sys.argv[3] == "moving"
+    timeout = int(sys.argv[4])
     report = dict(
         ok=False, moving=moving, start_ns=None, end_ns=None, command_exit=None, foreground=None
     )
     try:
         with session() as desk:
-            monitor(desk, out, moving, sys.argv[4:], report)
+            monitor(desk, out, moving, sys.argv[5:], report, timeout)
         report["ok"] = True
     except Stop as exc:
         report["error"] = str(exc)
@@ -124,10 +125,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path, help="existing empty directory")
     parser.add_argument(
+        "--timeout", type=int, default=150, help="trusted client runtime in seconds, from 10 to 900"
+    )
+    parser.add_argument(
         "--moving", action="store_true", help="alternate foreground pointer positions"
     )
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
+    if not 10 <= args.timeout <= 900:
+        parser.error("--timeout must be within 10..900")
     if len(args.command) < 2 or args.command[0] != "--":
         parser.error("expected -- followed by a trusted local client command")
     out = args.out.resolve()
@@ -138,14 +144,11 @@ def main():
         base = Path(temp)
         result = base / "result.json"
         cmd = [
-            "xvfb-run",
-            "-a",
-            "-n",
-            "275",
-            "-s",
-            "-screen 0 1280x900x24 -nolisten tcp",
-            "dbus-run-session",
-            "--",
+            sys.executable,
+            "-B",
+            "-c",
+            "import sys; from winback.live_worker import supervise_display; "
+            "sys.exit(supervise_display(sys.argv[1:], 275))",
             sys.executable,
             "-B",
             "-c",
@@ -153,6 +156,7 @@ def main():
             str(out),
             str(result),
             "moving" if args.moving else "stationary",
+            str(args.timeout),
             *args.command[1:],
         ]
         with (out / "sentinel.log").open("xb") as log:
@@ -166,10 +170,10 @@ def main():
                 stderr=subprocess.STDOUT,
             )
             try:
-                if proc.wait(timeout=195) == 0 and result.is_file():
+                if proc.wait(timeout=args.timeout + 45) == 0 and result.is_file():
                     report = json.loads(result.read_text())
             except subprocess.TimeoutExpired:
-                report["error"] = "sentinel exceeded 195 seconds"
+                report["error"] = "sentinel exceeded its deadline"
             finally:
                 terminate(proc)
     with (out / "report.json").open("x") as file:

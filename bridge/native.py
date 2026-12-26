@@ -30,10 +30,10 @@ def aliases(items):
             or name in approved
             or not Path(binary).is_absolute()
         ):
-            raise ValueError("expected a unique diagnostic alias NAME=/absolute/path")
+            raise ValueError("expected a unique application alias NAME=/absolute/path")
         path = Path(binary).resolve(strict=True)
         if not path.is_file() or not os.access(path, os.X_OK):
-            raise ValueError("diagnostic executable not available")
+            raise ValueError("application executable not available")
         approved[name] = path
     return approved
 
@@ -41,7 +41,18 @@ def aliases(items):
 class Linux:
     platform = "linux"
 
-    def __init__(self, root, extra=None, *, grants=None, visual=()):
+    def __init__(
+        self,
+        root,
+        extra=None,
+        *,
+        grants=None,
+        visual=(),
+        shortcuts=(),
+        exports=(),
+        limit=4,
+        agents=(),
+    ):
         from .generic import Applications
 
         self.root = Path(root).resolve()
@@ -49,7 +60,10 @@ class Linux:
         self.apps = sorted([*runner.APPS.values(), *self.extra])
         if set(self.extra).intersection(grants or {}):
             raise ValueError("diagnostic and interactive aliases must be distinct")
-        self.live = Applications(self.root, grants or {}, visual)
+        self.live = Applications(self.root, grants or {}, visual, shortcuts, exports, limit)
+        self.agents = set(agents)
+        if not self.agents.issubset(self.live.grants):
+            raise ValueError("--agent-app needs a matching --allow-app registration")
 
     def status(self):
         deps = ("Xvfb", "xvfb-run", "dbus-run-session", "xauth", "xfwm4", "tesseract", "gsettings")
@@ -80,6 +94,7 @@ class Linux:
         return dict(
             worker_imports_ready=python_ready,
             interactive=self.live.status(),
+            agent_apps=sorted(self.agents),
             apps={
                 app: dict(
                     installed=bool(shutil.which(str(self.extra.get(app, app)))),

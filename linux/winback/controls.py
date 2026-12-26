@@ -1,7 +1,7 @@
 """Inspect one bound AT-SPI window and perform at most one semantic action.
 
-The caller chooses a reference and re-inspects before dispatch. No operation
-here moves focus, synthesizes input, accesses a clipboard or tries a fallback.
+The caller re-inspects before dispatch. Only focused_input sends opt-in
+private keys. No operation moves focus or accesses the clipboard.
 """
 
 import os
@@ -86,6 +86,7 @@ def _entry(node, parent, bounds):
         ):
             actions.append("set")
             row["multiline"] = states.contains(_STATE.MULTI_LINE)
+            row["focused"] = states.contains(_STATE.FOCUSED)
 
     if role in _RADIO:
         row["selected"] = states.contains(_STATE.CHECKED)
@@ -124,8 +125,11 @@ def inspect(window):
     try:
         app = access.root(window.proc.pid, timeout=1.5)
         app._winback_controls = None
-        access.bind_window(app, window.title())
-        frame = access._single_frame(app)
+        if getattr(window, "scoped", False) is True:
+            frame = access.bind_active(app, window)
+        else:
+            access.bind_window(app, window.title())
+            frame = access._single_frame(app)
         bounds = _bounds(window)
         # Limit the tree to this frame. Include hidden and disabled descendants
         # so that missing permission cannot be mistaken for missing support.
@@ -169,6 +173,39 @@ def _read(node):
         "incomplete AT-SPI text",
     )
     return value
+
+
+def focused_input(window, app, entry, text, *, submit):
+    """Opt-in private keys only into a positively identified, empty, focused field."""
+    require(
+        entry["visible"]
+        and entry["enabled"]
+        and "set" in entry["actions"]
+        and entry.get("focused")
+        and not entry.get("multiline"),
+        "private typing requires an active single-line field",
+    )
+    node = app._winback_controls[1][entry["path"]][0]
+
+    def check_value(value):
+        access._pump()
+        window.input_guard()
+        access._guard(app, node)
+        _protect(node)
+        require(
+            node.get_state_set().contains(_STATE.FOCUSED) and _read(node) == value,
+            "field focus or text changed; do not replay",
+        )
+
+    try:
+        check_value("")
+        if submit:
+            for i, ch in enumerate(text):
+                check_value(text[:i])
+                window.type_ascii(ch, pause=0.035)
+            check_value(text)
+    except GLib.Error as exc:
+        raise Stop("private text entry interrupted; do not replay") from exc
 
 
 def _verify(window, app, node, entry, op, text):
