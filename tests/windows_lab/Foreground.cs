@@ -174,8 +174,14 @@ internal sealed class Foreground : Form
         Clipboard.SetText(Marker);
         sequence=GetClipboardSequenceNumber();
         if(sequence==0 || !GetCursorPos(out point)) throw new InvalidOperationException("no baseline");
+        var trace=new System.Collections.Generic.List<string>();
         Notice notice=delegate(IntPtr hook, uint id, IntPtr window, int obj, int child, uint thread, uint time) {
-            if(measuring && window!=host && (!switching || window!=peerWindow)) foreignEvents++;
+            if(measuring && window!=host && (!switching || window!=peerWindow)) {
+                foreignEvents++;
+                var actual=Grant.GetForegroundWindow();
+                trace.Add("at="+clock.ElapsedMilliseconds+" zero="+(window==IntPtr.Zero)+" target="+(Grant.Owner(window)==target.Pid)+
+                    " actual="+(actual==window)+" editing="+(actual==host||actual==peerWindow)+" focused="+(input.Focused||other.Focused)+" obj="+obj+" child="+child);
+            }
         };
         IntPtr events=SetWinEventHook(3,3,IntPtr.Zero,notice,0,0,0); // EVENT_SYSTEM_FOREGROUND
         if(events==IntPtr.Zero) throw new InvalidOperationException("foreground events unavailable");
@@ -232,7 +238,7 @@ internal sealed class Foreground : Form
                 pointer_changes=moved, clipboard_changes=clipboard, unknown=unknown, input_errors=inputErrors,
                 switching=switching, switches=switches, marker_pastes=pastes, key_events=letters, max_key_gap_ms=maxKeyGap,
                 task_keys=activeKeys, task_switches=activeSwitch, task_samples=activeSamples, task_ms=activeMs,
-                office_marker=marker, experiment=experiment,
+                office_marker=marker, experiment=experiment, trace=trace,
                 sent=expected.Length+second.Length, received=input.Text.Length+other.Text.Length, exact=matched
             }));
             return clean ? 0 : 1;
