@@ -80,7 +80,7 @@ internal static class Programs
                 break;
             case "wechat":
                 if(!File.Exists(Path.Combine(lab,"wx-ready"))) throw new InvalidOperationException("package not verified");
-                path=Path.Combine(lab,"wx","[3.9.12.57]","WeChat.exe");
+                path=Directory.GetFiles(Path.Combine(lab,"wx"),"Weixin.exe",SearchOption.AllDirectories).Single();
                 break;
             case "word":
                 path=Path.Combine(office,"WINWORD.EXE");
