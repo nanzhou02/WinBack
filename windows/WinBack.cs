@@ -19,11 +19,6 @@ internal static partial class WinBack
     static Guid parentId;
     static bool child { get { return verifyParent!=null; } }
     internal static void MarkSubmitted() { submitted=true; }
-    static void BeforeSend() {
-        CheckGrant(true);
-        if(child) verifyParent(true);
-        submitted=true;
-    }
     static readonly JavaScriptSerializer json = new JavaScriptSerializer {MaxJsonLength=24000000};
     static string Clip(string text) {
         text = text ?? "";
@@ -37,11 +32,14 @@ internal static partial class WinBack
     static void CheckGrant(bool write) {
         Grant live = Grant.Current();
         Check(live != null && live.Id == g.Id, "窗口、标题或授权已变化。请在面板中重新选择，再扫描。");
-        Check(!child || (SessionGuard.IsChild() && live.AllowChild),"子会话已断开或未授权。");
+        if (child) Check(SessionGuard.IsChild() && live.AllowChild,"子会话已断开或未授权。");
+        else Check(SessionGuard.Here>0 && SessionGuard.Here==SessionGuard.ConsoleId &&
+            SessionGuard.Active(SessionGuard.Here),"主桌面会话不可用，已停止。");
         Check(!write || (g.CanAct && live.CanAct), "当前仅有读取权限。操作需要在面板中单独授权。");
         IntPtr h = new IntPtr(g.Hwnd);
         Check(!Grant.IsIconic(h), "请将目标窗口从最小化恢复，再切回其他应用。");
         Check(Grant.IsWindowEnabled(h), "目标窗口不可用，可能存在弹窗。请手动检查。");
+        if (write) RequireWriteFocus();
     }
     internal static string MakeKey(Guid grant, int[] runtime, string type, string id, string name) {
         Check(runtime != null && runtime.Length != 0, "缺少运行时标识。");
@@ -63,13 +61,13 @@ internal static partial class WinBack
         object result;
         return el.TryGetCurrentPattern(p,out result) ? result as T : null;
     }
-    static Row Describe(AutomationElement element) {
+    static Row Describe(AutomationElement element, bool aggregate=false) {
         var c = element.Current;
         Check(!c.IsPassword && c.ProcessId == g.Pid && c.ControlType!=ControlType.Window, "跳过密码、其他进程或子窗口。");
         string type = c.ControlType.ProgrammaticName.Replace("ControlType.","");
-        string name = c.Name ?? "";
-        string id = c.AutomationId ?? "";
-        var row = new Row {key=MakeKey(g.Id,element.GetRuntimeId(),type,id,name), name=Clip(name),
+        string name = aggregate ? "" : (c.Name ?? "");
+        string id = aggregate ? "" : (c.AutomationId ?? "");
+        var row = new Row {key=aggregate ? null : MakeKey(g.Id,element.GetRuntimeId(),type,id,name), name=Clip(name),
             id=Clip(id), type=type, element=element, enabled=c.IsEnabled, offscreen=c.IsOffscreen};
         if (type=="Edit" || type=="ComboBox" || type=="Document") {
             var value = Pattern<ValuePattern>(element,ValuePattern.Pattern);
@@ -87,7 +85,7 @@ internal static partial class WinBack
         }
         if (type=="CheckBox") {
             var check = Pattern<TogglePattern>(element,TogglePattern.Pattern);
-            if (check!=null) { row.actions.Add("toggle"); row.state=check.Current.ToggleState.ToString(); }
+            if (check!=null) { row.actions.Add("toggle"); if (!aggregate) row.state=check.Current.ToggleState.ToString(); }
         }
         return row;
     }
@@ -97,7 +95,7 @@ internal static partial class WinBack
         public int visited, skipped;
         public bool partial, password;
         readonly TreeWalker walker = TreeWalker.ControlViewWalker;
-        public void Walk(AutomationElement parent, int depth) {
+        public void Walk(AutomationElement parent, int depth, bool aggregate) {
             if (depth > 22 || visited>=MaxNodes) { partial=true; return; }
             var node=walker.GetFirstChild(parent);
             while (node!=null) {
@@ -106,21 +104,21 @@ internal static partial class WinBack
                 try {
                     if(node.Current.IsPassword) { password=true; skipped++; }
                     else if (node.Current.ProcessId==g.Pid && node.Current.ControlType!=ControlType.Window) {
-                        Row row=Describe(node);
-                        if (row.name.Length!=0 || row.actions.Count!=0 || row.id.Length!=0) rows.Add(row);
-                        if (row.type!="Edit") Walk(node,depth+1);
+                        Row row=Describe(node,aggregate);
+                        if (aggregate || row.name.Length!=0 || row.actions.Count!=0 || row.id.Length!=0) rows.Add(row);
+                        if (row.type!="Edit") Walk(node,depth+1,aggregate);
                     } else skipped++;
                 } catch (Exception) { skipped++; partial=true; }
                 node=walker.GetNextSibling(node);
             }
         }
     }
-    static Inventory Scan() {
+    static Inventory Scan(bool aggregate=false) {
         CheckGrant(false);
         var root = AutomationElement.FromHandle(new IntPtr(g.Hwnd));
         Check(root!=null && root.Current.ProcessId==g.Pid,"无法读取该窗口。");
         Inventory inv = new Inventory();
-        inv.Walk(root,1);
+        inv.Walk(root,1,aggregate);
         CheckGrant(false);
         return inv;
     }
@@ -172,21 +170,7 @@ internal static partial class WinBack
                 send=check.Toggle; break;
             default: throw new InvalidOperationException("不支持的操作。");
         }
-        CheckGrant(true);
-        IntPtr before=Grant.GetForegroundWindow();
-        if (child) Check(before==new IntPtr(g.Hwnd), "请将子会话中的目标程序放在子桌面最前面。");
-        else Check(before!=IntPtr.Zero && Grant.Owner(before)!=g.Pid, "请先切换到其他程序，让目标软件留在后台。");
-        BeforeSend();
-        try {
-            send();
-            for (int i=0;i<10;i++) {
-                Thread.Sleep(45);
-                if (Grant.GetForegroundWindow()!=before) {
-                    throw new InvalidOperationException("检测到前台窗口变化，已撤销授权。请检查实际结果。");
-                }
-            }
-            CheckGrant(true);
-        } catch { Grant.Revoke(g.Id); throw; }
+        SubmitGuarded(delegate(Action confirm) { confirm(); send(); });
     }
     static void DemoOnly() {
         using (var p=Process.GetProcessById(g.Pid)) {
@@ -213,18 +197,22 @@ internal static partial class WinBack
         if (!child) {
             g=Grant.Current();
             Check(g!=null,"未找到有效授权。请启动面板、选择一个窗口并授权。");
-            Check(SessionGuard.Here==SessionGuard.ConsoleId && SessionGuard.Here>0,
+            Check(SessionGuard.Here==SessionGuard.ConsoleId && SessionGuard.Here>0 && SessionGuard.Active(SessionGuard.Here),
                  "请在本机主桌面运行命令。子会话只需打开面板。");
             if(g.AllowChild) {
                 string reply=Bridge.Forward(g,args);
                 var response=json.DeserializeObject(reply) as Dictionary<string,object>;
                 Check(response!=null && response.ContainsKey("ok"),"未收到有效答复。");
+                object maybe;
+                if (response.TryGetValue("maybeSubmitted",out maybe) && Object.Equals(maybe,true))
+                    MarkSubmitted();
                 if(!Object.Equals(response["ok"],true))
                     throw new InvalidOperationException(response.ContainsKey("error")?(string)response["error"]:"请人工核对此次操作。");
                 if(op=="preview") return SavePreview(response);
                 return response;
             }
         }
+        if (op=="probe" && args.Length==1) return Probe();
         if (op=="test-layers" && args.Length==1) return DemoLayers();
         if (op=="auto" || op=="run" || op=="vision" || op=="preview") return Route(args);
         int expected=(op=="scan" || op=="demo") ? 1 :
@@ -239,7 +227,9 @@ internal static partial class WinBack
                 partial=scan.partial, skipped=scan.skipped, controls=scan.rows};
         }
         if (op!="read") CheckGrant(true);
-        Row target=Unique(Scan(),args[1]);
+        var inventory=Scan();
+        Check(op=="read" || !inventory.partial,"控件列表不完整，已停止操作。");
+        Row target=Unique(inventory,args[1]);
         if (op=="read") return new {ok=true, value=Read(target)};
         Act(target,op,args.Length==3 ? args[2] : null);
         return new {ok=true, submitted=true, note="已发出操作，尚未验证结果。重新 scan 核对，勿盲目重试。"};
@@ -263,9 +253,17 @@ internal static partial class WinBack
                 error=ex is InvalidOperationException ? ex.Message : ex.GetType().Name});
         } finally { verifyParent=null; g=null; parentId=Guid.Empty; }
     }
+    internal static void ConfigureOutput() {
+        // CREATE_NO_WINDOW callers have only a pipe. Changing the console code
+        // page in that case can fail before the JSON response is written.
+        var utf8=new UTF8Encoding(false);
+        if (Console.IsOutputRedirected)
+            Console.SetOut(new StreamWriter(Console.OpenStandardOutput(),utf8) { AutoFlush=true });
+        else Console.OutputEncoding=utf8;
+    }
     static int Main(string[] args) {
         SessionGuard.InitDpi();
-        Console.OutputEncoding=new UTF8Encoding(false);
+        ConfigureOutput();
         if (args.Length==1 && args[0]=="doctor") { CheckPc.Report(); return 0; }
         using (var mutex=new Mutex(false,@"Local\WinBackOneActionV2")) {
             bool acquired;

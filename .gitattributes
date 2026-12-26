@@ -8,3 +8,5 @@
 linux/winback-linux text eol=lf
 linux/evidence/** -text
 linux/evidence/**/*.csv whitespace=cr-at-eol
+tests/evidence/** -text
+tests/evidence/**/*.csv whitespace=cr-at-eol

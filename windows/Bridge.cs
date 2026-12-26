@@ -49,12 +49,12 @@ internal static class Bridge
         if (args==null || args.Length<1 || args.Length>5) return false;
         foreach(string s in args) if(s==null || s.Length>1024) return false;
         switch(args[0]) {
-            case "scan": case "test-layers": case "auto": case "run": case "vision": case "preview": case "read": return true;
+            case "probe": case "scan": case "test-layers": case "auto": case "run": case "vision": case "preview": case "read": return true;
             default: return false;
         }
     }
     public static string Forward(Grant parent,string[] args) {
-        Verify(Allowed(args),"绑定子会话后请使用 scan、auto、run、read、vision 或 preview。");
+        Verify(Allowed(args),"绑定子会话后请使用 probe、scan、auto、run、read、vision 或 preview。");
         int child=SessionGuard.ChildId();
         Verify(child>0,"没有活动子会话。请从主面板打开并连接子会话，两边分别授权。");
         using (var pipe=new NamedPipeClientStream(".",PipeName(child),PipeDirection.InOut,

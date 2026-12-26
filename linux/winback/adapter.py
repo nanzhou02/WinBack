@@ -5,7 +5,7 @@ import io
 import subprocess
 import time
 
-from . import access
+from . import access, capabilities
 from .desktop import require
 
 
@@ -23,7 +23,7 @@ def recognize(image, mode=11):
     return [
         dict(
             word=r["text"],
-            confidence=round(float(r["conf"]), 1),
+            confidence=float(r["conf"]),
             box=[int(r[k]) for k in ("left", "top", "width", "height")],
         )
         for r in rows
@@ -32,11 +32,11 @@ def recognize(image, mode=11):
 
 
 def unique_word(words, name):
-    hits = [r for r in words if r["word"] == name]
     require(
-        len(hits) == 1 and hits[0]["confidence"] >= 75, "OCR ambiguous, missing or low confidence"
+        capabilities.word_match(words, name)["match"] == "unique",
+        "OCR ambiguous, missing or low confidence",
     )
-    return hits[0]
+    return next(r for r in words if r["word"] == name)
 
 
 class Target:
@@ -52,53 +52,68 @@ class Target:
     def app(self):
         self.window.guard(False)
         if self._app is None:
-            self._app = access.root(self.window.proc.pid)
+            app = access.root(self.window.proc.pid)
+            self._app = access.bind_window(app, self.window.title())
         return self._app
 
     def record(self, route, action, **details):
         self.steps.append(dict(route=route, action=action, time_ns=time.monotonic_ns(), **details))
 
     def text(self, value):
+        evidence = access.field_evidence(self.app)
         access.set_text(self.app, value)
-        self.record("AT-SPI", "set_text", characters=len(value))
+        self.record("AT-SPI", "set_text", characters=len(value), evidence=evidence)
 
     def isolated(self):
         require(self.allow_input, "input disabled on this target")
         self.window.guard()
         return self.window
 
-    def invoke(self, name, *, visual_clicks=None):
+    def invoke(self, name, *, visual_clicks=None, expected_route=None):
         # Probe first. A disabled or ambiguous control stops the action.
-        try:
-            available = access.button_available(self.app, name)
-        except access.NoBridge:
-            # No action has yet been attempted. All other errors remain fatal.
-            available = False
-        if available:
-            access.press(self.app, name)
-            self.record("AT-SPI", "press", label=name)
+        state = capabilities.button_state(self, name)
+        route = "AT-SPI" if state == "available" else "OCR + XTEST"
+        require(expected_route is None or route == expected_route, "method changed since probe")
+        if state == "available":
+            access.press(self.app, name, button_only=True)
+            self.record("AT-SPI", "press", label=name, evidence=dict(button=state, actions=1))
             return
-        require(visual_clicks in (1, 2), "no button and no authorized visual fallback")
+        require(
+            state in ("missing", "no_bridge")
+            and type(visual_clicks) is int
+            and visual_clicks in (1, 2),
+            "no button and no authorized visual fallback",
+        )
         win = self.isolated()
         first = win.image()
+        require(capabilities.valid_frame(first), "blank frame")
         hit = unique_word(recognize(first), name)
+        require(capabilities.inside(hit["box"], first.size), "invalid OCR bounds")
         x, y, w, h = hit["box"]
         current = win.image()
         require(
             first.size == current.size and first.tobytes() == current.tobytes(),
             "frame changed during OCR",
         )
+        evidence = capabilities.input_evidence(win)
+        evidence.update(button=state, match="unique", stable=True, size=list(first.size))
         win.click(x + w // 2, y + h // 2, visual_clicks)
-        self.record("OCR + XTEST", "click", clicks=visual_clicks, **hit)
+        self.record("OCR + XTEST", "click", clicks=visual_clicks, evidence=evidence, **hit)
 
     def draw(self, start, end):
         win = self.isolated()
+        evidence = capabilities.input_evidence(win)
+        frame = win.image()
+        require(capabilities.canvas_ready(frame), "canvas no longer available")
+        evidence.update(size=list(frame.size), canvas_ready=True)
         win.drag(*start, *end)
-        self.record("XTEST", "drag", start=start, end=end)
+        self.record("XTEST", "drag", start=start, end=end, evidence=evidence)
 
     def key(self, *keys):
-        self.isolated().chord(*keys)
-        self.record("XTEST", "shortcut", keys=list(keys))
+        win = self.isolated()
+        evidence = capabilities.input_evidence(win)
+        win.chord(*keys)
+        self.record("XTEST", "shortcut", keys=list(keys), evidence=evidence)
 
     def describe(self):
         return dict(

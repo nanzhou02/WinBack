@@ -35,7 +35,7 @@ def blocked(action):
 MARKER = b"clipboard check 7319\n"
 
 
-def type_stream(front, out, started, stop, moving):
+def type_stream(front, out, started, stop, moving, *, deadline_seconds=100):
     # Use a dedicated client connection. No Xlib connection is shared between threads.
     d = copy.copy(front.desk)
     d.d = display.Display(d.name)
@@ -91,7 +91,10 @@ def type_stream(front, out, started, stop, moving):
             log = csv.writer(f)
             log.writerow(("sent_ns", "character", "focus", "mouse_x", "mouse_y"))
             while not stop.is_set() or not samples:
-                require(time.monotonic_ns() - start_ns < 100 * 10**9, "test exceeded deadline")
+                require(
+                    time.monotonic_ns() - start_ns < deadline_seconds * 10**9,
+                    "test exceeded deadline",
+                )
                 line += 1
                 for char in f"user {line:04d} typing normally\n":
                     if moving and len(samples) and len(samples) % 13 == 0:

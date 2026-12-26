@@ -49,6 +49,7 @@ def root(pid: int, timeout=5):
         require(_identity(pid) == expected, "target process changed")
         desktop = Atspi.get_desktop(0)
         matches = []
+        unreadable = False
         if desktop is not None:
             for index in range(desktop.get_child_count()):
                 try:
@@ -56,6 +57,7 @@ def root(pid: int, timeout=5):
                     if candidate is not None and candidate.get_process_id() == pid:
                         matches.append(candidate)
                 except GLib.Error:
+                    unreadable = True
                     continue  # An application can exit during registration.
         require(len(matches) <= 1, "multiple accessible roots for target PID")
         if matches:
@@ -65,7 +67,7 @@ def root(pid: int, timeout=5):
                 _guard(app)
                 return app
         if time.monotonic() >= deadline:
-            if desktop is not None and not matches:
+            if desktop is not None and not matches and not unreadable:
                 raise NoBridge("target has no accessible root")
             raise Stop("no AT-SPI application for target PID; check accessibility bridge")
         time.sleep(0.05)
@@ -77,6 +79,8 @@ def _guard(app, node=None):
         expected and _identity(expected[0]) == expected and app.get_process_id() == expected[0],
         "target process no longer matches",
     )
+    if hasattr(app, "_winback_frame"):
+        require(_single_frame(app).path == app._winback_frame, "accessible window changed")
     if node is not None:
         require(
             node.app == app.app and node.get_process_id() == expected[0],
@@ -88,6 +92,29 @@ def _guard(app, node=None):
             node.get_role() != Atspi.Role.PASSWORD_TEXT and _available(node.get_state_set()),
             "protected, disabled or unavailable control",
         )
+
+
+def _single_frame(app):
+    count = app.get_child_count()
+    require(0 < count <= 32, "unexpected top-level window count")
+    frames = []
+    for i in range(count):
+        node = app.get_child_at_index(i)
+        require(node is not None and node.app == app.app, "unverified application child")
+        if _shown(node.get_state_set()):
+            frames.append(node)
+    require(len(frames) == 1, "no unique visible accessible window")
+    return frames[0]
+
+
+def bind_window(app, title):
+    """Require one matching top-level window. Retain its path as the title changes."""
+    _pump()
+    _guard(app)
+    frame = _single_frame(app)
+    require(title and frame.get_name() == title, "window and accessibility title mismatch")
+    app._winback_frame = frame.path
+    return app
 
 
 def _shown(states):
@@ -106,15 +133,19 @@ def _available(states):
     )
 
 
-def nodes(root, limit=400):
-    """Traverse only this app's live controls. Never act on a truncated search."""
+def _scan(root, limit):
+    """Bound both IPC and queue size. Partial results are for diagnostics only."""
     require(type(limit) is int and limit > 0, "invalid AT-SPI control limit")
     _pump()
     _guard(root)
     result, seen, pending = [], set(), deque([root])
+    complete = True
     while pending:
         node = pending.popleft()
-        if node is None or node.app != root.app or node.path in seen:
+        if node is None or node.app != root.app:
+            complete = False
+            continue
+        if node.path in seen:
             continue
         seen.add(node.path)
         if node.get_role() == Atspi.Role.PASSWORD_TEXT or node.get_state_set().contains(
@@ -123,13 +154,19 @@ def nodes(root, limit=400):
             continue
         result.append(node)
         count = node.get_child_count()
-        require(
-            count >= 0 and len(seen) + len(pending) + count <= limit,
-            "AT-SPI tree incomplete or larger than the control limit",
-        )
-        pending.extend(node.get_child_at_index(i) for i in range(count))
+        budget = limit - len(seen) - len(pending)
+        if count < 0 or count > budget:
+            complete = False
+        pending.extend(node.get_child_at_index(i) for i in range(min(count, budget)))
     _guard(root)
-    return result
+    return result, complete
+
+
+def nodes(root, limit=400):
+    """Traverse only this app's live controls. Never act on a truncated search."""
+    items, complete = _scan(root, limit)
+    require(complete, "AT-SPI tree incomplete or larger than the control limit")
+    return items
 
 
 def _editable(node, states):
@@ -149,10 +186,10 @@ def _actions(node):
     return [node.get_localized_name(i) or "" for i in range(node.get_n_actions())]
 
 
-def snapshot(root):
+def _visible(controls):
     """Expose visible control metadata only. Never read text bodies here."""
     result = []
-    for node in nodes(root):
+    for node in controls:
         states = node.get_state_set()
         if not _shown(states):
             continue
@@ -170,6 +207,16 @@ def snapshot(root):
     return result
 
 
+def inventory(root, limit=400):
+    """Visible metadata, number of nodes visited and completeness of the scan."""
+    controls, complete = _scan(root, limit)
+    return _visible(controls), len(controls), complete
+
+
+def snapshot(root):
+    return _visible(nodes(root))
+
+
 def _field(app):
     fields = [n for n in nodes(app) if _editable(n, n.get_state_set())]
     require(len(fields) == 1, "expected exactly one writable multiline field")
@@ -179,6 +226,11 @@ def _field(app):
     return field
 
 
+def field_evidence(app):
+    field = _field(app)
+    return dict(role=field.get_role_name(), multiline_editors=1, writable=True)
+
+
 def read_text(root):
     field = _field(root)
     return Atspi.Text.get_text(field, 0, -1)
@@ -186,6 +238,7 @@ def read_text(root):
 
 def set_text(root, text):
     """Replace the unique multiline value through EditableText, without focusing."""
+    require(os.environ.get("WB_PROBE_ONLY") != "1", "read-only probe cannot modify text")
     require(isinstance(text, str) and "\x00" not in text, "invalid text value")
     field = _field(root)
     require(field.set_text_contents(text), "AT-SPI rejected text replacement")
@@ -222,11 +275,13 @@ def button_available(root, name):
         raise Stop("unable to verify the target button") from exc
 
 
-def press(root, name):
+def press(root, name, *, button_only=False):
     """Invoke one exact, visible and enabled accessible action. Never retry a click."""
+    require(os.environ.get("WB_PROBE_ONLY") != "1", "read-only probe cannot invoke actions")
     controls = nodes(root)
     target = _button(root, name, controls)
     if target is None:
+        require(not button_only, "button disappeared before action")
         matches = [
             n
             for n in controls

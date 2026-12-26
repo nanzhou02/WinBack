@@ -1,0 +1,290 @@
+{
+  "client_display": ":275",
+  "jobs": [
+    {
+      "app": "mousepad",
+      "start_ns": 5302561866366,
+      "execution_ns": 5306769264358,
+      "end_ns": 5311438646979,
+      "display": ":235",
+      "server_pid": 15917,
+      "pid": 15968,
+      "controls": 319,
+      "tree": "available",
+      "route": "AT-SPI",
+      "steps": [
+        {
+          "route": "AT-SPI",
+          "action": "set_text",
+          "time_ns": 5310351168671,
+          "characters": 22,
+          "evidence": {
+            "role": "text",
+            "multiline_editors": 1,
+            "writable": true
+          }
+        },
+        {
+          "route": "AT-SPI",
+          "action": "press",
+          "time_ns": 5311061654830,
+          "label": "Save",
+          "evidence": {
+            "button": "available",
+            "actions": 1
+          }
+        }
+      ],
+      "verified": true
+    },
+    {
+      "app": "mate-calc",
+      "start_ns": 5311441235550,
+      "execution_ns": 5315362978592,
+      "end_ns": 5324145306397,
+      "display": ":235",
+      "server_pid": 16086,
+      "pid": 16135,
+      "controls": 188,
+      "tree": "available",
+      "route": "AT-SPI",
+      "steps": [
+        {
+          "route": "AT-SPI",
+          "action": "press",
+          "time_ns": 5320453721154,
+          "label": "3",
+          "evidence": {
+            "button": "available",
+            "actions": 1
+          },
+          "readback": "3"
+        },
+        {
+          "route": "AT-SPI",
+          "action": "press",
+          "time_ns": 5320917424106,
+          "label": "7",
+          "evidence": {
+            "button": "available",
+            "actions": 1
+          },
+          "readback": "37"
+        },
+        {
+          "route": "AT-SPI",
+          "action": "press",
+          "time_ns": 5321179459356,
+          "label": "multiply",
+          "evidence": {
+            "button": "available",
+            "actions": 1
+          },
+          "readback": "37×"
+        },
+        {
+          "route": "AT-SPI",
+          "action": "press",
+          "time_ns": 5321540846209,
+          "label": "1",
+          "evidence": {
+            "button": "available",
+            "actions": 1
+          },
+          "readback": "37×1"
+        },
+        {
+          "route": "AT-SPI",
+          "action": "press",
+          "time_ns": 5321763088463,
+          "label": "9",
+          "evidence": {
+            "button": "available",
+            "actions": 1
+          },
+          "readback": "37×19"
+        },
+        {
+          "route": "AT-SPI",
+          "action": "press",
+          "time_ns": 5322338072373,
+          "label": "result",
+          "evidence": {
+            "button": "available",
+            "actions": 1
+          },
+          "readback": "703"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "app": "thunar",
+      "start_ns": 5324148080783,
+      "execution_ns": 5328729270215,
+      "end_ns": 5334674279298,
+      "display": ":235",
+      "server_pid": 16227,
+      "pid": 16257,
+      "controls": 129,
+      "tree": "available",
+      "route": "OCR + XTEST",
+      "steps": [
+        {
+          "route": "OCR + XTEST",
+          "action": "click",
+          "time_ns": 5332787513092,
+          "clicks": 2,
+          "evidence": {
+            "private_display": ":235",
+            "focused_window": 8388615,
+            "xtest": true,
+            "button": "missing",
+            "match": "unique",
+            "stable": true,
+            "size": [
+              640,
+              480
+            ]
+          },
+          "word": "ORDERS",
+          "confidence": 89.295341,
+          "box": [
+            215,
+            147,
+            49,
+            10
+          ]
+        },
+        {
+          "route": "XTEST",
+          "action": "shortcut",
+          "time_ns": 5333017608750,
+          "keys": [
+            "Control_L",
+            "Shift_L",
+            "n"
+          ],
+          "evidence": {
+            "private_display": ":235",
+            "focused_window": 8388615,
+            "xtest": true
+          }
+        },
+        {
+          "route": "XTEST",
+          "action": "new_folder",
+          "time_ns": 5333597003426,
+          "dialog": 8389101,
+          "name": "mcp-7319",
+          "evidence": {
+            "private_display": ":235",
+            "focused_window": 8389101,
+            "xtest": true
+          }
+        }
+      ],
+      "verified": true
+    },
+    {
+      "app": "inkscape",
+      "start_ns": 5334688337551,
+      "execution_ns": 5342974230354,
+      "end_ns": 5350929216702,
+      "display": ":236",
+      "server_pid": 16352,
+      "pid": 16382,
+      "controls": 400,
+      "tree": "partial",
+      "route": "XTEST",
+      "steps": [
+        {
+          "route": "XTEST",
+          "action": "shortcut",
+          "time_ns": 5348905037959,
+          "keys": [
+            "r"
+          ],
+          "evidence": {
+            "private_display": ":236",
+            "focused_window": 8388616,
+            "xtest": true
+          }
+        },
+        {
+          "route": "XTEST",
+          "action": "drag",
+          "time_ns": 5349879960706,
+          "start": [
+            486,
+            368
+          ],
+          "end": [
+            768,
+            552
+          ],
+          "evidence": {
+            "private_display": ":236",
+            "focused_window": 8388616,
+            "xtest": true,
+            "size": [
+              1280,
+              876
+            ],
+            "canvas_ready": true
+          }
+        },
+        {
+          "route": "XTEST",
+          "action": "shortcut",
+          "time_ns": 5350230655351,
+          "keys": [
+            "Control_L",
+            "s"
+          ],
+          "evidence": {
+            "private_display": ":236",
+            "focused_window": 8388616,
+            "xtest": true
+          }
+        }
+      ],
+      "verified": true
+    }
+  ],
+  "checks": [
+    "foreground override",
+    "unauthorized program",
+    "caller-selected display",
+    "path traversal",
+    "unissued ticket",
+    "disabled Save refused",
+    "spent ticket mousepad",
+    "spent ticket mate-calc",
+    "spent ticket thunar",
+    "spent ticket inkscape",
+    "cancelled ticket"
+  ],
+  "protocol": "2025-11-25",
+  "tools": [
+    "winback_status",
+    "winback_probe",
+    "winback_plan",
+    "winback_execute",
+    "winback_cancel"
+  ],
+  "extra": {
+    "app": "extra",
+    "display": ":235",
+    "pid": 15770,
+    "title": "About the Xfce Desktop Environment",
+    "intent": "inspect",
+    "recommendation": {
+      "route": "AT-SPI",
+      "reason": "Read control metadata only. Probe an exact label before planning an action.",
+      "verified_action": false,
+      "private_only": true,
+      "allow_shared_input": false
+    }
+  }
+}

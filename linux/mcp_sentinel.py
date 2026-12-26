@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Monitor a private surrogate foreground during a trusted local MCP client run.
+
+Usage: python3 linux/mcp_sentinel.py --out EMPTY_DIRECTORY [--moving] -- COMMAND ...
+The command inherits a disposable X display and bus. This tests desktop isolation,
+not a system security boundary. Use synthetic data; command.log contains client output.
+All timestamps use the host's monotonic nanosecond clock.
+"""
+
+import argparse
+import contextlib
+import csv
+import json
+import os
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+
+
+def terminate(proc):
+    """Only stop the process group created by this harness."""
+    if proc.poll() is not None:
+        return
+    with contextlib.suppress(ProcessLookupError):
+        os.killpg(proc.pid, signal.SIGTERM)
+    try:
+        proc.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(proc.pid, signal.SIGKILL)
+        proc.wait()
+
+
+def monitor(desk, out, moving, command, report):
+    from winback import bench
+    from winback.desktop import Stop
+
+    report.update(display=desk.name, server_pid=desk.server)
+    path = out / "foreground.txt"
+    with path.open("xb") as file:
+        file.write(bench.MARKER)
+    front = desk.launch(["mousepad", "--disable-server", str(path)], path.name)
+    bench.place(front, x=540, y=55, width=650, height=570)
+    front.move(310, 260)
+    time.sleep(0.22)
+    for key in ("a", "c", "End"):
+        front.chord("Control_L", key)
+        time.sleep(0.12)
+
+    started, stop = threading.Event(), threading.Event()
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        writer = pool.submit(
+            bench.type_stream, front, out, started, stop, moving, deadline_seconds=170
+        )
+        try:
+            if not started.wait(5):
+                raise Stop("foreground input did not start")
+            with (out / "command.log").open("xb") as log:
+                report["start_ns"] = time.monotonic_ns()
+                proc = subprocess.Popen(
+                    command,
+                    cwd=ROOT,
+                    stdin=subprocess.DEVNULL,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    start_new_session=True,
+                )
+                try:
+                    deadline = time.monotonic() + 150
+                    while proc.poll() is None:
+                        if writer.done():
+                            writer.result()
+                            raise Stop("input stopped before the command exited")
+                        if time.monotonic() >= deadline:
+                            raise Stop("command exceeded 150 seconds")
+                        time.sleep(0.02)
+                finally:
+                    terminate(proc)
+                    report.update(end_ns=time.monotonic_ns(), command_exit=proc.returncode)
+        finally:
+            stop.set()
+            report["foreground"] = writer.result(timeout=10)
+
+    with (out / "input.csv").open(newline="") as stream:
+        times = [int(row["sent_ns"]) for row in csv.DictReader(stream)]
+    report["concurrent_keys"] = sum(report["start_ns"] < t < report["end_ns"] for t in times)
+    if report["command_exit"] != 0:
+        raise Stop("client exited unsuccessfully; see command.log")
+
+
+def worker():
+    from winback.desktop import Stop, session
+
+    out, result = map(Path, sys.argv[1:3])
+    moving = sys.argv[3] == "moving"
+    report = dict(
+        ok=False, moving=moving, start_ns=None, end_ns=None, command_exit=None, foreground=None
+    )
+    try:
+        with session() as desk:
+            monitor(desk, out, moving, sys.argv[4:], report)
+        report["ok"] = True
+    except Stop as exc:
+        report["error"] = str(exc)
+    except Exception as exc:
+        # Never copy arbitrary process arguments, environment, or output into reports.
+        report["error"] = type(exc).__name__ + " during foreground check"
+    with result.open("x") as file:
+        json.dump(report, file)
+
+
+def main():
+    from winback.runner import environment
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", required=True, type=Path, help="existing empty directory")
+    parser.add_argument(
+        "--moving", action="store_true", help="alternate foreground pointer positions"
+    )
+    parser.add_argument("command", nargs=argparse.REMAINDER)
+    args = parser.parse_args()
+    if len(args.command) < 2 or args.command[0] != "--":
+        parser.error("expected -- followed by a trusted local client command")
+    out = args.out.resolve()
+    if not out.is_dir() or any(out.iterdir()):
+        parser.error("--out must be an existing empty directory")
+    report = {"ok": False, "error": "sentinel startup failed; see sentinel.log"}
+    with tempfile.TemporaryDirectory(prefix="wb-sentinel-", dir="/tmp") as temp:
+        base = Path(temp)
+        result = base / "result.json"
+        cmd = [
+            "xvfb-run",
+            "-a",
+            "-n",
+            "275",
+            "-s",
+            "-screen 0 1280x900x24 -nolisten tcp",
+            "dbus-run-session",
+            "--",
+            sys.executable,
+            "-B",
+            "-c",
+            "import mcp_sentinel; mcp_sentinel.worker()",
+            str(out),
+            str(result),
+            "moving" if args.moving else "stationary",
+            *args.command[1:],
+        ]
+        with (out / "sentinel.log").open("xb") as log:
+            proc = subprocess.Popen(
+                cmd,
+                cwd=HERE,
+                env=environment(base / "private"),
+                start_new_session=True,
+                stdin=subprocess.DEVNULL,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+            )
+            try:
+                if proc.wait(timeout=195) == 0 and result.is_file():
+                    report = json.loads(result.read_text())
+            except subprocess.TimeoutExpired:
+                report["error"] = "sentinel exceeded 195 seconds"
+            finally:
+                terminate(proc)
+    with (out / "report.json").open("x") as file:
+        json.dump(report, file, indent=2, ensure_ascii=False)
+        file.write("\n")
+    print(json.dumps({"ok": report["ok"], "report": str(out / "report.json")}))
+    return 0 if report["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

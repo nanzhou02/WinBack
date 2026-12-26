@@ -17,7 +17,7 @@ public static class Runner {
  }
  static JsonElement Call(string mode, string[] args, bool success,string err="",string action="",bool revoke=false) {
      T.GetField("submitted", BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,false);
-     Grant.mode=mode;Grant.revoked=false;Grant.ct=0;Grant.action="";Vision.captures=0;
+     Grant.mode=mode;Grant.reads=0;Grant.revoked=false;Grant.ct=0;Grant.action="";Vision.captures=0;
      var run=T.GetMethod("Run",BindingFlags.NonPublic|BindingFlags.Static);
      bool ok=false;
      try {
@@ -37,10 +37,89 @@ public static class Runner {
    Check(result.GetProperty("ok").GetBoolean()==ok && Grant.action==action && verifyCount==(action==""?0:1),mode+" child request "+String.Join(" ",args.Take(3)));
    return result;
  }
+ static bool Has(JsonElement node,string operation) {
+   return node.GetProperty("operations").EnumerateArray().Any(x=>x.GetString()==operation);
+ }
+ static int Count(JsonElement node,string bucket,string action) {
+   return node.GetProperty("uia").GetProperty(bucket).GetProperty(action).GetInt32();
+ }
+ static void ProbeTests(string invokeKey,string readKey) {
+   var probe=new[]{"probe"};
+   var basic=Call("vision",probe,true);
+   Check(basic.GetProperty("strictBackground").GetBoolean() && basic.GetProperty("session").GetString()=="main",
+       "strict capability ABI identifies main session");
+   Check(Grant.reads==0 && Vision.captures==0 && !Submitted && !last.Contains("demo") && !last.Contains("mock") &&
+       !last.Contains("Query") && !last.Contains("Search") && !last.Contains("ticket") && !last.Contains("测试"),
+       "probe reads no identifiers or field values, captures no frame and issues no ticket");
+   Check(new[]{"read","invoke","select","toggle","set"}.All(a=>Count(basic,"patterns",a)==1 && Count(basic,"eligible",a)==1),
+       "live pattern counts and eligible controls");
+   Check(Has(basic,"click") && Has(basic,"set") && Has(basic,"toggle") && !Has(basic,"point") && !basic.GetProperty("canClick").GetBoolean(),
+       "main session only offers UIA writes");
+   var vision=basic.GetProperty("vision");
+   Check(vision.GetProperty("authorized").GetBoolean() && vision.GetProperty("captureCandidate").GetBoolean() &&
+       !vision.GetProperty("captureTested").GetBoolean() && vision.GetProperty("wgcAvailable").ValueKind==JsonValueKind.Null,
+       "probe does not claim an untested capture");
+   var limited=Call("readonly",probe,true);
+   Check(!Has(limited,"set") && Has(limited,"find") && Has(limited,"read") && Count(limited,"eligible","invoke")==0 &&
+       Count(limited,"patterns","invoke")==1 && !limited.GetProperty("canSee").GetBoolean(),"read-only permissions are not write capabilities");
+   var privacy=Call("visionsecret",probe,true).GetProperty("vision");
+   Check(!privacy.GetProperty("passwordCheckPassed").GetBoolean() && !privacy.GetProperty("captureCandidate").GetBoolean() &&
+       Vision.captures==0 && Grant.reads==0,"password blocks image candidate without reading values");
+   var noDpi=Call("visionnodpi",probe,true).GetProperty("vision");
+   Check(!noDpi.GetProperty("captureCandidate").GetBoolean(),"unavailable physical coordinates block vision");
+   var noOcr=Call("visionnoocr",probe,true).GetProperty("vision");
+   Check(!noOcr.GetProperty("ocrAvailable").GetBoolean() && noOcr.GetProperty("captureCandidate").GetBoolean(),
+       "capture and OCR capabilities are independent");
+   foreach(string mode in new[]{"disabled","offscreen"}) {
+      var p=Call(mode,probe,true);
+      Check(!Has(p,"click") && Count(p,"patterns","invoke")==1 && Count(p,"eligible","invoke")==0,"exclude "+mode+" actions");
+   }
+   var partial=Call("incomplete",probe,true);
+   Check(partial.GetProperty("uia").GetProperty("partial").GetBoolean() && !Has(partial,"click"),"incomplete traversal has no write capabilities");
+   Call("incomplete",new[]{"invoke",invokeKey},false,"不完整");
+   Call("incomplete",new[]{"auto","click","#Search"},false,"不完整");
+   Call("expired",probe,false,"未找到有效授权");
+   Call("inactive",probe,false,"主桌面");
+   Call("normal",new[]{"probe","extra"},false,"参数");
+   Call("allowchild",probe,true,"","forward:probe");
+   var child=Child("childvisionclick",probe,true);
+   Check(child.GetProperty("strictBackground").GetBoolean() && child.GetProperty("session").GetString()=="child" &&
+       child.GetProperty("canAct").GetBoolean() && child.GetProperty("foreground").GetProperty("allowed").GetBoolean() &&
+       Has(child,"point") && child.GetProperty("canClick").GetBoolean() && Vision.captures==0,
+       "bound child is explicitly authorized, no pointer event");
+   var reduced=Child("childvisionclick",probe,true,"",false);
+   Check(!Has(reduced,"point") && !Has(reduced,"click") && !reduced.GetProperty("canClick").GetBoolean(),"child respects parent read-only grant");
+   var unfocused=Child("childnofg",probe,true);
+   Check(!unfocused.GetProperty("foreground").GetProperty("allowed").GetBoolean() && !Has(unfocused,"set"),
+       "child must own foreground in its own session");
+   foreach(string mode in new[]{"foreground","sameprocess","noactive","noowner"}) {
+      var denied=Call(mode,probe,true);
+      Check(!denied.GetProperty("foreground").GetProperty("allowed").GetBoolean() && !Has(denied,"click") && Has(denied,"read"),
+          "unsafe foreground is inspectable, cannot act: "+mode);
+      Call(mode,new[]{"invoke",invokeKey},false,"前台");
+      Call(mode,new[]{"auto","click","#Search"},false,"前台");
+   }
+   Call("foreground",new[]{"read",readKey},true);
+   Call("foreground",new[]{"auto","find","Search"},true);
+   Call("visionforeground",new[]{"auto","click","查找"},false,"前台");
+   Check(Vision.captures==0 && !Submitted,"unsafe foreground stops before OCR");
+   Call("vision",new[]{"auto","point","1,2@bad"},false,"仅限显式授权");
+   Check(Vision.captures==0,"main-session point fails before capture");
+   Call("latefocus",new[]{"invoke",invokeKey},false,"前台");
+   Check(!Submitted,"foreground rechecked immediately before submission");
+   Call("borrowed",new[]{"invoke",invokeKey},false,"前台窗口变化","invoke",true);
+   Check(Submitted,"temporary foreground takeover during invocation stopped and revoked");
+   Call("childerror",new[]{"run","click","x","old"},false,"child-stopped","forward:run click x old");
+   Check(Submitted,"child uncertainty retained by parent");
+ }
  public static int Main(){
+    WinBack.ConfigureOutput();
+    if (Console.IsOutputRedirected && (Console.Out.Encoding.CodePage!=65001 || Console.Out.Encoding.GetPreamble().Length!=0))
+        throw new InvalidOperationException("Redirected output requires UTF-8 without a BOM");
     var rows=Call("base",new[]{"scan"},true).GetProperty("controls").EnumerateArray().ToDictionary(x=>x.GetProperty("id").GetString());
     Check(rows.Count==4 && !last.Contains("secret")&&!last.Contains("proxy")&&!last.Contains("nested")&&!last.Contains("blocked"),"skip password, cross process and child windows");
     string k=rows["Query"].GetProperty("key").GetString(), b=rows["Search"].GetProperty("key").GetString(), t=rows["Opt"].GetProperty("key").GetString();
+    ProbeTests(b,k);
     Check(rows["Query"].GetProperty("actions").ToString()=="[\"read\",\"set\"]","capabilities");
     Check(Call("readonly",new[]{"read",k},true).GetProperty("value").GetString()=="测试","read value");
     Call("normal",new[]{"set",k,"中文文本"},true,"","set:中文文本");
@@ -122,6 +201,8 @@ public static class Runner {
     Check(cp.GetProperty("route").GetString()=="child-ocr","OCR child plan");
     string ct=cp.GetProperty("ticket").GetString();
     Child("childvisionclick",new[]{"run","click","查找",ct},true,"point:58,30");
+    var childStolen=Child("childvisionclickstolen",new[]{"run","click","查找",ct},false,"point:58,30");
+    Check(childStolen.GetProperty("maybeSubmitted").GetBoolean() && Grant.revoked,"child click losing focus is not retried");
     Child("childvision",new[]{"run","click","查找",ct},false);
     Child("childvisionclick",new[]{"run","click","查找",ct},false,"",false);
     Child("childvisionclickchanged",new[]{"run","click","查找",ct},false);
@@ -149,7 +230,7 @@ public static class Runner {
 }
 public class Grant {
  public static string mode,action;
- public static bool revoked; public static int ct;
+ public static bool revoked; public static int ct; public static int reads; public static volatile bool borrowed;
  public Guid Id = mode=="changedgrant"?Guid.NewGuid():Guid.Empty;
 
  public string App="mock",Title="demo"; public int Pid=1; public long Hwnd=999;
@@ -167,8 +248,14 @@ public class Grant {
  }
  public static bool IsIconic(IntPtr h)=>mode=="minimized";
  public static bool IsWindowEnabled(IntPtr h)=>mode!="modal";
- public static IntPtr GetForegroundWindow()=>new IntPtr(mode=="childnofg"||mode=="stolen"&&Runner.Submitted?321:999);
- public static int Owner(IntPtr h)=>mode=="foreground"?1:3;
+ public static IntPtr GetForegroundWindow() {
+    if (mode=="noactive") return IntPtr.Zero;
+    if (mode=="latefocus" && ct>=6 || mode=="stolen" && Runner.Submitted || borrowed) return new IntPtr(999);
+    if (mode=="foreground" || mode=="visionforeground" || mode.StartsWith("child") && mode!="childnofg" &&
+        !(mode=="childvisionclickstolen" && Runner.Submitted)) return new IntPtr(999);
+    return new IntPtr(321);
+ }
+ public static int Owner(IntPtr h)=>mode=="noowner"?0:h.ToInt64()==999 || mode=="sameprocess"?1:3;
  public static void Revoke(Guid g){revoked=true;}
 }
 namespace System.Web.Script.Serialization {
@@ -195,17 +282,26 @@ namespace System.Windows.Automation {
  public class AutomationPattern {}
  public class SelectionItemPattern {public SelectionItemPattern Current=>this; public bool IsSelected=false;public static AutomationPattern Pattern=new AutomationPattern(); public void Select(){Grant.action="select";}}
  public class TogglePattern {public TogglePattern Current=>this;public string ToggleState="Off";public static AutomationPattern Pattern=new AutomationPattern();public void Toggle(){Grant.action="toggle";}}
- public class InvokePattern {public static AutomationPattern Pattern=new AutomationPattern(); public void Invoke(){Grant.action="invoke";}}
- public class ValuePattern {public ValuePattern Current=>this; public string Value="测试"; public bool IsReadOnly=false;public static AutomationPattern Pattern=new AutomationPattern();public void SetValue(string s){Grant.action="set:"+s;}}
+ public class InvokePattern {public static AutomationPattern Pattern=new AutomationPattern(); public void Invoke(){
+     Grant.action+="invoke";
+     if(Grant.mode=="borrowed") {
+         Grant.borrowed=true;
+         try { System.Threading.Thread.Sleep(300); } finally { Grant.borrowed=false; }
+     }
+ }}
+ public class ValuePattern {public ValuePattern Current=>this; public string Value {get {Grant.reads++; return "测试";}} public bool IsReadOnly=false;public static AutomationPattern Pattern=new AutomationPattern();public void SetValue(string s){Grant.action="set:"+s;}}
  public class AutomationElement {
    public AutomationElement Current=>this;
    public static object IsPasswordProperty=new object();
    public AutomationElement FindFirst(TreeScope t,PropertyCondition c)=>Grant.mode=="visionsecret"?this:null;
    public System.Drawing.Rectangle BoundingRectangle=>Grant.mode.Contains("bound") && (AutomationId=="Search" || Grant.mode.Contains("overlap")) ? new System.Drawing.Rectangle(150,77,30,20) : new System.Drawing.Rectangle(10,15,200,18);
-   public ControlType ControlType;public string Name,AutomationId; public int ProcessId=1; public bool IsPassword=false,IsEnabled=true,IsOffscreen;
+   public ControlType ControlType;
+   private string name,id;
+   public string Name {get {Grant.reads++; return name;} set {name=value;}}
+   public string AutomationId {get {Grant.reads++; return id;} set {id=value;}} public int ProcessId=1; public bool IsPassword=false,IsEnabled=true,IsOffscreen;
    public AutomationElement First,Next;
    public int[] GetRuntimeId()=>new int[]{0,1};
-   public AutomationElement(string t,string id){Name=AutomationId=id;ControlType=t=="Window"?ControlType.Window:new ControlType(t);}
+   public AutomationElement(string t,string id){Name=id; AutomationId=id;ControlType=t=="Window"?ControlType.Window:new ControlType(t);}
    public bool TryGetCurrentPattern(AutomationPattern p,out object o){o=p==ValuePattern.Pattern?new ValuePattern():p==InvokePattern.Pattern?new InvokePattern():p==SelectionItemPattern.Pattern?new SelectionItemPattern():new TogglePattern();return true;}
    public static AutomationElement FromHandle(IntPtr h){
     var search=new AutomationElement("Button","Search"){Name=Grant.mode=="stale"?"changed":Grant.mode.Contains("bound") && !Grant.mode.Contains("conflict")?"":"Search",IsOffscreen=Grant.mode=="offscreen",IsEnabled=Grant.mode!="disabled"};
@@ -213,6 +309,10 @@ namespace System.Windows.Automation {
     var list=new []{new AutomationElement("Edit","Query"),search,new AutomationElement("CheckBox","Opt"),new AutomationElement("ListItem","Item"),new AutomationElement("Edit","secret"){IsPassword=true},new AutomationElement("Button","proxy"){ProcessId=2},new AutomationElement("Window","nested"){First=new AutomationElement("Button","blocked")}};
     if(Grant.mode!="base" && Grant.mode!="visionsecret")list=list.Take(4).ToArray();
     top.First=list[0];for(int i=0;i<list.Length-1;i++)list[i].Next=list[i+1];
+    if(Grant.mode=="incomplete") {
+       AutomationElement n=list.Last();
+       for(int i=0;i<260;i++)n=n.Next=new AutomationElement("Text","desc");
+    }
     if(Grant.mode=="duplicate")list.Last().Next=new AutomationElement("Button","Search");
     return top;
    }

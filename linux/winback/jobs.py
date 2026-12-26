@@ -3,16 +3,13 @@
 import time
 import xml.etree.ElementTree as ET
 
-from . import access
+from . import access, capabilities
 from .adapter import Target, recognize
 from .desktop import require, wait_for
 
 
 def editor(desk, out):
-    path = out / "document.txt"
-    path.write_bytes(b"")
-    w = desk.launch(["mousepad", "--disable-server", str(path)], path.name, needs_input=False)
-    return Target(w)
+    return Target(capabilities.launch(desk, out, "mousepad"))
 
 
 def write(target, out, payload):
@@ -31,7 +28,7 @@ def write(target, out, payload):
 
 
 def calculator(desk):
-    return Target(desk.launch(["mate-calc"], "Calculator", needs_input=False))
+    return Target(capabilities.launch(desk, None, "mate-calc"))
 
 
 def multiply(target, out, a, b):
@@ -69,24 +66,27 @@ def multiply(target, out, a, b):
     return dict(**target.describe(), expression=f"{a} × {b}", result=read(), ocr_confirmed=verified)
 
 
-def folder(desk, out, name):
-    parent = out / "Project"
-    orders = parent / "ORDERS"
-    orders.mkdir(parents=True)
-    w = desk.launch(["thunar", "-w", str(parent)], "Project")
+def folder(desk, out, name, *, expected_route=None):
+    orders = out / "Project" / "ORDERS"
+    w = capabilities.launch(desk, out, "thunar", needs_input=True)
     target = Target(w, allow_input=True)
     w.image(out / "thunar-before.png")
-    target.invoke("ORDERS", visual_clicks=2)
+    target.invoke("ORDERS", visual_clicks=2, expected_route=expected_route)
     wait_for(lambda: w.title().startswith("ORDERS - "), "entered ORDERS")
     time.sleep(0.16)
     target.key("Control_L", "Shift_L", "n")
     dialog = w.popup()
     require(dialog.title() == "Create New Folder", "unexpected dialog")
     time.sleep(0.2)
+    evidence = capabilities.input_evidence(dialog)
+    require(
+        dialog.title() == "Create New Folder" and dialog.proc.pid == w.proc.pid,
+        "dialog identity changed",
+    )
     dialog.chord("Control_L", "a")
     dialog.type_ascii(name)
     dialog.chord("Return")
-    target.record("XTEST", "new_folder", dialog=dialog.w.id, name=name)
+    target.record("XTEST", "new_folder", dialog=dialog.w.id, name=name, evidence=evidence)
     wait_for(lambda: w.is_active() and (orders / name).is_dir(), "folder created on disk")
     require(list(orders.iterdir()) == [orders / name], "unexpected directory contents")
     time.sleep(0.42)
@@ -96,21 +96,18 @@ def folder(desk, out, name):
 
 def rectangle(desk, out, end):
     path = out / "drawing.svg"
-    path.write_text(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"></svg>'
-    )
-    w = desk.launch(["inkscape", "--with-gui", str(path)], path.name, timeout=25)
-    time.sleep(0.45)
+    w = capabilities.launch(desk, out, "inkscape", needs_input=True)
     target = Target(w, allow_input=True)
     frame = w.image(out / "inkscape-before.png")
     width, height = frame.size
-    require(width >= 960 and height >= 700, "unsupported canvas layout")
+    require(capabilities.canvas_ready(frame), "unsupported canvas layout")
 
     def point(fx, fy):
         return round(width * fx), round(height * fy)
 
     start = point(0.38, 0.42)
     finish = point(*end)
+    capabilities.input_evidence(target.isolated())
     w.move(*point(0.50, 0.50))
     target.key("r")
     time.sleep(0.35)

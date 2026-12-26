@@ -71,6 +71,12 @@ class Desktop:
             "unverified Xvfb",
         )
         self.name = screen
+        self.read_only = os.environ.get("WB_PROBE_ONLY") == "1"
+        self.auth = os.environ["XAUTHORITY"]
+        self.bus = os.environ["DBUS_SESSION_BUS_ADDRESS"]
+        self.lock = lock
+        self.server_start = self._start_tick()
+        self.assert_private()
         self.d = display.Display(screen)
         require(self.d.has_extension("XTEST"), "XTEST required on private display")
         self.root = self.d.screen().root
@@ -91,6 +97,22 @@ class Desktop:
 
         wait_for(wm_ready, "private window manager")
         time.sleep(0.35)
+
+    def _start_tick(self):
+        return (self.server_proc / "stat").read_bytes().rsplit(b") ", 1)[1].split()[19]
+
+    def assert_private(self):
+        """Fail closed if a display, its owner process or the worker binding changed."""
+        require(
+            os.environ.get("WB_VIRTUAL") == "1"
+            and not os.environ.get("WAYLAND_DISPLAY")
+            and os.environ.get("DISPLAY") == self.name
+            and os.environ.get("XAUTHORITY") == self.auth
+            and os.environ.get("DBUS_SESSION_BUS_ADDRESS") == self.bus
+            and self.lock.read_text().strip() == str(self.server)
+            and self._start_tick() == self.server_start,
+            "lost private display binding; foreground fallback prohibited",
+        )
 
     def _start(self, argv):
         p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=self.log, stderr=self.log)
@@ -206,8 +228,10 @@ class Window:
         )
 
     def guard(self, foreground=True):
+        self.desk.assert_private()
         require(
-            self.proc.poll() is None
+            self.proc in self.desk.children
+            and self.proc.poll() is None
             and self.desk.server_proc.exists()
             and self.desk.pid(self.w) == self.proc.pid
             and self.w.get_attributes().map_state == X.IsViewable,
@@ -215,6 +239,10 @@ class Window:
         )
         if foreground:
             require(self.is_active(), "another window owns focus, refusing XTEST")
+
+    def input_guard(self):
+        require(not self.desk.read_only, "probe cannot send input")
+        self.guard()
 
     def popup(self):
         def find():
@@ -251,7 +279,7 @@ class Window:
         return code
 
     def chord(self, *keys):
-        self.guard()
+        self.input_guard()
         d = self.desk.d
         codes = [self._key(k) for k in keys]
         for code in codes:
@@ -271,7 +299,7 @@ class Window:
                 time.sleep(pause)
 
     def point(self, x, y):
-        self.guard()
+        self.input_guard()
         geo = self.w.get_geometry()
         require(
             type(x) is int
@@ -295,7 +323,7 @@ class Window:
         self.pointer_inside(px, py)
 
     def pointer_inside(self, px, py):
-        self.guard()
+        self.input_guard()
         point = self.desk.root.query_pointer()
         require((point.root_x, point.root_y) == (px, py), "target is offscreen")
         node = point.child

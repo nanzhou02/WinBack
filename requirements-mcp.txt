@@ -1,0 +1,3 @@
+# Official MCP Python SDK. Run the server in a separate virtual environment.
+mcp==1.30.0
+jsonschema>=4.23,<5

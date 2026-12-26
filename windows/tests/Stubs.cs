@@ -9,15 +9,18 @@ internal static class Bridge {
         public bool act {get;set;}
         public bool see {get;set;}
     }
-    public static string Forward(Grant parent,string[] args) { Grant.action="forward:"+String.Join(" ",args); return "{\"ok\":true,\"forwarded\":true}"; }
+    public static string Forward(Grant parent,string[] args) {
+        Grant.action="forward:"+String.Join(" ",args);
+        if(Grant.mode=="childerror")return "{\"ok\":false,\"maybeSubmitted\":true,\"error\":\"child-stopped\"}";
+        return "{\"ok\":true,\"forwarded\":true}"; }
 }
 internal static class SessionGuard {
     public static int Here=3;
     public static int ConsoleId=>3;
-    public static bool Active(int n)=>n==Here;
+    public static bool Active(int n)=>n==Here && Grant.mode!="inactive";
     public static bool IsChild()=>Grant.mode.StartsWith("child");
     public static int ChildId()=>-1;
-    public static bool PhysicalPixels()=>true;
+    public static bool PhysicalPixels()=>!Grant.mode.Contains("nodpi");
     public static void InitDpi(){}
     public static string ProgramPath(int pid)=>"C:\\Demo.exe";
     public static bool SameExecutable(int pid,int sid,string file)=>false;
@@ -50,4 +53,8 @@ namespace System.Windows.Automation {
  public enum TreeScope { Descendants }
  public class PropertyCondition {public PropertyCondition(object p,bool flag){}}
 }
-internal static class CheckPc {public static void Report(){} }
+internal static class CheckPc {
+    public static void Report(){}
+    public static bool? OcrAvailable()=>!Grant.mode.Contains("noocr");
+    public static bool? WgcAvailable()=>null;
+}

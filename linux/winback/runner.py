@@ -16,6 +16,26 @@ import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+APPS = {"write": "mousepad", "multiply": "mate-calc", "folder": "thunar", "rectangle": "inkscape"}
+
+
+def probe_request(app, label=None, aliases=None):
+    """Only the local service owner can register a diagnostic executable."""
+    aliases = aliases or {}
+    if app not in APPS.values() and app not in aliases:
+        raise ValueError("unknown application")
+    if label is not None and (
+        not isinstance(label, str)
+        or not 1 <= len(label) <= 160
+        or not label.strip()
+        or not label.isprintable()
+    ):
+        raise ValueError("expected a printable, non-empty label")
+    request = dict(op="probe", app=app, label=label)
+    if app in aliases:
+        request["probe_binary"] = str(aliases[app])
+    return request
+
 
 def validate(job):
     if not isinstance(job, dict):
@@ -86,7 +106,7 @@ def environment(directory):
 
 
 @contextlib.contextmanager
-def worker(mode, signals, out, number):
+def worker(mode, signals, out, number, *, python=sys.executable, read_only=False):
     cmd = [
         "xvfb-run",
         "-a",
@@ -96,19 +116,22 @@ def worker(mode, signals, out, number):
         "-screen 0 1280x900x24 -nolisten tcp",
         "dbus-run-session",
         "--",
-        sys.executable,
+        python,
         "-m",
         "winback.worker",
         mode,
         str(out),
         str(signals),
     ]
+    env = environment(signals / mode)
+    if read_only:
+        env["WB_PROBE_ONLY"] = "1"
     with (out / (mode + ".log")).open("x") as log:
         proc = subprocess.Popen(
             cmd,
             cwd=Path(__file__).resolve().parent.parent,
             start_new_session=True,
-            env=environment(signals / mode),
+            env=env,
             stdin=subprocess.DEVNULL,
             stdout=log,
             stderr=subprocess.STDOUT,
@@ -136,12 +159,14 @@ def collect(proc, mode, signals, limit=65):
     return json.loads((signals / (mode + ".json")).read_text())
 
 
-def run(out, job=None, moving=False):
+def run(out, job=None, moving=False, *, python=sys.executable):
     with TemporaryDirectory(prefix="wb-", dir="/tmp") as tmp:
         signals = Path(tmp)
         if job:
             (signals / "job.json").write_text(json.dumps(job))
-            with worker("job", signals, out, 235) as proc:
+            with worker(
+                "job", signals, out, 235, python=python, read_only=job["op"] == "probe"
+            ) as proc:
                 return collect(proc, "job", signals)
         if moving:
             (signals / "moving").touch()
@@ -176,20 +201,27 @@ def run(out, job=None, moving=False):
 
 def main():
     parser = argparse.ArgumentParser(description="WinBack Linux · isolated GUI jobs")
-    parser.add_argument("mode", choices=["test", "run"])
-    parser.add_argument("plan", nargs="?", type=Path, help="one JSON file for run, or - for stdin")
+    parser.add_argument("mode", choices=["test", "run", "probe"])
+    parser.add_argument(
+        "plan", nargs="?", type=Path, help="JSON file or - for run, application name for probe"
+    )
+    parser.add_argument("--label", help="exact control or OCR label to probe")
     parser.add_argument("--out", type=Path, required=True, help="new output directory")
     parser.add_argument(
         "--moving", action="store_true", help="simulate user pointer motion during a test"
     )
     args = parser.parse_args()
-    if args.mode == "run" and args.moving:
+    if args.mode != "test" and args.moving:
         parser.error("--moving only applies to test")
-    if (args.mode == "run") != bool(args.plan):
-        parser.error("only run requires a plan")
+    if (args.mode != "test") != bool(args.plan):
+        parser.error("run requires a plan, probe requires an application name")
+    if args.label is not None and args.mode != "probe":
+        parser.error("--label requires probe")
     try:
         job = None
-        if args.plan:
+        if args.mode == "probe":
+            job = probe_request(str(args.plan), args.label)
+        elif args.plan:
             data = (
                 sys.stdin.read(150001)
                 if str(args.plan) == "-"

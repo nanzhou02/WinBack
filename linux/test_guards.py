@@ -13,6 +13,29 @@ from winback.runner import environment, validate
 
 
 class GuardTests(unittest.TestCase):
+    def test_route_change_refused_before_side_effect(self):
+        for state, reviewed in [("missing", "AT-SPI"), ("available", "OCR + XTEST")]:
+            win = unittest.mock.Mock()
+            target = Target(win, allow_input=True)
+            with (
+                patch("winback.adapter.capabilities.button_state", return_value=state),
+                patch.object(access, "press") as press,
+            ):
+                with self.assertRaises(Stop):
+                    target.invoke("ORDERS", visual_clicks=2, expected_route=reviewed)
+                press.assert_not_called()
+                win.click.assert_not_called()
+                win.image.assert_not_called()
+
+    def test_probe_keyboard_and_pointer_refused(self):
+        desk = unittest.mock.Mock(read_only=True)
+        win = Window(desk, None, None)
+        with self.assertRaises(Stop):
+            win.chord("s")
+        with self.assertRaises(Stop):
+            win.click(12, 13)
+        desk.d.sync.assert_not_called()
+
     def test_reject_default_displays(self):
         for screen in (":0", ":1", ":99", "localhost:215", "", ":0.0"):
             with patch.dict(os.environ, {"DISPLAY": screen, "WB_VIRTUAL": "1"}):

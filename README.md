@@ -1,15 +1,27 @@
 # WinBack
 
-在前台继续打字，让自动化程序在后台操作桌面软件。WinBack 是一组 Windows 与 Linux 原型，探索两条路径：直接调用目标应用的无障碍控件，或在另一个显示会话中运行需要真实键鼠事件的应用。两套实现均无需虚拟机。
+让 AI 在后台操作桌面软件，同时保留用户的前台输入。Windows 和 Linux 使用同一个本机 MCP 服务。支持窗口控件操作和独立显示会话，无需虚拟机。
 
 | 我想做什么 | 入口 | 目前的验证范围 |
 | --- | --- | --- |
-| 授权并操作 Windows 桌面窗口 | [Windows 使用说明](windows/README.md) · [本机 AI 接入](windows/LOCAL_AI.md) | C# 交叉编译、91 项模拟逻辑检查和 8 项 OCR 匹配检查。需继续验证 Windows 真机 |
+| 让 AI 调用 WinBack | [MCP 安装、配置与工具说明](MCP.md) · [端到端联测](tests/README.md) | 官方 SDK 客户端与本机 stdio 服务在 Linux 实测，Codex CLI 在临时配置中验证注册 |
+| 授权并操作 Windows 桌面窗口 | [Windows 使用说明](windows/README.md) · [本机 AI 接入](windows/LOCAL_AI.md) | C# 交叉编译、153 项模拟逻辑检查和 8 项 OCR 匹配检查。需继续验证 Windows 真机 |
 | 在 Linux 上自动编辑、计算、管理文件、绘图 | [Linux 使用说明](linux/README.md) · [JSON 示例](linux/examples) | 已在 Debian 13 和 4 个真实应用中执行预设任务 |
 | 查看后台操作期间的前台输入 | [实测记录](linux/evidence) · [离线报告](linux/report.html) | 3 轮并发和 2 轮空闲对照。下载仓库后在浏览器打开 HTML 即可 |
 | 对比已有方案 | [同类项目和适用范围](RELATED.md) | 包括已打开的窗口、隔离桌面和已登录的 Chrome |
 
-## Linux 实测
+## 后台操作流程
+
+1. **探测**　`winback_probe` 根据实时控件、权限、窗口或显示状态评估可用操作。Linux 支持由本机用户登记其他软件进行只读探测。Windows 只检查面板授权的目标。
+2. **计划**　`winback_plan` 选择可用方法并返回 60 秒一次性票据。不能定位、条件不满足或能力不足时停止。
+3. **执行与核验**　`winback_execute` 复核目标，禁止将任务切到主桌面发送键鼠。Linux 任务验证应用产物。Windows 提交动作后需要另行观察结果。`winback_cancel` 可取消未执行的计划。
+
+**严格后台模式**没有前台回退开关。它限制 WinBack 自己的行为，无法阻止外部程序自行弹窗或占用计算资源。Linux 和 Windows 的可用动作不同。详细限制见 [MCP 使用边界](MCP.md)。
+
+## Linux 适配层原始基准
+
+[最新 MCP 联测](tests/README.md)中，4 款软件各完成两轮任务。MCP 客户端运行期间，另一显示会话中的前台编辑器共收到 2,507 个模拟输入字符。两轮均未检测到丢字、失焦、意外移鼠或剪贴板粘贴内容变化。下面保留初版适配层的独立基准。
+
 
 每轮在私有 X11 显示会话 A 中运行两个 Mousepad 进程和一个计算器。前台模拟用户复制标记、打字、粘贴和保存。后台编辑区被前台窗口完全覆盖，计算器保持失焦。显示会话 B 同时运行文件管理器和绘图程序。
 

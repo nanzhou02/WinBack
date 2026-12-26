@@ -2,6 +2,19 @@
 
 这个试用版在 Linux 上打开已安装软件的新实例，能让本地 AI 客户端通过受限的 JSON 任务调用。无需虚拟机或模型密钥。Windows 版保持独立，本包无法从网页连接你的 Windows 桌面或接管已有登录窗口。
 
+## 实时探测与严格后台模式
+
+[统一 MCP 服务](../MCP.md) 和本地命令行共用适配器。下列命令会在新建的显示环境中打开一次性样例，读取实时控件、窗口图像与 OCR 能力，不向目标发送输入。
+
+```bash
+/usr/bin/python3 winback-linux probe mousepad --out check-editor
+/usr/bin/python3 winback-linux probe mate-calc --label multiply --out check-calc
+/usr/bin/python3 winback-linux probe thunar --label ORDERS --out check-files
+/usr/bin/python3 winback-linux probe inkscape --out check-draw
+```
+
+报告的 `atspi.status` 为 `partial` 时，最多只采集前 400 个节点的诊断信息，不能据此断言按钮不存在。`recommendation.route` 可能为 AT-SPI、OCR + XTEST、XTEST 或 STOP。画布动作仅支持预设测试布局。探测和执行使用不同的新实例，任务本身会重新检查。输入前校验 Xvfb 进程启动时间、锁文件、私有认证、显示与总线绑定、进程和窗口。任何失败都不会转向用户原来的显示会话。
+
 ## 先看实验
 
 打开 `report.html` 就能离线查看三轮并发测试、时间线和原始窗口截图。每轮的完整记录在 `evidence/`。可以在没有桌面、没有安装图形软件的情况下用 Python 3 独立核对保存内容、操作与按键的先后关系和鼠标采样。
@@ -72,4 +85,4 @@ python3 make_report.py
 
 对照组打开相同的三个窗口，后台保持空闲，前台使用同一套检查与复制、输入、粘贴流程。随包的 `make_report.py` 会读取内置的 `evidence/still`、`moving`、`repeat` 和 `idle`、`idle2`，重新生成随包的 HTML。单独新跑的目录请用其中的 `report.json` 查看。开发阶段遇到过启动焦点超时，已将窗口管理器就绪检测与启动焦点检查分开，纯控件目标无需先获得焦点。报告注明了修复后的样本范围。
 
-已安装依赖时可以运行 `/usr/bin/python3 test_guards.py -v`。其中 8 项回归检查覆盖默认桌面拒绝、环境隔离、未知参数、越界拖动、部分输入、OCR 歧义和控件操作失败后禁止重复点击等情形。
+已安装依赖时可在本目录运行 `/usr/bin/python3 -B -m unittest discover -v`。10 项保护机制检查和 6 项能力探测检查覆盖默认桌面拒绝、环境隔离、未知参数、越界拖动、部分输入、OCR 歧义和控件操作失败后禁止重复点击等情形。统一 MCP 服务的前台输入联测见[复现步骤](../tests/README.md)。

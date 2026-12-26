@@ -42,8 +42,7 @@ internal static partial class WinBack
         Check(SessionGuard.PhysicalPixels(),"无法启用物理像素坐标，暂停视觉操作。");
         IntPtr hwnd=new IntPtr(g.Hwnd);
         var root=AutomationElement.FromHandle(hwnd);
-        Check(root!=null && root.Current.ProcessId==g.Pid && !root.Current.IsPassword &&
-            root.FindFirst(TreeScope.Descendants,new PropertyCondition(AutomationElement.IsPasswordProperty,true))==null,
+        Check(NoPasswordControl(root),
             "发现密码控件或无法确认窗口，拒绝采集图像。");
         if(child) verifyParent(false);
         CheckGrant(false);
@@ -119,7 +118,9 @@ internal static partial class WinBack
               operation=="find" || operation=="point","支持 click、set、select、toggle、find、point。");
         string method=operation=="click"?"invoke":operation;
         bool point=operation=="point", byId=label.StartsWith("#",StringComparison.Ordinal);
+        if (point) Check(child && g.CanClick,"图像坐标点击仅限显式授权的子会话，请先绑定子窗口。");
         var inv=Scan();
+        Check(!inv.partial || point || operation=="find","控件列表不完整，停止按名称或识别文字操作。");
         if(!point) {
             var named=inv.rows.Where(r=>byId ? r.id==label.Substring(1) :
                         (r.name.Length<120 && Norm(r.name)==Norm(label))).ToList();
@@ -129,7 +130,7 @@ internal static partial class WinBack
             if(actionable.Count==1) {
                 Row row=actionable[0];
                 if(operation=="find") return new Plan{route="uia",row=row,key=row.key,op=operation,target=label};
-                Check(!inv.partial && (byId ? named.Count==1 : true),"控件列表不完整或 ID 重复，请缩小范围。");
+                Check(!byId || named.Count==1,"控件 ID 重复，请缩小范围。");
                 return FromUI(row,operation,label,method,"uia");
             }
             Check(!byId,"指定 ID 不存在或不支持所需动作。请尝试界面上实际可见的文字。");
@@ -139,7 +140,6 @@ internal static partial class WinBack
         using(var image=Capture()) {
             int x=0,y=0;
             if(point) {
-                Check(child && g.CanClick,"图像坐标点击仅限显式授权的子会话，请先绑定子窗口。");
                 string[] parts=label.Split(',', '@');
                 Check(parts.Length==3 && Int32.TryParse(parts[0],NumberStyles.None,CultureInfo.InvariantCulture,out x)
                      && Int32.TryParse(parts[1],NumberStyles.None,CultureInfo.InvariantCulture,out y)
@@ -158,7 +158,6 @@ internal static partial class WinBack
                 if(overlap.Count>0) {
                     Check(overlap.Count==1 && (String.IsNullOrEmpty(overlap[0].name) || Norm(overlap[0].name)==Norm(label)),
                         "识别结果与控件不一致，请手动核实。");
-                    Check(!inv.partial,"UIA 扫描不完整，请手动核实。");
                     return FromUI(overlap[0],operation,label,method,"ocr-uia");
                 }
                 Check(operation=="click","识别到文字，但没有支持该动作的控件。不会将文字发送给其他窗口。");
@@ -206,8 +205,10 @@ internal static partial class WinBack
             "请用 auto 动作 目标，确认后用 run 动作 目标 ticket [文字]。");
         Check(!go || args[1]!="find","find 只用于观察。");
         CheckGrant(go);
+        if (!go && args[1]!="find") RequireWriteFocus();
         var p=FindPlan(args[1],args[2]);
         CheckGrant(go);
+        if (!go && p.op!="find") RequireWriteFocus();
         if(!go) {
             string ticket=g.CanAct && p.op!="find"?Ticket(p,DateTime.UtcNow.AddSeconds(60).Ticks):null;
             return new {ok=true,session=Location(),app=g.App,title=Clip(g.Title),route=p.route,
@@ -226,9 +227,9 @@ internal static partial class WinBack
                 Check(p.w==image.Width && p.h==image.Height && Stamp(image,p.x,p.y)==p.signature,
                        "目标图像已变化，已停止。");
             }
-            ChildClick.Click(g,p.x,p.y,p.w,p.h,BeforeSend);
-            Thread.Sleep(360);
-            CheckGrant(true);
+            SubmitGuarded(delegate(Action confirm) {
+                ChildClick.Click(g,p.x,p.y,p.w,p.h,confirm);
+            });
         }
         return new {ok=true,session=Location(),submitted=true,route=p.route,
             note="调用已发出。请通过 scan 或 vision 核对实际结果，避免重复。"};

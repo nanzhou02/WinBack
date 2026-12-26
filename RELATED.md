@@ -25,3 +25,10 @@
 ## WinBack 的侧重点
 
 WinBack 目前适合验证一项具体操作能否保持前台输入完整。Linux 测试把按键时间、焦点、指针位置、粘贴结果和应用产物放在一起核对。Windows 的授权和路由需在实际目标软件中验证。对于已有成熟适配的应用，建议先按同一套前台连续输入测试比较现成方案。
+
+## 本版实现参考
+
+- [ok-use 的后台测试矩阵](https://github.com/ok-oldking/ok-use/blob/main/tests/background_matrix.py) 将目标窗口进入前台视为失败。WinBack 在另一个私有显示会话里运行真实编辑器，额外核对输入、鼠标轨迹、剪贴板和每一步的时间。
+- [OpenSkydive 的后台输入](https://github.com/cyanseek/OpenSkydive-Windows/blob/main/src/BackgroundInput.cs) 区分后台支持和需要前台的动作。WinBack 在协议层拒绝客户端传入回退选项，Windows 端在提交时复核授权与焦点。
+- [agent-workspace-linux 的 X11 实现](https://github.com/agent-sh/agent-workspace-linux/blob/44e44cf21e5d3fa7bd87a269a6b6dba932997ab1/src/session/x11.rs#L162-L215) 展示了独立显示和无障碍总线的组织方式。WinBack 由受限任务启动新进程，并在输入前复核 X 服务和窗口绑定。
+- [官方 Python MCP SDK](https://github.com/modelcontextprotocol/python-sdk) 提供本版使用的 stdio 服务与测试客户端。上述桌面项目仅用于设计参考，不需要一并安装。
