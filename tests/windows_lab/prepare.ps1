@@ -1,0 +1,67 @@
+# Disposable GitHub runner only. Never use a consumer profile or a license key.
+$ErrorActionPreference = 'Stop'
+if ($env:WB_LAB -ne 'github-hosted' -or $env:GITHUB_ACTIONS -ne 'true') { throw 'Hosted runner only' }
+$work = Join-Path $env:RUNNER_TEMP 'wb-programs'
+New-Item -Type Directory -Path $work -ErrorAction Stop | Out-Null
+
+function Get-SignedProgram($url, $name, $sha, $vendor) {
+    $path = Join-Path $work $name
+    & curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 120 --retry 1 -o $path $url
+    if ($LASTEXITCODE) { throw "download failed ($LASTEXITCODE)" }
+    $actual = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+    $sig = Get-AuthenticodeSignature -FilePath $path
+    Write-Host "LAB-package $name sha256=$actual signature=$($sig.Status)"
+    if ($actual -ne $sha -or $sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch $vendor) {
+        throw 'Hash or publisher check failed'
+    }
+    return $path
+}
+
+# SHA-256 from microsoft/winget-pkgs, Tencent.WeChat.Universal 4.2.2.13.
+try {
+    $wx = Get-SignedProgram 'https://dldir1v6.qq.com/weixin/Universal/Windows/WeChatWin_4.2.2.exe' 'WeChatWin.exe' `
+        'B844DE4F3A13C3BCA14B5946FAC657C91CC4A2BFAA7F61FA227CFD9E28BB58E3' 'Tencent'
+    $dest = Join-Path $work 'wx'
+    & 7z.exe x -y "-o$dest" $wx | Out-Null
+    Write-Host "LAB-extract code=$LASTEXITCODE"
+    Get-ChildItem $dest -Recurse -File | Sort-Object Length -Descending | Select-Object -First 10 | ForEach-Object {
+        Write-Host "LAB-entry $($_.Name) $($_.Length)"
+    }
+    $binary = @(Get-ChildItem $dest -Recurse -Filter 'Weixin.exe' -File)
+    if ($binary.Count -ne 1) { throw "found $($binary.Count) Weixin executables" }
+    Write-Host "LAB-Weixin version=$($binary[0].VersionInfo.FileVersion)"
+} catch { Write-Warning "LAB-Weixin $($_.Exception.Message)" }
+
+# SHA-256 from microsoft/winget-pkgs, Microsoft.Office 16.0.20527.20150.
+try {
+    $setup = Get-SignedProgram 'https://officecdn.microsoft.com/pr/wsus/setup.exe' 'setup.exe' `
+        'DAEA2A1C2BEEF16E88DDED58916B9C4D816FF247E76EE5EBB41C3810FEE16BE1' 'Microsoft Corporation'
+    $config = Join-Path $work 'office.xml'
+    @'
+<Configuration>
+  <Add OfficeClientEdition="64" Channel="Current">
+    <Product ID="O365ProPlusRetail">
+      <Language ID="en-us" />
+      <ExcludeApp ID="Access" />
+      <ExcludeApp ID="Groove" />
+      <ExcludeApp ID="Lync" />
+      <ExcludeApp ID="OneDrive" />
+      <ExcludeApp ID="OneNote" />
+      <ExcludeApp ID="Outlook" />
+      <ExcludeApp ID="OutlookForWindows" />
+      <ExcludeApp ID="Publisher" />
+      <ExcludeApp ID="Teams" />
+    </Product>
+  </Add>
+  <Display Level="None" AcceptEULA="FALSE" />
+  <Property Name="AUTOACTIVATE" Value="0" />
+</Configuration>
+'@ | Set-Content -Encoding ASCII -LiteralPath $config
+    $proc = Start-Process -FilePath $setup -ArgumentList @('/configure', ('"' + $config + '"')) -PassThru
+    if (!$proc.WaitForExit(300000)) { throw 'Setup timeout' }
+    Write-Host "LAB-Office setup=$($proc.ExitCode)"
+    foreach ($exe in @('WINWORD', 'EXCEL', 'POWERPNT')) {
+        $app = Join-Path $env:ProgramFiles "Microsoft Office\root\Office16\$exe.EXE"
+        if (Test-Path $app) { Write-Host "LAB-Office $exe $((Get-Item $app).VersionInfo.FileVersion)" }
+    }
+} catch { Write-Warning "LAB-Office $($_.Exception.Message)" }
