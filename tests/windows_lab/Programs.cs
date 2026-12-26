@@ -79,6 +79,7 @@ internal static class Programs
                 writable=true;
                 break;
             case "wechat":
+            case "wechat-click":
             case "wechat-classic":
                 if(!File.Exists(Path.Combine(lab,"wx-ready"))) throw new InvalidOperationException("package not verified");
                 path=app=="wechat-classic" ? Path.Combine(lab,"wx","[3.9.12.57]","WeChat.exe") :
@@ -135,7 +136,7 @@ internal static class Programs
                 !Grant.IsWindowEnabled(new IntPtr(target.Hwnd)))) throw new InvalidOperationException("viewer blocked");
             // Model an older panel that still granted writes. Neither the
             // native planner nor the service may issue a ticket in this case.
-            target.CanAct=writable || viewer || app=="wechat-classic";
+            target.CanAct=writable || viewer || app=="wechat-classic" || app=="wechat-click";
             if(app=="wechat-classic") Console.WriteLine("WINDOW requested-write="+target.CanAct);
             target.CanSee=app=="powerpoint";
             target.FollowTitle=writable;

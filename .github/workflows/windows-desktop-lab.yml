@@ -5,7 +5,7 @@ on:
       suite:
         description: Choose one suite for this fresh hosted desktop
         type: choice
-        options: [core, weixin, classic]
+        options: [core, weixin, classic, weixin-click]
         default: core
       viewer:
         description: I accept the Microsoft 365 Apps license for Viewer Mode only on this disposable VM (weixin suite only)
@@ -71,6 +71,13 @@ jobs:
         if: inputs.suite == 'classic'
         timeout-minutes: 2
         run: python -B tests/windows_lab/exercise.py wechat-classic
+      - name: Verify reversible Weixin navigation with simultaneous foreground input
+        env:
+          WB_LAB: ${{ runner.environment }}
+          WB_MOUSE: "true"
+        if: inputs.suite == 'weixin-click'
+        timeout-minutes: 3
+        run: python -B tests/windows_lab/exercise.py wechat-click
       - name: Examine Weixin before sign-in
         env:
           WB_LAB: ${{ runner.environment }}

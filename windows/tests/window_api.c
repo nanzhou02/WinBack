@@ -76,8 +76,10 @@ int IsWindowEnabled(intptr_t h) {
     return scenario != 15;
 }
 intptr_t GetParent(intptr_t h) { return h == 33 && scenario != 16 ? 11 : 22; }
+extern intptr_t WeixinMessage(uint32_t, intptr_t, intptr_t, uint32_t, uint32_t);
 intptr_t SendMessageTimeoutW(intptr_t h, uint32_t msg, intptr_t w, intptr_t l,
                              uint32_t flags, uint32_t timeout, intptr_t *result) {
+    if (h==999) return WeixinMessage(msg,w,l,flags,timeout);
     if (h != 33 || flags != 0x23 || timeout != 1200 || scenario == 17) return 0;
     *result = 0;
     switch (msg) {

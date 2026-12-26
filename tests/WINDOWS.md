@@ -2,7 +2,9 @@
 
 测试使用 GitHub 提供的临时 Windows Server 2022 Datacenter 虚拟机。每轮的应用和前台编辑器共享一个活动控制台会话。WinBack 在主桌面执行，未启用独立子会话。程序由 `windows\Start.cmd --build-only` 从本仓库源码编译。
 
-## 2026 年 12 月 26 日的复测结果
+**微信 4.2 新增实测**　[微信 4.2.2.13 后台点击](WEIXIN.md)单独验证了打开网络代理设置和返回扫码页，还检查了前台点击是否送达、用户按住鼠标或主动切回时能否停止。下表保留此前六轮测试的原始结果，未将后续点击计入。
+
+## 2026 年 12 月 26 日的基线结果
 
 **6 轮、18 个案例均达到各自的验收条件。** 14 个案例共提交 28 次操作并核对界面效果。另外 4 个案例验证两代微信登录页的读取能力，不计为点击成功。测试只支持下表中的操作范围。
 
@@ -50,7 +52,7 @@ Office 另有[独立的测试端核对](windows_lab/OfficeFixture.cs)。它使�
 
 ## 如何理解微信结果
 
-**微信 4.2.2.13**　在不同的临时机上分别调用登录页上的“仅传输文件”“网络代理设置”“关闭”。[三次辅助功能调用](evidence/windows/weixin-clicks.json)都返回了，前台检查未见异常，但登录页没有可核实的改变。[直接调用 MSAA](https://github.com/nanzhou02/WinBack/actions/runs/51983398458)也没有打开可确认的设置窗口。[单独测试普通 Invoke](https://github.com/nanzhou02/WinBack/actions/runs/51982897818)时，微信实际抢到前台一次，149 次采样记录到微信位于前台。此诊断代码未进入主分支。正式测试只授予此版本的登录页读取权限。
+**微信 4.2.2.13**　在不同的临时机上分别调用登录页上的“仅传输文件”“网络代理设置”“关闭”。[三次辅助功能调用](evidence/windows/weixin-clicks.json)都返回了，前台检查未见异常，但登录页没有可核实的改变。[直接调用 MSAA](https://github.com/nanzhou02/WinBack/actions/runs/51983398458)也没有打开可确认的设置窗口。[单独测试普通 Invoke](https://github.com/nanzhou02/WinBack/actions/runs/51982897818)时，微信实际抢到前台一次，149 次采样记录到微信位于前台。此诊断代码未进入主分支。基线测试只给了读取权限。后续的[受限点击路径](../windows/Weixin.cs)直接核对同一窗口内的页面变化，见[专项测试](WEIXIN.md)。
 
 **经典微信 3.9.12.57**　[点击“仅传输文件”](https://github.com/nanzhou02/WinBack/actions/runs/51984580207)时，即使用 `LegacyIAccessible.DoDefaultAction`，前台仍失焦一次，68 次采样检测到微信在前台。现已将主桌面的 `WeChat.exe` 和 `WeChatLoginWndForPC` 这一组合限制为只读。测试宿主故意模拟旧面板给出写权限。要求探测结果中的 `canAct` 为假，原生命令和 MCP 均不签发点击凭据。
 
@@ -66,7 +68,7 @@ Office 另有[独立的测试端核对](windows_lab/OfficeFixture.cs)。它使�
 
 ## 复核和重跑
 
-从仓库根目录运行 `python -B tests/verify_windows.py --source`，仅需 Python 标准库。这会复算六个任务中的应用清单、动作顺序、接口、效果和前台计数，另行检查四个主动切回案例。`--source` 比较六轮常规测试使用的 Windows 源码、Python 桥接层、测试程序及工作流的摘要。省略它可单独检查归档数据。摘要统一换行符，以便比较 GitHub Windows 签出和 Linux 签出。离线检查不访问电脑桌面，验证的是记录的内部一致性。原始任务链接可在记录的 `job.html_url` 中查到。
+从仓库根目录运行 `python -B tests/verify_windows.py --source`，仅需 Python 标准库。`baseline` 检查六轮基线记录的固定摘要、应用清单、动作顺序、接口、效果、前台计数和四个独立切回案例。`weixin42` 检查后续两轮微信点击和用户接管。`core_regression` 检查与微信复测同版的 Chrome、经典记事本和 WPF。`--source` 将当前 Windows 源码、Python 桥接层、测试程序及工作流的摘要与后续三轮实测记录比较。省略它可单独检查归档数据。摘要统一换行符，以便比较 GitHub Windows 签出和 Linux 签出。离线检查不访问电脑桌面，验证的是记录的内部一致性。原始任务链接可在记录的 `job.html_url` 中查到。
 
 在 GitHub Actions 中手动启动 [Windows desktop lab](../.github/workflows/windows-desktop-lab.yml)。该工作流只响应 `workflow_dispatch`，没有定时或推送触发器。它在 GitHub 托管的临时 Windows 2022 桌面上运行，使用只读仓库权限。测试宿主会生成输入，切勿在个人电脑上运行宿主。
 
@@ -76,8 +78,9 @@ Office 另有[独立的测试端核对](windows_lab/OfficeFixture.cs)。它使�
 | `switching` | 在所选组中启用双窗口切换、移鼠和粘贴 |
 | `suite=classic` | 检查经典微信登录页的只读保护，另起一台临时机，避免两代客户端互相影响 |
 | `suite=weixin` | 检查新版微信登录页的三个按钮。两版均校验安装包的固定 SHA-256 和腾讯签名，并核对程序签名 |
+| `suite=weixin-click` | 打开代理设置、返回并独立验收页面，追加鼠标按住和用户切回对照。此组不启动 Office |
 | `suite=weixin` 和 `viewer` | 另在本轮临时机接受 Microsoft 365 Apps 许可，仅启用查看器模式。未经许可请保持 `viewer` 关闭 |
 
 Office 通过微软签名的部署工具安装。测试设置 `ViewerMode=1`、`AUTOACTIVATE=0`，拒绝可选诊断数据，不登录、不购买、不激活。只有在查看器提示和测试文档标题都匹配时才允许切换选项卡。文档由测试程序现场生成。菜单命令、宏、编辑、保存和付费功能不在测试范围。上游安装文件变更时，校验会失败，更新前必须核实公开清单与签名。
 
-本地回归另含 209 项 C# 模拟检查、48 项 User32 窗口与编辑检查、8 项文字定位检查和 MCP 到 C# 的跨进程测试。见 [windows/test-linux.sh](../windows/test-linux.sh)。这些检查与真实 Windows 桌面数据分开统计。
+本地回归另含 294 项 C# 模拟检查、48 项 User32 窗口与编辑检查、8 项文字定位检查和 MCP 到 C# 的跨进程测试。见 [windows/test-linux.sh](../windows/test-linux.sh)。这些检查与真实 Windows 桌面数据分开统计。

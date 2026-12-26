@@ -10,12 +10,14 @@ from windows_lab.checks import (
     CORE,
     OFFICE,
     WEIXIN,
+    WEIXIN_CLICK,
     check,
     require,
     source_digest,
 )
 
 EVIDENCE = Path(__file__).resolve().parent / "evidence" / "windows"
+BASELINE_SOURCE = "13e12d8166dd6d5c596aa57acae1639faa849cdcf551a0610ea1e1700be8471d"
 # Pins for this recorded experiment. Leave old evidence independently
 # verifiable if the live job changes to a newer installer.
 PACKAGES = {
@@ -82,8 +84,17 @@ def check_metadata(record, apps):
             "LAB-setup wechat-classic WINDOW requested-write=True" in setup,
             "classic denial was not tested against a writable grant",
         )
+    if WEIXIN_CLICK & apps:
+        require(
+            "LAB-Weixin version=4.2.2.13" in setup
+            and "LAB-setup wechat-click VERSION 4.2.2.13" in setup
+            and "LAB-setup wechat-click WINDOW Qt51514QWindowIcon root=True enabled=True fixture=False"
+            in setup
+            and not any(s.startswith("LAB-Office") for s in setup),
+            "unexpected Weixin version, root or application suite",
+        )
     for filename, group in (
-        ("WeChatWin.exe", WEIXIN),
+        ("WeChatWin.exe", WEIXIN | WEIXIN_CLICK),
         ("WeChatClassic.exe", CLASSIC),
         ("setup.exe", OFFICE),
     ):
@@ -142,37 +153,57 @@ def check_takeover(record):
     return len(rows)
 
 
-def verify(directory=EVIDENCE, compare_source=False):
-    hashes, seen, run_ids, runs = set(), set(), set(), []
-    for prefix, apps in (("core", CORE), ("apps", OFFICE | WEIXIN), ("classic", CLASSIC)):
-        for suffix, switching in (("fixed", False), ("switching", True)):
-            record = json.loads((directory / f"{prefix}-{suffix}.json").read_text(encoding="utf-8"))
-            sha, rows = verify_job(record, apps, switching)
-            job_id = record["job"]["id"]
-            run_id = record["job"]["run_id"]
-            require(job_id not in seen and run_id not in run_ids, "repeated job or run")
-            seen.add(job_id)
-            run_ids.add(run_id)
-            hashes.add(sha)
-            runs.extend(rows)
+def summarize(hashes, runs, count, stats=STATS):
     require(len(hashes) == 1, "different tested source trees")
-    if compare_source:
-        require(
-            hashes == {source_digest()},
-            "the current adapter or lab differs from the recorded source",
-        )
-    control = json.loads((directory / "takeover.json").read_text(encoding="utf-8"))
-    require(control["job"]["id"] not in seen, "repeated control")
     return {
         "source": hashes.pop(),
-        "jobs": len(seen),
+        "jobs": count,
         "cases": len(runs),
-        "separate_takeover_checks": check_takeover(control),
         "submissions": sum(len(row["submissions"]) for row in runs),
-        **{k: sum(row["foreground"][k] for row in runs) for k in STATS},
+        **{k: sum(row["foreground"][k] for row in runs) for k in stats},
         "max_gap_ms": max(row["foreground"]["max_gap_ms"] for row in runs),
         "max_key_gap_ms": max(row["foreground"]["max_key_gap_ms"] for row in runs),
     }
+
+
+def verify(directory=EVIDENCE, compare_source=False):
+    seen, run_ids = set(), set()
+
+    def load(name):
+        record = json.loads((directory / f"{name}.json").read_text(encoding="utf-8"))
+        job = record["job"]
+        require(job["id"] not in seen and job["run_id"] not in run_ids, "repeated job or run")
+        seen.add(job["id"])
+        run_ids.add(job["run_id"])
+        return record
+
+    def pair(groups, stats=STATS):
+        hashes, runs = set(), []
+        for prefix, apps in groups:
+            for suffix, switching in (("fixed", False), ("switching", True)):
+                sha, rows = verify_job(load(f"{prefix}-{suffix}"), apps, switching)
+                hashes.add(sha)
+                runs.extend(rows)
+        return summarize(hashes, runs, 2 * len(groups), stats)
+
+    # Preserve the original six jobs and their exact source digest. They
+    # cannot establish what a later adapter does in an Office viewer.
+    baseline = pair((("core", CORE), ("apps", OFFICE | WEIXIN), ("classic", CLASSIC)))
+    require(baseline["source"] == BASELINE_SOURCE, "unexpected historical source")
+    baseline["separate_takeover_checks"] = check_takeover(load("takeover"))
+    navigation = pair(
+        (("weixin42", WEIXIN_CLICK),),
+        STATS + ("click_attempts", "click_down", "click_up", "task_clicks"),
+    )
+    sha, rows = verify_job(load("weixin42-regression"), CORE, True)
+    require(sha == navigation["source"], "different source for the core regression")
+    regression = summarize({sha}, rows, 1)
+    if compare_source:
+        require(
+            navigation["source"] == source_digest(),
+            "the current adapter or lab differs from the recorded source",
+        )
+    return {"baseline": baseline, "weixin42": navigation, "core_regression": regression}
 
 
 if __name__ == "__main__":

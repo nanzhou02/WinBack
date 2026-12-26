@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from bridge.native import Linux, Refused, Windows, aliases
+from bridge.native import WEIXIN_PROVIDER, Linux, Refused, Windows, aliases
 from bridge.service import Service
 from linux.winback import runner
 
@@ -33,7 +33,7 @@ class WindowsContract(unittest.TestCase):
         self.adapter._native = self.call
 
     def prepare(self, **extra):
-        return self.service.call("winback_plan", dict(op="click", target="Save", **extra))
+        return self.service.call("winback_plan", dict(op="click", target="Save") | extra)
 
     def test_native_ticket_does_not_escape(self):
         self.call.side_effect = [
@@ -96,6 +96,70 @@ class WindowsContract(unittest.TestCase):
             else:
                 with self.assertRaises(Refused):
                     self.prepare()
+
+    def weixin(self):
+        name = "Network proxy settings"
+        return dict(
+            route="weixin-button",
+            ticket="test",
+            provider=WEIXIN_PROVIDER,
+            app="Weixin",
+            operation="click",
+            target=name,
+            session="main",
+            control=dict(
+                type="Button",
+                weixinPage="login",
+                name=name,
+                actions=["invoke"],
+                enabled=True,
+                offscreen=False,
+            ),
+        )
+
+    def test_weixin_is_not_a_general_click_route(self):
+        plan = self.weixin()
+        for override in (
+            dict(app="Fake"),
+            dict(operation="toggle"),
+            dict(target="Close"),
+            dict(session="child"),
+            dict(provider="LegacyIAccessible.DoDefaultAction"),
+            dict(route="uia", provider="LegacyIAccessible.DoDefaultAction"),
+            *(
+                dict(control=plan["control"] | item)
+                for item in (
+                    dict(type="Edit"),
+                    dict(enabled=False),
+                    dict(offscreen=True),
+                    dict(name="Close"),
+                    dict(weixinPage="proxy"),
+                    dict(weixinPage=None),
+                    dict(actions=["toggle"]),
+                )
+            ),
+        ):
+            self.call.side_effect = [self.probe, plan | override]
+            with self.subTest(override=override), self.assertRaises(Refused):
+                self.prepare(target=plan["target"])
+        self.assertFalse(any(c.args[0] == "run" for c in self.call.call_args_list))
+
+    def test_weixin_requires_result_evidence_and_spends_ticket(self):
+        for mismatch in (dict(verified=False), dict(page="login"), dict(provider=None), {}):
+            plan = self.weixin()
+            reply = dict(plan, submitted=True, verified=True, page="proxy")
+            self.call.side_effect = [self.probe, plan, self.probe, reply | mismatch]
+            ticket = self.prepare(target=plan["target"])["ticket"]
+            if mismatch:
+                with self.assertRaises(Refused) as exc:
+                    self.service.call("winback_execute", dict(ticket=ticket))
+                self.assertTrue(exc.exception.uncertain)
+            else:
+                self.assertTrue(
+                    self.service.call("winback_execute", dict(ticket=ticket))["verified"]
+                )
+            with self.assertRaises(Refused):
+                self.service.call("winback_execute", dict(ticket=ticket))
 
     def test_unicode_field_value_passed_as_one_arg_and_not_echoed(self):
         self.call.side_effect = [

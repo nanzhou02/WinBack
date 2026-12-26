@@ -1,0 +1,115 @@
+{
+  "issues": [],
+  "job": {
+    "completed_at": "2026-12-26T18:46:08Z",
+    "conclusion": "success",
+    "head_sha": "17dc97e7862c70b36d5bee74ebb632a1b4ea98b4",
+    "html_url": "https://github.com/nanzhou02/WinBack/actions/runs/51991843104/job/160751680958",
+    "id": 160751680958,
+    "run_id": 51991843104,
+    "started_at": "2026-12-26T18:44:31Z",
+    "status": "completed"
+  },
+  "results": [
+    {
+      "actions": {
+        "click": 1
+      },
+      "app": "wechat-click",
+      "can_act": true,
+      "controls": 11,
+      "denied": [
+        "Transfer files only",
+        "Close",
+        "Save",
+        "Use proxy"
+      ],
+      "dialog": false,
+      "foreground": {
+        "clean": true,
+        "click_attempts": 91,
+        "click_down": 91,
+        "click_up": 91,
+        "clipboard_changes": 0,
+        "elapsed_ms": 21511,
+        "exact": true,
+        "foreground_mismatches": 0,
+        "foreign_events": 0,
+        "input_errors": 0,
+        "key_events": 455,
+        "lost_focus": 0,
+        "marker_pastes": 0,
+        "max_gap_ms": 31,
+        "max_key_gap_ms": 64,
+        "pointer_changes": 0,
+        "received": 455,
+        "samples": 1376,
+        "sent": 455,
+        "switches": 0,
+        "switching": false,
+        "target_samples": 0,
+        "task_clicks": 85,
+        "task_keys": 422,
+        "task_ms": 19785,
+        "task_samples": 1265,
+        "task_switches": 0,
+        "unknown": 0,
+        "wrong_clicks": 0
+      },
+      "goal_verified": true,
+      "outcome": "verified",
+      "pages": [
+        "proxy",
+        "login",
+        "proxy",
+        "login",
+        "proxy",
+        "login"
+      ],
+      "providers": [
+        "Weixin.WM_LBUTTONDOWN+WM_LBUTTONUP",
+        "Weixin.WM_LBUTTONDOWN+WM_LBUTTONUP",
+        "Weixin.WM_LBUTTONDOWN+WM_LBUTTONUP",
+        "Weixin.WM_LBUTTONDOWN+WM_LBUTTONUP",
+        "Weixin.WM_LBUTTONDOWN+WM_LBUTTONUP",
+        "Weixin.WM_LBUTTONDOWN+WM_LBUTTONUP"
+      ],
+      "replay_blocked": true,
+      "roles": {
+        "button": 6,
+        "group": 2,
+        "label": 3
+      },
+      "route": "weixin-button",
+      "stage": "complete",
+      "submissions": [
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click"
+      ],
+      "user_control": {
+        "hold": true,
+        "hold_spent": true,
+        "hold_unchanged": true,
+        "native_take": true,
+        "take": true,
+        "take_spent": true,
+        "take_unchanged": true
+      }
+    }
+  ],
+  "setup": [
+    "OS=Microsoft Windows Server 2022 Datacenter session=2 console=2 active=True focus=True",
+    "Google\\Chrome\\Application\\chrome.exe 159.0.8154.59",
+    "Python 3.12.10",
+    "LAB-source b22b0149685dece73c9098ad99cb3b0a0c3252be78f5b14da1232fdfe601b87e",
+    "LAB-package WeChatWin.exe sha256=B844DE4F3A13C3BCA14B5946FAC657C91CC4A2BFAA7F61FA227CFD9E28BB58E3 signature=Valid",
+    "LAB-Weixin version=4.2.2.13",
+    "LAB-setup wechat-click VERSION 4.2.2.13",
+    "LAB-setup wechat-click WINDOW Qt51514QWindowIcon root=True enabled=True fixture=False",
+    "LAB-setup wechat-click WINDOW active-at-start=True"
+  ]
+}

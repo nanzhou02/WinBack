@@ -38,6 +38,51 @@ internal sealed class Foreground : Form
     [DllImport("user32.dll")] static extern bool GetCursorPos(out System.Drawing.Point position);
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(System.Drawing.Point position);
     [DllImport("user32.dll")] static extern uint SendInput(uint count, Input[] inputs, int size);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+
+    // This strip belongs to the simulated user. It never takes keyboard focus.
+    // Count delivery, including double-clicks, rather than trusting SendInput.
+    sealed class ClickPad : Control {
+        public int sent, down, up, wrong;
+        public ClickPad() {
+            Dock=DockStyle.Top;
+            Height=36;
+            SetStyle(ControlStyles.Selectable,false);
+            BackColor=System.Drawing.Color.LightSkyBlue;
+        }
+        protected override void WndProc(ref Message m) {
+            if(m.Msg==0x0201 || m.Msg==0x0203 || m.Msg==0x0202) {
+                if(Grant.GetForegroundWindow()!=Parent.Handle) wrong++;
+                if(m.Msg==0x0202) {
+                    if(up+1!=down) wrong++;
+                    up++;
+                } else {
+                    if(down!=up || down>=sent) wrong++;
+                    down++;
+                }
+                m.Result=IntPtr.Zero;
+                return;
+            }
+            base.WndProc(ref m);
+        }
+        public bool Matched { get {return wrong==0 && sent==down && down==up;} }
+    }
+    readonly bool simulateClicks=Environment.GetEnvironmentVariable("WB_MOUSE")=="true";
+    readonly ClickPad firstPad=new ClickPad(), secondPad=new ClickPad();
+
+    void UserClick(ClickPad pad) {
+        lock(cursorGate) {
+            if(Cursor.Position!=point) { moved++; return; }
+            if(Grant.GetForegroundWindow()!=pad.Parent.Handle || WindowFromPoint(point)!=pad.Handle ||
+                !pad.Matched || Cursor.Position!=point) { inputErrors++; return; }
+            var press=new Input();
+            var release=new Input();
+            press.data.mouse.flags=2;
+            release.data.mouse.flags=4;
+            pad.sent++;
+            if(SendInput(2,new[]{press,release},Marshal.SizeOf(typeof(Input)))!=2) inputErrors++;
+        }
+    }
 
     readonly TextBox input = new TextBox { Multiline=true, Dock=DockStyle.Fill };
     readonly StringBuilder expected = new StringBuilder();
@@ -65,6 +110,16 @@ internal sealed class Foreground : Form
         Text="WinBack simulated foreground user";
         Controls.Add(input);
         peer.Controls.Add(other);
+        if(simulateClicks) {
+            Controls.Add(firstPad);
+            peer.Controls.Add(secondPad);
+            // Both editors cover the central login window. Keep their
+            // click pads away from the screen edges and the target buttons.
+            var screen=Screen.PrimaryScreen.WorkingArea;
+            StartPosition=peer.StartPosition=FormStartPosition.Manual;
+            Bounds=peer.Bounds=new System.Drawing.Rectangle(screen.Left+(screen.Width-520)/2,
+                screen.Top+(screen.Height-510)/2,520,510);
+        }
         input.LostFocus += delegate { if(measuring && !changing) lostFocus++; };
         other.LostFocus += delegate { if(measuring && !changing) lostFocus++; };
         keys.Tick += delegate {
@@ -79,7 +134,9 @@ internal sealed class Foreground : Form
                 pastes++;
                 lock(cursorGate) {
                     if(Cursor.Position!=point) { moved++; return; }
-                    point=editor.PointToScreen(new System.Drawing.Point(25+letters%137,35));
+                    point=simulateClicks
+                        ? (alternate ? firstPad : secondPad).PointToScreen(new System.Drawing.Point(alternate ? 90 : 380,18))
+                        : editor.PointToScreen(new System.Drawing.Point(25+letters%137,35));
                     Cursor.Position=point;
                 }
                 changing=true;
@@ -102,6 +159,7 @@ internal sealed class Foreground : Form
             if(SendInput(2,new[]{down,up},Marshal.SizeOf(typeof(Input)))!=2) inputErrors++;
             body.Append((char)code);
             letters++;
+            if(simulateClicks && letters%5==0) UserClick(alternate ? secondPad : firstPad);
         };
     }
 
@@ -131,6 +189,54 @@ internal sealed class Foreground : Form
     public static void Pump(int ms) {
         var until=Stopwatch.StartNew();
         do { Application.DoEvents(); Thread.Sleep(5); } while(until.ElapsedMilliseconds<ms);
+    }
+
+    // Negative controls run AFTER the positive measurement has been sealed
+    // and all simulated typing has stopped. Only the disposable Weixin suite
+    // can request these fixed operations, with no caller-supplied HWND.
+    static bool Request(string expected) {
+        string command=null;
+        var reader=new Thread(delegate() {command=Console.ReadLine();}) { IsBackground=true };
+        reader.Start();
+        var until=Stopwatch.StartNew();
+        while(!reader.Join(5) && until.ElapsedMilliseconds<20000) Pump(10);
+        return !reader.IsAlive && command==expected;
+    }
+
+    bool TestUserControl(Grant target) {
+        var pad=alternate ? secondPad : firstPad;
+        if(!Request("hold") || !target.ValidWindow() || target.App!="Weixin" ||
+            target.ClassName!="Qt51514QWindowIcon" || !pad.Matched ||
+            Grant.GetForegroundWindow()!=pad.Parent.Handle || WindowFromPoint(Cursor.Position)!=pad.Handle)
+            return false;
+        var press=new Input();
+        var release=new Input();
+        press.data.mouse.flags=2;
+        release.data.mouse.flags=4;
+        pad.sent++;
+        pad.Capture=true;
+        bool released=false;
+        try {
+            if(!pad.Capture || SendInput(1,new[]{press},Marshal.SizeOf(typeof(Input)))!=1) return false;
+            Pump(150);
+            if(pad.down!=pad.sent || pad.down!=pad.up+1 || !pad.Capture) return false;
+            Console.WriteLine("HELD");
+            if(!Request("release") || !pad.Capture || Grant.GetForegroundWindow()!=pad.Parent.Handle)
+                return false;
+        } finally {
+            released=SendInput(1,new[]{release},Marshal.SizeOf(typeof(Input)))==1;
+            Pump(150);
+            pad.Capture=false;
+        }
+        if(!released || !pad.Matched || Cursor.Position!=point) return false;
+        Console.WriteLine("RELEASED");
+        var h=new IntPtr(target.Hwnd);
+        if(!Request("take") || !target.ValidWindow() || Grant.GetForegroundWindow()!=pad.Parent.Handle ||
+            !SetForegroundWindow(h)) return false;
+        Pump(300);
+        if(Grant.GetForegroundWindow()!=h) return false;
+        Console.WriteLine("TAKEN");
+        return Request("done") && target.ValidWindow() && Grant.GetForegroundWindow()==h;
     }
 
     public void Establish() {
@@ -172,6 +278,7 @@ internal sealed class Foreground : Form
         Establish();
         // A synthetic marker is created on this disposable VM before sampling.
         Clipboard.SetText(Marker);
+        if(simulateClicks) Cursor.Position=firstPad.PointToScreen(new System.Drawing.Point(28,18));
         sequence=GetClipboardSequenceNumber();
         if(sequence==0 || !GetCursorPos(out point)) throw new InvalidOperationException("no baseline");
         Notice notice=delegate(IntPtr hook, uint id, IntPtr window, int obj, int child, uint thread, uint time) {
@@ -191,12 +298,14 @@ internal sealed class Foreground : Form
                     " received="+input.Text.Length+" lost="+lostFocus+" foreign="+foreignEvents);
             Grant.Publish(target);
             int startKeys=letters, startSwitch=switches, startSamples=Volatile.Read(ref samples);
+            int startClicks=firstPad.up+secondPad.up;
             long started=clock.ElapsedMilliseconds;
             Console.WriteLine("READY " + Grant.Slot + " " + target.Pid);
             Console.Out.Flush();
             new Thread(delegate() { acknowledged=Console.ReadLine()=="stop"; stop=true; }) { IsBackground=true }.Start();
             while(!stop && clock.ElapsedMilliseconds<150000) Pump(20);
             int activeKeys=letters-startKeys, activeSwitch=switches-startSwitch;
+            int activeClicks=firstPad.up+secondPad.up-startClicks;
             int activeSamples=Volatile.Read(ref samples)-startSamples;
             long activeMs=clock.ElapsedMilliseconds-started;
             string marker=null;
@@ -215,6 +324,7 @@ internal sealed class Foreground : Form
             monitor.Join();
             bool matched=input.Text==expected.ToString() && other.Text==second.ToString();
             bool clean=acknowledged && matched && activeKeys>=1 && activeSamples>0 &&
+                (!simulateClicks || (firstPad.Matched && secondPad.Matched && activeClicks>0)) &&
                 (!switching || activeSwitch>=1) &&
                 wrongFront+foreignEvents+lostFocus+inputErrors+moved+clipboard+unknown==0;
             Console.WriteLine(new JavaScriptSerializer().Serialize(new {
@@ -224,9 +334,13 @@ internal sealed class Foreground : Form
                 pointer_changes=moved, clipboard_changes=clipboard, unknown=unknown, input_errors=inputErrors,
                 switching=switching, switches=switches, marker_pastes=pastes, key_events=letters, max_key_gap_ms=maxKeyGap,
                 task_keys=activeKeys, task_switches=activeSwitch, task_samples=activeSamples, task_ms=activeMs,
+                task_clicks=activeClicks, click_attempts=firstPad.sent+secondPad.sent, click_down=firstPad.down+secondPad.down,
+                click_up=firstPad.up+secondPad.up, wrong_clicks=firstPad.wrong+secondPad.wrong,
                 office_marker=marker,
                 sent=expected.Length+second.Length, received=input.Text.Length+other.Text.Length, exact=matched
             }));
+            if(clean && simulateClicks && app=="wechat-click")
+                return TestUserControl(target) ? 0 : 2;
             return clean ? 0 : 1;
         } finally {
             measuring=false;

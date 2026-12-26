@@ -19,7 +19,7 @@ internal static class NoFocus {
     }
  }
 }
-public static class Runner {
+public static partial class Runner {
  static Type T=typeof(WinBack);
  public static bool Submitted => (bool)T.GetField("submitted",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
  static int n=0,failed=0;
@@ -32,6 +32,7 @@ public static class Runner {
  static JsonElement Call(string mode, string[] args, bool success,string err="",string action="",bool revoke=false) {
      T.GetField("submitted", BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,false);
      Grant.mode=mode;Grant.reads=0;Grant.valueReads=0;Grant.revoked=false;Grant.ct=0;Grant.action="";Vision.captures=0;
+     if(mode.StartsWith("wx-")) SetWeixin(mode);
      var run=T.GetMethod("Run",BindingFlags.NonPublic|BindingFlags.Static);
      bool ok=false;
      try {
@@ -336,6 +337,7 @@ public static class Runner {
     Child("childvisionclicklate",new[]{"run","point",label,it},false);
     Check(Vision.captures==2, "frame changed after second input check");
     ScopeTests();
+    WeixinTests();
     Console.WriteLine("Total: {0}, failures: {1}",n,failed);return failed;
  }
 }
@@ -347,6 +349,7 @@ public class Grant {
  public static bool Multiline(int handle)=>mode.StartsWith("group");
  public bool FollowWindows=mode.StartsWith("group"), FollowDialogs=mode.StartsWith("group") && mode!="group-nongrant",FollowTitle=mode.StartsWith("group");
  public Grant[] Related(bool owned) {
+    if(owned && mode=="wx-dialog") return new[]{new Grant{Hwnd=777}};
     if (!owned) {
        if(mode=="group-title") Title="Updated";
        return FollowWindows ? new[]{this,new Grant{Hwnd=888,Title="Other",Id=Id}} : new[]{this};
@@ -371,12 +374,18 @@ public class Grant {
    if(mode=="expired"||mode=="midexpiry"&&ct>4)return null;
    var current=new Grant();current.Id=mode=="changedgrant"?new Guid("00112233-0000-0000-0000-000000000000"):new Guid("91112233-0000-0000-0000-000000000000");
    if(mode.EndsWith("login")) {current.App="WeChat";current.ClassName="WeChatLoginWndForPC";}
+   if(mode.StartsWith("wx-")) {
+       current.App="Weixin";
+       current.ClassName=mode=="wx-wrongclass"?"QtOther":"Qt51514QWindowIcon";
+       current.CanAct=mode!="wx-readonly";
+   }
    return current;
  }
  public static bool IsIconic(IntPtr h)=>mode=="minimized";
  public static bool IsWindowEnabled(IntPtr h)=>mode!="modal" && (h.ToInt64()!=999 ||
     !new[]{"group-popup","group-popup-other","group-foreign","group-ambiguous","group-cycle","group-nongrant"}.Contains(mode));
  public static IntPtr GetForegroundWindow() {
+    if(mode=="wx-front" || (mode=="wx-takeover" && Runner.Submitted)) return new IntPtr(999);
     if (mode=="noactive") return IntPtr.Zero;
     if (mode=="unknown-after" && Runner.Submitted) return IntPtr.Zero;
     if ((mode=="user-switch" || mode=="peer-takeover") && Runner.Submitted) return new IntPtr(654);
@@ -435,9 +444,11 @@ namespace System.Windows.Automation {
  public class AutomationElement {
    public AutomationElement Current=>this;
    public int NativeWindowHandle=19;
+   public string ClassName="",FrameworkId="";
    public static object IsPasswordProperty=new object();
    public AutomationElement FindFirst(TreeScope t,PropertyCondition c)=>Grant.mode=="visionsecret"?this:null;
-   public System.Drawing.Rectangle BoundingRectangle=>Grant.mode.Contains("bound") && (AutomationId=="Search" || Grant.mode.Contains("overlap")) ? new System.Drawing.Rectangle(150,77,30,20) : new System.Drawing.Rectangle(10,15,200,18);
+   public System.Drawing.Rectangle? Bounds;
+   public System.Drawing.Rectangle BoundingRectangle=>Bounds ?? (Grant.mode.Contains("bound") && (AutomationId=="Search" || Grant.mode.Contains("overlap")) ? new System.Drawing.Rectangle(150,77,30,20) : new System.Drawing.Rectangle(10,15,200,18));
    public ControlType ControlType;
    private string name,id;
    public string Name {get {Grant.reads++; return name;} set {name=value;}}
@@ -447,6 +458,7 @@ namespace System.Windows.Automation {
    public AutomationElement(string t,string id){Name=id; AutomationId=id;ControlType=t=="Window"?ControlType.Window:new ControlType(t);}
    public bool TryGetCurrentPattern(AutomationPattern p,out object o){o=p==ValuePattern.Pattern?new ValuePattern():p==InvokePattern.Pattern?new InvokePattern():p==SelectionItemPattern.Pattern?new SelectionItemPattern():new TogglePattern();return true;}
    public static AutomationElement FromHandle(IntPtr h){
+    if(Grant.mode.StartsWith("wx-")) return Runner.WeixinTree();
     var search=new AutomationElement("Button","Search"){Name=Grant.mode=="stale"?"changed":Grant.mode.Contains("bound") && !Grant.mode.Contains("conflict")?"":"Search",IsOffscreen=Grant.mode=="offscreen",IsEnabled=Grant.mode!="disabled"};
     var top=new AutomationElement("Window","top");
     var list=new []{new AutomationElement("Edit","Query"),search,new AutomationElement("CheckBox","Opt"),new AutomationElement("ListItem","Item"),new AutomationElement("Edit","secret"){IsPassword=true},new AutomationElement("Button","proxy"){ProcessId=2},new AutomationElement("Window","nested"){First=new AutomationElement("Button","blocked")}};

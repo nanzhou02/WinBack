@@ -25,6 +25,7 @@ internal static class SessionGuard {
     public static int ChildId()=>-1;
     public static bool PhysicalPixels()=>!Grant.mode.Contains("nodpi");
     public static void InitDpi(){}
+    public static string ProgramVersion(int pid)=>Grant.mode.Contains("version") ? "4.2.2.14" : "4.2.2.13";
     public static string ProgramPath(int pid)=>"C:\\Demo.exe";
     public static bool SameExecutable(int pid,int sid,string file)=>false;
 }

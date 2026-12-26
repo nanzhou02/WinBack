@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .native import Refused
+from .native import WEIXIN_NEXT, WEIXIN_ROUTE, Refused, weixin_button
 
 NAME = re.compile(r"[a-z][a-z0-9-]{0,39}")
 TOKEN = re.compile(r"[a-f0-9]{32}")
@@ -353,7 +353,7 @@ class Panels:
             )
             if "read" in control["actions"]:
                 control["multiline"] = raw.get("multiline", False)
-            if "toggle" in control["actions"]:
+            if "toggle" in control["actions"] or raw["type"] == "CheckBox" and raw.get("state"):
                 control["checked"] = {"On": True, "Off": False}.get(raw.get("state"))
             if "select" in control["actions"]:
                 control["selected"] = raw.get("state") == "selected"
@@ -578,6 +578,17 @@ class Panels:
                 "invalid Windows multiline control",
             )
         expected = "win32-edit" if native_edit else "uia"
+        if raw and raw.get("weixinPage") is not None:
+            expected = WEIXIN_ROUTE
+            require(
+                op == action == "click"
+                and row["program"] == "Weixin"
+                and not any(w["dialog"] for w in row["windows"])
+                and weixin_button(raw, raw["weixinPage"])
+                and weixin_button(proposal.get("control"), raw["weixinPage"])
+                and proposal["control"]["name"] == raw["name"],
+                "invalid Weixin navigation target",
+            )
         require(
             proposal.get("operation") == action
             and proposal.get("target") == label
@@ -634,6 +645,8 @@ class Panels:
             route, args, raw, control, provider = self._resolve(s, row, job)
             if raw:
                 key, state = raw["key"], raw.get("state")
+                if route == WEIXIN_ROUTE:
+                    state = raw["weixinPage"]
         plan = dict(
             info,
             op=op,
@@ -662,6 +675,31 @@ class Panels:
             state,
             provider,
         )
+
+    def _verify_weixin(self, s, binding, result):
+        # Independently re-read the authorized window. A successfully
+        # dispatched message does not establish that the page changed.
+        page = WEIXIN_NEXT[binding.state]
+        require(
+            result.get("verified") is True and result.get("page") == page,
+            "Weixin did not confirm the expected page",
+        )
+        row, _ = self._inventory(s)
+        require(
+            row["current"] == binding.current
+            and row["pin"] == binding.pin
+            and row["program"] == "Weixin"
+            and row["foreground"]["allowed"],
+            "Weixin window changed before verification",
+        )
+        controls = [r for r, _ in self._scan(s, row)]
+        require(
+            not any(r["key"] == binding.key for r in controls)
+            and sum(weixin_button(r, page) for r in controls) == 1
+            and sum(bool(r.get("weixinPage")) for r in controls) == 1,
+            "Weixin page change was not observed",
+        )
+        return page
 
     def _verify_write(self, s, binding):
         action = binding.args[0]
@@ -778,7 +816,10 @@ class Panels:
                         self._new_window(s, row)
                 else:
                     action = binding.args[0]
-                    if action in ("set", "select", "toggle"):
+                    if binding.route == WEIXIN_ROUTE:
+                        extra["page"] = self._verify_weixin(s, binding, result)
+                        verified = True
+                    elif action in ("set", "select", "toggle"):
                         verified = self._verify_write(s, binding)
             except Refused as exc:
                 raise Refused(exc.reason, uncertain=True) from exc

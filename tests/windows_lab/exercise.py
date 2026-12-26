@@ -11,7 +11,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from checks import OFFICE, check
+from checks import OFFICE, WEIXIN_PROVIDER, check
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -22,6 +22,191 @@ from bridge.service import Service
 def require(ok, message):
     if not ok:
         raise RuntimeError(message)
+
+
+def weixin_navigation(call, sid, view, inventory, result):
+    """Exercise the published interface only. Do not log raw controls or frames."""
+    settings, back = "Network proxy settings", "Back"
+    transfer, close, save, toggle = "Transfer files only", "Close", "Save", "Use proxy"
+    require(result["can_act"] and not result["dialog"], "wrong navigation grant")
+    result.update(submissions=[], pages=[], providers=[], denied=[], route="weixin-button")
+
+    def page(rows, name):
+        buttons = [r for r in rows if r["role"] == "button" and r["enabled"]]
+        wanted = (settings, transfer, close) if name == "login" else (back, save, close)
+        require(
+            all(sum(b["name"] == n for b in buttons) == 1 for n in wanted),
+            "unknown page",
+        )
+        choices = [c for c in rows if c["actions"]]
+        require(
+            len(choices) == 1
+            and choices[0]["name"] == wanted[0]
+            and choices[0]["actions"] == ["click"],
+            "incomplete navigation restriction",
+        )
+        if name == "proxy":
+            controls = [r for r in rows if r["name"] == toggle and r["role"] == "check box"]
+            require(
+                len(controls) == 1 and not controls[0]["actions"],
+                "missing read-only switch",
+            )
+            require(controls[0].get("checked") is not True, "unexpected proxy configuration")
+        return choices[0]
+
+    def refusal(tool, **args):
+        try:
+            call(tool, args)
+        except Refused as exc:
+            require(not exc.uncertain, "ambiguous negative test")
+            return
+        raise RuntimeError("restricted request succeeded")
+
+    def record(row, name):
+        require(
+            row["submitted"]
+            and row["verified"]
+            and row["page"] == name
+            and row["provider"] == WEIXIN_PROVIDER
+            and row["route"] == result["route"]
+            and row["action"] == "click"
+            and row["window_ref"] == view["window_ref"],
+            "unverified Weixin response",
+        )
+        result["providers"].append(row["provider"])
+        result["pages"].append(row["page"])
+        result["submissions"].append(row["action"])
+
+    current = inventory(view)
+    for index, name in enumerate(("proxy", "login", "proxy", "login")):
+        result["stage"] = "inspect-before-" + name
+        control = page(current, "login" if name == "proxy" else "proxy")
+        if index < 2:
+            for label in (transfer, close) if index == 0 else (save, toggle):
+                denied = next(
+                    c
+                    for c in current
+                    if c["name"] == label and c["role"] in ("button", "check box")
+                )
+                refusal(
+                    "winback_plan",
+                    session=sid,
+                    op="toggle" if label == toggle else "click",
+                    ref=denied["ref"],
+                )
+                result["denied"].append(label)
+        result["stage"] = "plan-" + name
+        selector = dict(ref=control["ref"]) if index < 2 else dict(target=control["name"])
+        intent = call("winback_plan", dict(session=sid, op="click", **selector))
+        plan = intent["plan"]
+        require(
+            plan["route"] == result["route"]
+            and plan["provider"] == WEIXIN_PROVIDER
+            and plan["control"]["name"] == control["name"]
+            and not plan["submitted"],
+            "unexpected Weixin plan",
+        )
+        result["stage"] = "run-" + name
+        out = call("winback_execute", dict(ticket=intent["ticket"]))
+        record(out["result"], name)
+        if index == 0:
+            refusal("winback_execute", ticket=intent["ticket"])
+            result["replay_blocked"] = True
+        current = inventory()
+        page(current, name)
+
+    # The final round trip goes through the same client-planning loop used
+    # by an agent. Decisions are fixed for this repeatable test, no model API.
+    result["stage"] = "goal"
+    check = dict(app="wechat-click", source="control", role="button", name=settings, enabled=True)
+    task = call(
+        "winback_goal",
+        dict(
+            mode="client",
+            goal="Inspect proxy controls and return without saving",
+            scope=[dict(session=sid, read=True, targets=[settings, back])],
+            checks=[check],
+        ),
+    )["task"]
+    for decision in (
+        dict(
+            op="press",
+            app="wechat-click",
+            target=settings,
+            plan=["Inspect settings", "Return"],
+        ),
+        dict(op="press", app="wechat-click", target=back),
+        dict(op="finish", summary="Returned to login"),
+    ):
+        task = call("winback_advance", dict(turn=task["turn"], decision=decision))["task"]
+        require(task["state"] != "stopped", "navigation goal stopped")
+    require(task["state"] == "complete" and task["actions"] == 2, "goal did not complete")
+    for step, label in zip(task["steps"], ("proxy", "login"), strict=True):
+        require(
+            step["observed_change"]
+            and step["verified"]
+            and step["page"] == label
+            and step["action"] == "click"
+            and step["provider"] == WEIXIN_PROVIDER
+            and step["route"] == result["route"]
+            and step["window"] == view["window"],
+            "wrong goal evidence",
+        )
+        result["providers"].append(step["provider"])
+        result["pages"].append(step["page"])
+        result["submissions"].append(step["action"])
+    page(inventory(), "login")
+    result.update(goal_verified=True, outcome="verified", stage="complete")
+
+
+def weixin_user_control(host, slot, pid, result):
+    """Separate controls. Neither refusal is a successful submission."""
+    app = "wechat-click"
+    name = "Network proxy settings"
+    backend = Windows(grants={app: slot})
+    svc = Service(backend)
+    call = svc.call
+    view = call("winback_open", dict(app=app))["observation"]
+    sid = view["session"]
+    require(view["pid"] == pid, "wrong test client")
+    checks = result["user_control"] = {}
+
+    def request(command, expected):
+        host.stdin.write(command + "\n")
+        host.stdin.flush()
+        require(host.stdout.readline().strip() == expected, "failed test gesture " + command)
+
+    def denied(invoke, reason):
+        try:
+            invoke()
+        except Refused as exc:
+            require(not exc.uncertain and reason in exc.reason, "unexpected refusal " + exc.reason)
+            return True
+        raise RuntimeError("unexpected Weixin submission")
+
+    for test in ("hold", "take"):
+        intent = call("winback_plan", dict(session=sid, op="click", target=name))
+        bound = svc.pending[-1]
+        require(intent["plan"]["provider"] == WEIXIN_PROVIDER, "wrong control plan")
+        request(test, "HELD" if test == "hold" else "TAKEN")
+
+        def execute():
+            return call("winback_execute", dict(ticket=intent["ticket"]))
+
+        checks[test] = denied(execute, "鼠标正被占用" if test == "hold" else "focus policy")
+        checks[test + "_spent"] = denied(execute, "already spent")
+        if test == "hold":
+            request("release", "RELEASED")
+        else:
+            # The broker refused before native dispatch. Check the original,
+            # unused native plan independently while the user owns Weixin.
+            checks["native_take"] = denied(
+                lambda: backend._native("--slot", slot, "scope", "root", bound.pin, "run", *bound.args),
+                "前台",
+            )
+        controls = call("winback_observe", dict(session=sid))["observation"]["controls"]
+        require([r["name"] for r in controls if "click" in r["actions"]] == [name], "page changed")
+        checks[test + "_unchanged"] = True
 
 
 def exercise(app, slot, pid, result):
@@ -70,6 +255,9 @@ def exercise(app, slot, pid, result):
         require(out["result"]["provider"] == plan["provider"], "dispatch provider changed")
         result.setdefault("providers", []).append(plan["provider"])
         result.setdefault("submissions", []).append(op)
+
+    if app == "wechat-click":
+        return weixin_navigation(call, sid, view, inventory, result)
 
     if app in ("wechat", "wechat-classic"):
         # Do not log the UI tree, QR data, strings from the user or screenshots.
@@ -261,7 +449,19 @@ def run(app):
                     and result.get("viewer_banner")
                 ):
                     result["outcome"] = "verified"
-            host.wait(10)
+            if app == "wechat-click" and result["foreground"]["clean"]:
+                try:
+                    if result["outcome"] == "verified":
+                        weixin_user_control(host, slot, int(pid), result)
+                except (Refused, RuntimeError) as exc:
+                    result["issue"] = str(exc)
+                finally:
+                    if host.poll() is None:
+                        host.stdin.write("done\n")
+                        host.stdin.flush()
+            status = host.wait(10)
+            if status and not result.get("issue"):
+                result["issue"] = "test host returned " + str(status)
     return result
 
 

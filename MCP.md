@@ -70,7 +70,7 @@ Cursor、Claude Code 等可使用相同的 stdio 启动方式。重启客户端�
 
 每个服务进程串行执行操作，运行中的规划任务仍可接收停止信号。通过参数校验的新计划取代旧计划，凭据有效期为 60 秒，服务重启后失效。Windows 还受原生命令的凭据时限和面板授权约束。请在 AI 客户端保留执行审批，特别是 `winback_goal` 的目标与权限。敏感操作、应用自己提示的授权和最终业务结果需要单独核实。
 
-Windows 主桌面计划会列出 `route` 和实际执行接口 `provider`。`uia` 与 `ocr-uia` 的控件动作要求对应的 `LegacyIAccessible` 接口。受限的 `win32-edit` 只用于明确的标准多行编辑框。旧版程序没有这些接口信息，服务会在提交前停止。请关闭旧面板并重新运行 `windows\Start.cmd`。参见[实测结果和应用限制](tests/WINDOWS.md)。
+Windows 主桌面计划会列出 `route` 和实际执行接口 `provider`。`uia` 与 `ocr-uia` 的控件动作要求对应的 `LegacyIAccessible` 接口。受限的 `win32-edit` 只用于明确的标准多行编辑框。`weixin-button` 只用于[微信 4.2.2.13 登录页导航](tests/WEIXIN.md)。它从 UIA 控件取得位置，向已授权窗口发送一对定向消息，并核实页面切换。更新时关闭旧面板并重新运行 `windows\Start.cmd`。参见[实测结果和应用限制](tests/WINDOWS.md)。
 
 ### Linux 预设任务示例
 
@@ -98,7 +98,7 @@ Windows 主桌面计划会列出 `route` 和实际执行接口 `provider`。`uia
 在面板授权演示窗口后，先使用 `winback_probe({})` 观察聚合能力。再以 `{"view":"scan"}` 调用 `winback_observe`。确认目标后依次规划 `{"op":"set","target":"#Query","text":"WB-001"}` 和 `{"op":"click","target":"#Search"}`，每一步各执行一次并检查结果。不要在工具参数中传递密码或令牌，原生命令参数可能被本机进程查看。
 
 - `foreground.allowed`、`canAct` 和 `uia.eligible` 表示本次探测到的条件。可用性检查不能保证目标响应。无标签的 `probe` 不抓图，`captureCandidate` 只说明前提满足。按标签查找时，若控件不足，可能会在窗口识别授权内执行 OCR。
-- 主桌面拒绝向当前前台进程执行写入，也不在主桌面按坐标点击。坐标操作必须在另行授权的子会话中进行。子会话失效时会停止。
+- 主桌面拒绝向当前前台进程写入，不接受调用方指定的点击坐标。`point` 和 `drag` 只能在另行授权的子会话中进行。子会话失效时会停止。
 - `submitted:true` 表示动作已发出。单窗口模式返回 `verified:false`。多应用会话会核实写入、选中、开关、逻辑选择和导出，普通点击仍要再次观察结果。遇到 `maybe_submitted:true` 不要重放。控件提供程序可能自行切换焦点或弹窗，轮询无法保证发现一切瞬时变化。
 
 ## 复核与重跑

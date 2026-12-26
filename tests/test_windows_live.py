@@ -14,7 +14,7 @@ from unittest.mock import Mock, patch
 
 from jsonschema import Draft202012Validator
 
-from bridge.native import Refused, Windows
+from bridge.native import WEIXIN_PROVIDER, Refused, Windows
 from bridge.service import Service
 from bridge.windows_live import slots, targets
 from winback_mcp import windows_backend
@@ -169,6 +169,107 @@ class Native:
             followTitle=docs,
             result=result,
         )
+
+
+class WeixinNative(Native):
+    """Simulate a window with two views and selectable provider failure modes."""
+
+    def __init__(self, mode="ok"):
+        super().__init__()
+        self.page = "login"
+        self.mode = mode
+
+    def __call__(self, flag, slot, scope, selected, pin, op, *args):
+        info = super().__call__(flag, slot, scope, selected, "-", "windows")
+        info["program"] = "WrongApp" if self.mode == "program" else "Weixin"
+        if op != "windows":
+            assert info["pin"] == pin
+        raw = (
+            ui("1", "Network proxy settings", weixinPage="login")
+            if self.page == "login"
+            else ui("2", "Back", weixinPage="proxy")
+        )
+        if op == "scan":
+            rows = [raw, ui("3", "Close", actions=())]
+            if self.page == "proxy" and self.mode == "duplicate":
+                rows.append(ui("4", "Back", weixinPage="proxy"))
+            info["result"] = dict(controls=rows)
+        elif op == "auto":
+            control = raw | (dict(name="Close") if self.mode == "label" else {})
+            info["result"] = dict(
+                app="Weixin",
+                operation=args[0],
+                target=args[1],
+                control=control,
+                route="uia" if self.mode == "fallback" else "weixin-button",
+                provider=WEIXIN_PROVIDER,
+                session="main",
+                ticket="one",
+            )
+        elif op == "run":
+            assert args == ("click", "@" + raw["key"], "one")
+            self.sent.append(raw["name"])
+            page = "proxy" if self.page == "login" else "login"
+            if self.mode != "silent":
+                self.page = page
+            info["result"] = dict(
+                route="weixin-button",
+                provider=WEIXIN_PROVIDER,
+                session="main",
+                submitted=True,
+                verified=self.mode != "unverified",
+                page=page if self.mode != "wrong" else "login",
+            )
+        return info
+
+
+class WeixinBroker(unittest.TestCase):
+    def start(self, mode="ok"):
+        backend = Windows(grants={"wx": "docs"}, agents={"wx"})
+        self.native = backend._native = WeixinNative(mode)
+        self.call = Service(backend).call
+        self.sid = self.call("winback_open", dict(app="wx"))["observation"]["session"]
+
+    def plan(self):
+        return self.call(
+            "winback_plan", dict(session=self.sid, op="click", target="Network proxy settings")
+        )
+
+    def test_navigation_requires_exact_program_label_and_provider(self):
+        for mode in ("program", "label", "fallback"):
+            self.start(mode)
+            with self.subTest(mode=mode), self.assertRaises(Refused):
+                self.plan()
+            self.assertFalse(self.native.sent)
+
+    def test_old_page_false_confirmation_or_duplicate_spends_ticket(self):
+        for mode in ("unverified", "wrong", "silent", "duplicate"):
+            self.start(mode)
+            ticket = self.plan()["ticket"]
+            with self.subTest(mode=mode), self.assertRaises(Refused) as err:
+                self.call("winback_execute", dict(ticket=ticket))
+            self.assertTrue(err.exception.uncertain)
+            with self.assertRaises(Refused):
+                self.call("winback_execute", dict(ticket=ticket))
+            self.assertEqual(self.native.sent, ["Network proxy settings"])
+
+    def test_only_explicit_agent_targets_without_a_visual_grant(self):
+        self.start()
+        args = dict(
+            mode="client",
+            goal="Inspect proxy settings",
+            scope=[dict(session=self.sid, targets=["Network proxy settings"])],
+        )
+        task = self.call("winback_goal", args)["task"]
+        for name in ("Network proxy settings", "Back"):
+            d = dict(op="press", app="wx", target=name)
+            if not self.native.sent:
+                d["plan"] = ["Open settings"]
+            task = self.call("winback_advance", dict(turn=task["turn"], decision=d))["task"]
+        self.assertEqual(task["state"], "stopped")
+        self.assertEqual(self.native.sent, ["Network proxy settings"])
+        self.assertTrue(task["steps"][0]["verified"])
+        self.assertEqual(task["steps"][0]["page"], "proxy")
 
 
 class WindowsTasks(unittest.TestCase):

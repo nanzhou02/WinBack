@@ -7,6 +7,8 @@ CORE = {"chrome", "chrome-app", "notepad", "demo"}
 OFFICE = {"word", "excel", "powerpoint"}
 WEIXIN = {"wechat"}
 CLASSIC = {"wechat-classic"}
+WEIXIN_CLICK = {"wechat-click"}
+WEIXIN_PROVIDER = "Weixin.WM_LBUTTONDOWN+WM_LBUTTONUP"
 COUNTERS = (
     "target_samples",
     "foreground_mismatches",
@@ -70,8 +72,11 @@ def check_foreground(f, switching):
 
 def check(row, switching):
     app = row["app"]
-    require(app in CORE | OFFICE | WEIXIN | CLASSIC, "unknown case")
-    require(not row.get("issue") and row["controls"] > 0 and not row["dialog"], "unexpected window")
+    require(app in CORE | OFFICE | WEIXIN | CLASSIC | WEIXIN_CLICK, "unknown case")
+    require(
+        not row.get("issue") and row["controls"] > 0 and not row["dialog"],
+        "unexpected window",
+    )
     check_foreground(row["foreground"], switching)
     if app in WEIXIN | CLASSIC:
         settings = "Settings" if app in CLASSIC else "Network proxy settings"
@@ -87,6 +92,28 @@ def check(row, switching):
         )
         return
     require(row["outcome"] == "verified" and row["can_act"], "effect not verified")
+    if app in WEIXIN_CLICK:
+        f = row["foreground"]
+        guards = ("hold", "hold_spent", "hold_unchanged", "take", "take_spent",
+                  "native_take", "take_unchanged")
+        require(all(row["user_control"][k] is True for k in guards), "lost a user-control guard")
+        require(
+            f["wrong_clicks"] == 0
+            and 0 < f["task_clicks"] < f["click_attempts"] == f["click_down"] == f["click_up"],
+            "missing or misdirected foreground mouse click",
+        )
+        require(
+            row["actions"] == {"click": 1}
+            and row["route"] == "weixin-button"
+            and row["providers"] == [WEIXIN_PROVIDER] * 6
+            and row["submissions"] == ["click"] * 6
+            and row["pages"] == ["proxy", "login"] * 3
+            and row["denied"] == ["Transfer files only", "Close", "Save", "Use proxy"]
+            and row["replay_blocked"] is True
+            and row["goal_verified"] is True,
+            "incomplete or unsafe Weixin page transitions",
+        )
+        return
     if app in CORE:
         require(row["readback"] is True, "text changed")
         wanted = ["set"]
