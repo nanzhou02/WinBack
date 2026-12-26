@@ -67,11 +67,11 @@ internal static class Programs
         // A GUI child must not retain the lab's redirected stdin/stdout pipes.
         var start=new ProcessStartInfo(path,args) {UseShellExecute=true, WorkingDirectory=Path.GetDirectoryName(path)};
         using(var process=Process.Start(start)) {
-            Thread.Sleep(writable ? (app.StartsWith("chrome")?5000:2400) : viewer ? 9000 : 21500);
+            Foreground.Pump(writable ? (app.StartsWith("chrome")?5000:2400) : viewer ? 9000 : 21500);
             Grant[] matches, roots;
             int waits=0;
             do {
-                Thread.Sleep(500);
+                Foreground.Pump(500);
                 matches=Grant.Windows().Where(w=>w.Started>=since.Ticks &&
                     String.Equals(w.App,Path.GetFileNameWithoutExtension(path),StringComparison.OrdinalIgnoreCase) &&
                     String.Equals(SessionGuard.ProgramPath(w.Pid),path,StringComparison.OrdinalIgnoreCase)).ToArray();
@@ -83,6 +83,7 @@ internal static class Programs
                     +" enabled="+Grant.IsWindowEnabled(new IntPtr(win.Hwnd))+" fixture="+win.Title.ToLowerInvariant().Contains("winback"));
             if(roots.Length!=1) throw new InvalidOperationException("root count="+roots.Length+" exited="+process.HasExited);
             var target=roots[0];
+            Console.WriteLine("WINDOW active-at-start="+(Grant.GetForegroundWindow()==new IntPtr(target.Hwnd)));
             if(viewer && target.Title.ToLowerInvariant().Contains("winback") &&
                 !Grant.IsWindowEnabled(new IntPtr(target.Hwnd))) {
                 // Dismiss only the first-run UI of this throwaway Viewer instance.
@@ -116,11 +117,15 @@ internal static class Programs
         try {
             Console.SetOut(new StreamWriter(Console.OpenStandardOutput(),new System.Text.UTF8Encoding(false)) { AutoFlush=true });
             SessionGuard.InitDpi();
-            Grant target=Start(args[0]);
-            if(!Grant.SelectSlot("lab-"+Guid.NewGuid().ToString("N"))) return 2;
-            Grant.BeginPanel();
-            try { using(var test=new Foreground()) return test.Measure(target); }
-            finally { Grant.EndPanel(); }
+            using(var test=new Foreground()) {
+                // Model the user opening the page before leaving it in the background.
+                if(args[0].StartsWith("chrome")) test.Establish();
+                Grant target=Start(args[0]);
+                if(!Grant.SelectSlot("lab-"+Guid.NewGuid().ToString("N"))) return 2;
+                Grant.BeginPanel();
+                try { return test.Measure(target); }
+                finally { Grant.EndPanel(); }
+            }
         } catch(Exception ex) {
             Console.WriteLine("SETUP "+ex.GetType().Name+" "+ex.Message);
             return 2;

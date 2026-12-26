@@ -128,18 +128,17 @@ internal sealed class Foreground : Form
         }
     }
 
-    static void Pump(int ms) {
+    public static void Pump(int ms) {
         var until=Stopwatch.StartNew();
         do { Application.DoEvents(); Thread.Sleep(5); } while(until.ElapsedMilliseconds<ms);
     }
 
-    public int Measure(Grant target) {
-        targetPid=target.Pid;
-        if(switching) {
+    public void Establish() {
+        if(switching && !peer.Visible) {
             peer.Show();
             peerWindow=peer.Handle;
         }
-        Show();
+        if(!Visible) Show();
         Activate();
         input.Focus();
         Pump(400);
@@ -166,6 +165,11 @@ internal sealed class Foreground : Form
         }
         if(!input.Focused || Grant.GetForegroundWindow()!=host)
             throw new InvalidOperationException("test foreground unavailable");
+    }
+
+    public int Measure(Grant target) {
+        targetPid=target.Pid;
+        Establish();
         // A synthetic marker is created on this disposable VM before sampling.
         Clipboard.SetText(Marker);
         sequence=GetClipboardSequenceNumber();
