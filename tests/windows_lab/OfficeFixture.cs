@@ -1,5 +1,6 @@
-// Independent read-only check for the three lab files. Never locate a running
-// application globally. Get the object model from a child of our exact window.
+// Independent read-only check for the three lab files. Get Word / Excel objects
+// from a child of the exact window. Some PowerPoint viewers have no paneClassDC.
+// Verify the HWND, PID and single file before checking that slide. No activation.
 // https://learn.microsoft.com/windows/win32/api/oleacc/nf-oleacc-accessibleobjectfromwindow
 using System;
 using System.IO;
@@ -19,7 +20,34 @@ internal static class OfficeFixture
         [MarshalAs(UnmanagedType.Interface)] out object result);
 
     static object Get(object obj,string property,params object[] args) {
-        return obj.GetType().InvokeMember(property,BindingFlags.GetProperty,null,obj,args);
+        var flags=BindingFlags.GetProperty;
+        if(property=="Item") flags|=BindingFlags.InvokeMethod;
+        return obj.GetType().InvokeMember(property,flags,null,obj,args);
+    }
+
+    static string CheckSlide(Grant target,string expected) {
+        string stage="running";
+        try {
+            // Reads an already running instance only on this disposable desktop.
+            // Never instantiate or activate an application to verify a fixture.
+            var ppt=Marshal.GetActiveObject("PowerPoint.Application");
+            stage="identity";
+            var hwnd=new IntPtr(Convert.ToInt32(Get(ppt,"HWND")));
+            if(hwnd!=new IntPtr(target.Hwnd) || Grant.Owner(hwnd)!=target.Pid ||
+                !target.ValidWindow()) return "wrong-owner";
+            var files=Get(ppt,"Presentations");
+            if(Convert.ToInt32(Get(files,"Count"))!=1) return "wrong-file-count";
+            stage="filename";
+            var file=Get(files,"Item",1);
+            if(!String.Equals((string)Get(file,"FullName"),expected,StringComparison.OrdinalIgnoreCase))
+                return "path-mismatch";
+            stage="slide";
+            var slide=Get(Get(file,"Slides"),"Item",1);
+            var title=Get(Get(slide,"Shapes"),"Title");
+            var text=Get(Get(Get(title,"TextFrame"),"TextRange"),"Text");
+            return Convert.ToString(text).Trim()=="WB-Office-17" && target.ValidWindow()
+                ? "verified" : "marker-mismatch";
+        } catch(Exception ex) {return stage+"-"+ex.GetType().Name;}
     }
 
     public static string Verify(Grant target,string app) {
@@ -27,7 +55,7 @@ internal static class OfficeFixture
         switch(app) {
             case "word": cls="_WwG"; extension="docx"; break;
             case "excel": cls="EXCEL7"; extension="xlsx"; break;
-            case "powerpoint": cls="paneClassDC"; extension="pptx"; break;
+            case "powerpoint": cls=null; extension="pptx"; break;
             default: return null;
         }
         string expected=Path.Combine(Environment.GetEnvironmentVariable("RUNNER_TEMP"),
@@ -35,6 +63,7 @@ internal static class OfficeFixture
         IntPtr root=new IntPtr(target.Hwnd);
         string result="no-matching-child";
         if(!target.ValidWindow() || !Grant.IsWindowEnabled(root)) return "unavailable";
+        if(app=="powerpoint") return CheckSlide(target,expected);
         EnumChildWindows(root,delegate(IntPtr h,IntPtr unused) {
             var name=new StringBuilder(96);
             GetClassName(h,name,name.Capacity);
@@ -47,19 +76,14 @@ internal static class OfficeFixture
                 if(hr<0 || window==null) {result="no-object"; return true;}
                 stage="document";
                 var sheet=app=="excel" ? Get(window,"ActiveSheet") : null;
-                var file=sheet!=null ? Get(sheet,"Parent") : Get(window,app=="word" ? "Document" : "Presentation");
+                var file=sheet!=null ? Get(sheet,"Parent") : Get(window,"Document");
                 stage="filename";
                 if(!String.Equals((string)Get(file,"FullName"),expected,StringComparison.OrdinalIgnoreCase)
                     || !target.ValidWindow() || !IsChild(root,h)) { result="path-mismatch"; return true; }
                 stage="content";
                 object text;
                 if(app=="word") text=Get(Get(file,"Content"),"Text");
-                else if(app=="excel") text=Get(Get(sheet,"Range","A1"),"Value2");
-                else {
-                    var slide=Get(Get(file,"Slides"),"Item",1);
-                    var title=Get(Get(slide,"Shapes"),"Title");
-                    text=Get(Get(Get(title,"TextFrame"),"TextRange"),"Text");
-                }
+                else text=Get(Get(sheet,"Range","A1"),"Value2");
                 bool ok=String.Equals(Convert.ToString(text).Trim(),"WB-Office-17",StringComparison.Ordinal)
                     && target.ValidWindow();
                 result=ok ? "verified" : "marker-mismatch";
