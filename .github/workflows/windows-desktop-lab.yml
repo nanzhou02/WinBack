@@ -22,7 +22,7 @@ permissions:
 jobs:
   desktop:
     runs-on: windows-2022
-    timeout-minutes: 12
+    timeout-minutes: 7
     env:
       WB_SWITCH: ${{ inputs.switching }}
     steps:

@@ -72,6 +72,10 @@ def exercise(app, slot, pid, result):
         result.setdefault("submissions", []).append(op)
 
     if app in ("wechat", "wechat-classic"):
+        if app == "wechat":
+            result["outcome"] = "lab-button-diagnostic"
+            result["submissions"] = []
+            return
         # Do not log the UI tree, QR data, strings from the user or screenshots.
         classic = app == "wechat-classic"
         names = [
@@ -295,7 +299,11 @@ def main():
             }
         print("LAB-result", json.dumps(row, sort_keys=True), flush=True)
         try:
-            check(row, os.environ["WB_SWITCH"] == "true")
+            if app == "wechat":
+                from checks import check_foreground
+                check_foreground(row["foreground"], os.environ["WB_SWITCH"] == "true")
+            else:
+                check(row, os.environ["WB_SWITCH"] == "true")
         except (KeyError, ValueError, TypeError) as exc:
             errors.append(f"{app} {exc}")
     if errors or not sys.argv[1:]:

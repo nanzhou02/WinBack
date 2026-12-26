@@ -196,6 +196,14 @@ internal sealed class Foreground : Form
             Console.Out.Flush();
             new Thread(delegate() { acknowledged=Console.ReadLine()=="stop"; stop=true; }) { IsBackground=true }.Start();
             while(!stop && clock.ElapsedMilliseconds<150000) Pump(20);
+            object experiment=null;
+            if(acknowledged && app=="wechat" && lostFocus==0 && foreignEvents==0 && inputErrors==0) {
+                var trial=new Thread(delegate() { experiment=WeixinTrial.Run(target); });
+                trial.SetApartmentState(ApartmentState.MTA);
+                trial.IsBackground=true;
+                trial.Start();
+                while(!trial.Join(5) && clock.ElapsedMilliseconds<started+30000) Pump(10);
+            }
             int activeKeys=letters-startKeys, activeSwitch=switches-startSwitch;
             int activeSamples=Volatile.Read(ref samples)-startSamples;
             long activeMs=clock.ElapsedMilliseconds-started;
@@ -224,7 +232,7 @@ internal sealed class Foreground : Form
                 pointer_changes=moved, clipboard_changes=clipboard, unknown=unknown, input_errors=inputErrors,
                 switching=switching, switches=switches, marker_pastes=pastes, key_events=letters, max_key_gap_ms=maxKeyGap,
                 task_keys=activeKeys, task_switches=activeSwitch, task_samples=activeSamples, task_ms=activeMs,
-                office_marker=marker,
+                office_marker=marker, experiment=experiment,
                 sent=expected.Length+second.Length, received=input.Text.Length+other.Text.Length, exact=matched
             }));
             return clean ? 0 : 1;

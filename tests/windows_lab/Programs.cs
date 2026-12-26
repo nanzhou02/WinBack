@@ -135,7 +135,7 @@ internal static class Programs
                 !Grant.IsWindowEnabled(new IntPtr(target.Hwnd)))) throw new InvalidOperationException("viewer blocked");
             // Model an older panel that still granted writes. Neither the
             // native planner nor the service may issue a ticket in this case.
-            target.CanAct=writable || viewer || app=="wechat-classic";
+            target.CanAct=writable || viewer || app=="wechat-classic" || app=="wechat";
             if(app=="wechat-classic") Console.WriteLine("WINDOW requested-write="+target.CanAct);
             target.CanSee=app=="powerpoint";
             target.FollowTitle=writable;
