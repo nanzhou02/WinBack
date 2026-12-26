@@ -167,7 +167,7 @@ internal sealed class Foreground : Form
             throw new InvalidOperationException("test foreground unavailable");
     }
 
-    public int Measure(Grant target) {
+    public int Measure(Grant target,string app) {
         targetPid=target.Pid;
         Establish();
         // A synthetic marker is created on this disposable VM before sampling.
@@ -199,6 +199,15 @@ internal sealed class Foreground : Form
             int activeKeys=letters-startKeys, activeSwitch=switches-startSwitch;
             int activeSamples=Volatile.Read(ref samples)-startSamples;
             long activeMs=clock.ElapsedMilliseconds-started;
+            string marker=null;
+            if(acknowledged && (app=="word" || app=="excel" || app=="powerpoint")) {
+                var inspector=new Thread(delegate() { marker=OfficeFixture.Verify(target,app); });
+                inspector.SetApartmentState(ApartmentState.STA);
+                inspector.IsBackground=true;
+                inspector.Start();
+                while(!inspector.Join(5) && clock.ElapsedMilliseconds<started+activeMs+8000) Pump(10);
+                if(inspector.IsAlive) marker="timeout";
+            }
             Pump(850); // include late focus changes after the response
             keys.Stop();
             Pump(150);
@@ -215,6 +224,7 @@ internal sealed class Foreground : Form
                 pointer_changes=moved, clipboard_changes=clipboard, unknown=unknown, input_errors=inputErrors,
                 switching=switching, switches=switches, marker_pastes=pastes, key_events=letters, max_key_gap_ms=maxKeyGap,
                 task_keys=activeKeys, task_switches=activeSwitch, task_samples=activeSamples, task_ms=activeMs,
+                office_marker=marker,
                 sent=expected.Length+second.Length, received=input.Text.Length+other.Text.Length, exact=matched
             }));
             return clean ? 0 : 1;

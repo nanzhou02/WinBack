@@ -10,8 +10,6 @@ using System.Windows.Automation;
 internal static class Programs
 {
     [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h,uint relation);
-    [DllImport("user32.dll", EntryPoint="SendMessageTimeoutW", ExactSpelling=true)]
-    static extern IntPtr CloseDialog(IntPtr h,uint msg,IntPtr w,IntPtr l,uint flags,uint ms,out IntPtr result);
     static string Env(string name) { return Environment.GetEnvironmentVariable(name); }
     static string Quote(string s) { return "\"" + s + "\""; }
 
@@ -46,11 +44,7 @@ internal static class Programs
             if(candidates.Length==1 && candidates[0].TryGetCurrentPattern(InvokePattern.Pattern,out invoke)) {
                 Console.WriteLine("WINDOW notice "+candidates[0].Current.Name);
                 ((InvokePattern)invoke).Invoke();
-            } else {
-                IntPtr answer;
-                var ok=CloseDialog(h,0x10,IntPtr.Zero,IntPtr.Zero,0x23,2500,out answer);
-                Console.WriteLine("WINDOW dismissed "+(ok!=IntPtr.Zero));
-            }
+            } else break;
             Foreground.Pump(2400);
         }
         Console.WriteLine("WINDOW viewer-enabled "+Grant.IsWindowEnabled(root));
@@ -128,7 +122,15 @@ internal static class Programs
             if(viewer && target.Title.ToLowerInvariant().Contains("winback") &&
                 !Grant.IsWindowEnabled(new IntPtr(target.Hwnd))) {
                 PrivacyNotices(target);
+                // First-run privacy notices change Word's title. Before the
+                // grant exists, re-read only our exact same synthetic window.
+                Foreground.Pump(2500);
+                target=Grant.Windows().Single(w=>w.Hwnd==target.Hwnd && w.Pid==target.Pid &&
+                    w.Started==target.Started && w.ClassName==target.ClassName &&
+                    w.Title.ToLowerInvariant().Contains("winback") && w.ValidWindow());
             }
+            if(viewer && (!target.Title.ToLowerInvariant().Contains("winback") ||
+                !Grant.IsWindowEnabled(new IntPtr(target.Hwnd)))) throw new InvalidOperationException("viewer blocked");
             target.CanAct=writable || app=="wechat" || (viewer && target.Title.ToLowerInvariant().Contains("winback"));
             target.FollowTitle=writable || app=="wechat";
             target.FollowDialogs=viewer || app=="wechat";
@@ -150,7 +152,7 @@ internal static class Programs
                 Grant target=Start(args[0]);
                 if(!Grant.SelectSlot("lab-"+Guid.NewGuid().ToString("N"))) return 2;
                 Grant.BeginPanel();
-                try { return test.Measure(target); }
+                try { return test.Measure(target,args[0]); }
                 finally { Grant.EndPanel(); }
             }
         } catch(Exception ex) {

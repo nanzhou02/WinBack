@@ -100,7 +100,10 @@ def exercise(app, slot, pid, result):
             "WeChat",
         }
         result["labels"] = sorted({c["name"] for c in controls} & expected)
-        result["viewer_banner"] = any("viewer mode" in c["name"].lower() for c in controls)
+        result["viewer_banner"] = any(
+            "viewer mode" in c["name"].lower() or "view and print only" in c["name"].lower()
+            for c in controls
+        )
         result["fixture_title"] = "winback" in view["title"].lower()
         if app == "wechat":
             result["buttons"] = [
@@ -145,7 +148,7 @@ def exercise(app, slot, pid, result):
             for c in controls:
                 if not found and c["role"] == "document" and "read" in c["actions"]:
                     found = "WB-Office-17" in observe(ref=c["ref"])["text"]
-            result["document_marker"] = found
+            result["uia_marker"] = found
             tabs = [
                 c
                 for c in controls
@@ -245,6 +248,16 @@ def run(app):
             host.stdin.write("stop\n")
             host.stdin.flush()
             result["foreground"] = json.loads(host.stdout.readline())
+            marker = result["foreground"].pop("office_marker", None)
+            if marker is not None:
+                result["native_marker"] = marker
+                result["document_marker"] = result.get("uia_marker", False) or marker == "verified"
+                if (
+                    result["document_marker"]
+                    and result.get("view_selected")
+                    and result.get("viewer_banner")
+                ):
+                    result["outcome"] = "verified"
             host.wait(10)
     return result
 
