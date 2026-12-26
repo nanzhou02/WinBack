@@ -3,13 +3,15 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
-from checks import OFFICE
+from checks import OFFICE, check
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -22,81 +24,195 @@ def require(ok, message):
         raise RuntimeError(message)
 
 
-def exercise(app, slot, pid, result, host):
-    require(app in ("chrome", "chrome-app", "notepad", "demo"), "unrecognized control")
-    backend = Windows(grants={app: slot})
-    svc = Service(backend)
-    call = svc.call
+def exercise(app, slot, pid, result):
+    visual = {app} if app == "powerpoint" else set()
+    call = Service(Windows(grants={app: slot}, agents={app}, visual=visual)).call
     probe = call("winback_probe", dict(app=app))["probe"]
     require(probe["foreground"]["allowed"] and probe["session"] == "main", "wrong desktop")
+    result["can_act"] = probe["canAct"]
     view = call("winback_open", dict(app=app))["observation"]
     require(view["pid"] == pid and not view["foreground_fallback"], "wrong target")
     sid = view["session"]
 
-    def entry():
+    def observe(**kwargs):
+        return call("winback_observe", dict(session=sid, **kwargs))["observation"]
+
+    def inventory(page=None):
+        page = page or observe()
+        items = list(page["controls"])
+        while page["next_offset"] is not None:
+            page = observe(offset=page["next_offset"])
+            items.extend(page["controls"])
+        return items
+
+    controls = inventory(view)
+    if app.startswith("chrome"):
         for _ in range(4):
-            rows = call("winback_observe", dict(session=sid))["observation"]["controls"]
-            matches = [
-                c
-                for c in rows
-                if "set" in c["actions"]
-                and (
-                    app == "notepad"
-                    or (app.startswith("chrome") and c["name"] == "WB entry")
-                    or (app == "demo" and c["automation_id"] == "Query")
-                )
-            ]
-            if len(matches) == 1:
-                ref = matches[0]["ref"]
-                data = call("winback_observe", dict(session=sid, ref=ref))["observation"]
-                return ref, data["text"]
-            time.sleep(0.5)
-        raise RuntimeError("field not unique")
+            if any(c["name"] == "WB entry" and "read" in c["actions"] for c in controls):
+                break
+            time.sleep(0.6)
+            controls = inventory()
+    result["controls"] = len(controls)
+    result["roles"] = dict(Counter(c["role"] for c in controls))
+    result["actions"] = dict(Counter(a for c in controls for a in c["actions"]))
+    result["dialog"] = any(w["dialog"] for w in view["windows"])
 
-    ref, before = entry()
-    require(app == "demo" or before == "WB-start", "foreign text")
-    intent = call("winback_plan", dict(session=sid, op="set", ref=ref, text="must-not-be-written"))
-    bound = svc.pending[-1]
-    require(
-        not intent["submitted"] and bound.args[0] == "set" and bound.args[2], "no native ticket"
-    )
-    result["provider"] = intent["plan"]["provider"]
-    result["stage"] = "takeover"
-    host.stdin.write("take\n")
-    host.stdin.flush()
-    require(host.stdout.readline().strip() == "TAKEN", "deliberate user switch failed")
+    def act(op, control, **args):
+        result["stage"] = "plan-" + op
+        intent = call("winback_plan", dict(session=sid, op=op, ref=control["ref"], **args))
+        plan = intent["plan"]
+        route = "win32-edit" if app == "notepad" else "uia"
+        require(plan["route"] == route and not plan["submitted"], "unexpected route")
+        result["route"] = route
+        result["stage"] = "execute-" + op
+        out = call("winback_execute", dict(ticket=intent["ticket"]))
+        require(out["submitted"] and (op == "click" or out["verified"]), "no readback")
+        require(out["result"]["provider"] == plan["provider"], "dispatch provider changed")
+        result.setdefault("providers", []).append(plan["provider"])
+        result.setdefault("submissions", []).append(op)
 
-    def owned():
-        p = call("winback_probe", dict(app=app))["probe"]
-        return p["foreground"]["state"] == "target" and not p["foreground"]["allowed"]
+    if app in ("wechat", "wechat-classic"):
+        # Do not log the UI tree, QR data, strings from the user or screenshots.
+        classic = app == "wechat-classic"
+        names = [
+            "Transfer files only",
+            "Settings" if classic else "Network proxy settings",
+            "Close",
+        ]
+        result["labels"] = [name for name in names if any(c["name"] == name for c in controls)]
+        require(not result["dialog"] and not probe["canAct"], "expected read-only login window")
+        require(len(result["labels"]) == len(names), "unknown login window")
+        if classic:
+            native = Windows()._native("--slot", slot, "auto", "click", names[0])
+            require("ticket" in native and native["ticket"] is None, "native ticket was issued")
+            try:
+                call("winback_plan", dict(session=sid, op="click", target=names[0]))
+            except Refused as exc:
+                require(not exc.uncertain and "read-only" in exc.reason, "wrong refusal")
+            else:
+                raise RuntimeError("MCP ticket was issued")
+            result["write_blocked"] = True
+        result["stage"] = "verify-available-controls"
+        checks = [
+            dict(app=app, source="control", role="button", name=n, enabled=True) for n in names
+        ]
+        task = call(
+            "winback_goal",
+            dict(
+                mode="client",
+                goal="Identify available pre-login controls without signing in",
+                scope=[dict(session=sid, read=True)],
+                checks=checks,
+            ),
+        )["task"]
+        task = call(
+            "winback_advance",
+            dict(
+                turn=task["turn"],
+                decision=dict(
+                    op="finish", plan=["Inspect controls"], summary="Checked login controls"
+                ),
+            ),
+        )["task"]
+        require(task["state"] == "complete" and task["actions"] == 0, "read-only checks failed")
+        result["checks_passed"] = sum(r["passed"] for r in task["verification"]["results"])
+        result["submissions"] = []
+        result["outcome"] = "verified-read-only"
+        return
 
-    require(owned(), "target is not the current foreground")
-    result["user_in_target"] = True
-    for reason, flag in (
-        ("focus policy", "execution_blocked"),
-        ("already spent", "replay_blocked"),
-    ):
-        try:
-            call("winback_execute", dict(ticket=intent["ticket"]))
-        except Refused as exc:
-            require(not exc.uncertain and reason in exc.reason, "unexpected refusal " + exc.reason)
-            result[flag] = True
-        else:
-            raise RuntimeError("unexpected write")
-    require(owned(), "user lost target")
-    # The MCP check stopped before dispatch. Test the native boundary
-    # independently using the yet-unused original native intent.
-    try:
-        backend._native("--slot", slot, "scope", "root", bound.pin, "run", *bound.args)
-    except Refused as exc:
-        require(
-            not exc.uncertain and "前台" in exc.reason, "unexpected native response " + exc.reason
+    if app in OFFICE:
+        result["viewer_banner"] = any(
+            "viewer mode" in c["name"].lower() or "view and print only" in c["name"].lower()
+            for c in controls
         )
-        result["native_blocked"] = True
+        result["fixture_title"] = "winback" in view["title"].lower()
+        require(
+            result["viewer_banner"] and result["fixture_title"] and not result["dialog"],
+            "expected our document in Viewer Mode",
+        )
+        found = any("WB-Office-17" in c["name"] for c in controls)
+        for c in controls:
+            if not found and c["role"] == "document" and "read" in c["actions"]:
+                found = "WB-Office-17" in observe(ref=c["ref"])["text"]
+        result["uia_marker"] = found
+        if app == "powerpoint":
+            # Only the known generated slide window. No screenshot or OCR
+            # output leaves this process or becomes evidence in the logs.
+            try:
+                frame = observe(visual=True)
+                letters = "".join(w["word"] for w in frame["ocr"])
+                result["ocr_marker"] = "WBOFFICE17" in re.sub("[^A-Z0-9]", "", letters.upper())
+                result["ocr_count"] = len(frame["ocr"])
+            except Refused as exc:
+                result["ocr_issue"] = exc.reason[:80]
+        tabs = [
+            c
+            for c in controls
+            if c["role"] == "page tab"
+            and c["name"] == "View"
+            and "select" in c["actions"]
+            and c.get("selected") is False
+        ]
+        require(len(tabs) == 1, "no unique View tab")
+        act("select", tabs[0])
+        after = inventory()
+        result["view_selected"] = (
+            sum(
+                c["role"] == "page tab" and c["name"] == "View" and c.get("selected") is True
+                for c in after
+            )
+            == 1
+        )
+        return
+
+    def match(rows, op, name=None, automation_id=None):
+        hits = [
+            c
+            for c in rows
+            if op in c["actions"]
+            and (name is None or c["name"] == name)
+            and (automation_id is None or c["automation_id"] == automation_id)
+        ]
+        require(len(hits) == 1, f"{op} candidates={len(hits)}")
+        return hits[0]
+
+    entry, button, expected = {}, {}, None
+    if app == "demo":
+        entry, button = {"automation_id": "Query"}, {"automation_id": "Search"}
+        content, expected = "WB-001", "已找到 WB-001"
+    elif app.startswith("chrome"):
+        entry, button = {"name": "WB entry"}, {"name": "WB apply"}
+        content, expected = "WB-17-中文", "Confirmed WB-17-中文"
+        result["page"] = {
+            x: sum(c["name"] == x for c in controls) for x in ["WB entry", "WB apply", "Waiting"]
+        }
     else:
-        raise RuntimeError("unexpected native write")
-    require(owned() and entry()[1] == before and owned(), "changed focus or text")
-    result.update(original_unchanged=True, submissions=[], outcome="verified-takeover")
+        content = "WB-17-中文\nline two"
+    field = match(controls, "set", **entry)
+    before = observe(ref=field["ref"])["text"]
+    if app != "demo":
+        require(before == "WB-start", "unexpected initial value")
+    act("set", field, text=content)
+    controls = inventory()
+    field = match(controls, "set", **entry)
+    require(observe(ref=field["ref"])["text"] == content, "independent read failed")
+    result["readback"] = True
+    if button:
+        act("click", match(controls, "click", **button))
+        controls = inventory()
+        require(any(c["name"] == expected for c in controls), "result label missing")
+        result["response"] = True
+    if app.startswith("chrome"):
+        checkbox = match(controls, "toggle", name="WB ready")
+        act("toggle", checkbox)
+        controls = inventory()
+        require(match(controls, "toggle", name="WB ready")["checked"] is True, "toggle failed")
+        radio = match(controls, "select", name="WB south")
+        act("select", radio)
+        controls = inventory()
+        require(match(controls, "select", name="WB south")["selected"] is True, "radio failed")
+        result["form_controls"] = True
+    result["outcome"] = "verified"
 
 
 def run(app):
@@ -123,7 +239,7 @@ def run(app):
             return result
         try:
             _, slot, pid = line.split()
-            exercise(app, slot, int(pid), result, host)
+            exercise(app, slot, int(pid), result)
         except (Refused, RuntimeError) as exc:
             result["issue"] = str(exc)
             result["uncertain"] = bool(getattr(exc, "uncertain", False))
@@ -179,21 +295,7 @@ def main():
             }
         print("LAB-result", json.dumps(row, sort_keys=True), flush=True)
         try:
-            f = row["foreground"]
-            if not (
-                row["outcome"] == "verified-takeover"
-                and not row.get("issue")
-                and f["lost_focus"] == 1
-                and f["target_samples"] > 0
-                and f["foreign_events"] >= 1
-                and not f["clean"]
-                and f["exact"]
-                and f["pointer_changes"] == 0
-                and f["unknown"] == 0
-                and f["clipboard_changes"] == 0
-                and f["input_errors"] == 0
-            ):
-                raise ValueError("control not detected")
+            check(row, os.environ["WB_SWITCH"] == "true")
         except (KeyError, ValueError, TypeError) as exc:
             errors.append(f"{app} {exc}")
     if errors or not sys.argv[1:]:

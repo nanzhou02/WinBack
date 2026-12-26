@@ -37,7 +37,6 @@ internal sealed class Foreground : Form
     [DllImport("user32.dll")] static extern uint GetClipboardSequenceNumber();
     [DllImport("user32.dll")] static extern bool GetCursorPos(out System.Drawing.Point position);
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(System.Drawing.Point position);
-    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr window);
     [DllImport("user32.dll")] static extern uint SendInput(uint count, Input[] inputs, int size);
 
     readonly TextBox input = new TextBox { Multiline=true, Dock=DockStyle.Fill };
@@ -54,7 +53,7 @@ internal sealed class Foreground : Form
     long lastKey, maxKeyGap;
     readonly Stopwatch clock = new Stopwatch();
     readonly System.Windows.Forms.Timer keys = new System.Windows.Forms.Timer { Interval=45 };
-    volatile bool stop, measuring, acknowledged, take;
+    volatile bool stop, measuring, acknowledged;
     IntPtr host;
     System.Drawing.Point point;
     uint sequence;
@@ -195,33 +194,8 @@ internal sealed class Foreground : Form
             long started=clock.ElapsedMilliseconds;
             Console.WriteLine("READY " + Grant.Slot + " " + target.Pid);
             Console.Out.Flush();
-            new Thread(delegate() {
-                string cmd=Console.ReadLine();
-                if(cmd=="take") {
-                    take=true;
-                    cmd=Console.ReadLine();
-                }
-                acknowledged=cmd=="stop"; stop=true;
-            }) { IsBackground=true }.Start();
-            while(!stop && clock.ElapsedMilliseconds<150000) {
-                Pump(20);
-                if(take) {
-                    // Negative control in this disposable desktop only.
-                    // Stop typing and deliberately give the ORIGINAL test
-                    // application to the simulated user after plan, before run.
-                    keys.Stop();
-                    Pump(150);
-                    IntPtr h=new IntPtr(target.Hwnd);
-                    bool known=app=="chrome" || app=="chrome-app" || app=="notepad" || app=="demo";
-                    if(!known || switching || !target.ValidWindow() || Grant.GetForegroundWindow()!=host ||
-                        input.Text!=expected.ToString() || lostFocus!=0 || foreignEvents!=0 ||
-                        !SetForegroundWindow(h)) throw new InvalidOperationException("takeover baseline");
-                    Pump(300);
-                    if(Grant.GetForegroundWindow()!=h) throw new InvalidOperationException("takeover focus");
-                    take=false;
-                    Console.WriteLine("TAKEN");
-                }
-            }
+            new Thread(delegate() { acknowledged=Console.ReadLine()=="stop"; stop=true; }) { IsBackground=true }.Start();
+            while(!stop && clock.ElapsedMilliseconds<150000) Pump(20);
             int activeKeys=letters-startKeys, activeSwitch=switches-startSwitch;
             int activeSamples=Volatile.Read(ref samples)-startSamples;
             long activeMs=clock.ElapsedMilliseconds-started;
