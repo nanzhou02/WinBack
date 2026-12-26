@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -92,6 +93,11 @@ def exercise(app, slot, pid, result):
         result["labels"] = sorted({c["name"] for c in controls} & expected)
         result["viewer_banner"] = any("viewer mode" in c["name"].lower() for c in controls)
         result["fixture_title"] = "winback" in view["title"].lower()
+        if app == "wechat":
+            result["buttons"] = [
+                c["name"] for c in controls
+                if c["role"] == "button" and re.fullmatch(r"[A-Za-z .-]{1,38}", c["name"])
+            ]
         if app != "wechat":
             found = any("WB-Office-17" in c["name"] for c in controls)
             for c in controls:

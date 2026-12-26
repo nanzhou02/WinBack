@@ -10,6 +10,8 @@ using System.Threading;
 internal static class Programs
 {
     [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h,uint relation);
+    [DllImport("user32.dll", EntryPoint="SendMessageTimeoutW", ExactSpelling=true)]
+    static extern IntPtr CloseDialog(IntPtr h,uint msg,IntPtr w,IntPtr l,uint flags,uint ms,out IntPtr result);
     static string Env(string name) { return Environment.GetEnvironmentVariable(name); }
     static string Quote(string s) { return "\"" + s + "\""; }
 
@@ -81,6 +83,24 @@ internal static class Programs
                     +" enabled="+Grant.IsWindowEnabled(new IntPtr(win.Hwnd))+" fixture="+win.Title.ToLowerInvariant().Contains("winback"));
             if(roots.Length!=1) throw new InvalidOperationException("root count="+roots.Length+" exited="+process.HasExited);
             var target=roots[0];
+            if(viewer && target.Title.ToLowerInvariant().Contains("winback") &&
+                !Grant.IsWindowEnabled(new IntPtr(target.Hwnd))) {
+                // Dismiss only the first-run UI of this throwaway Viewer instance.
+                // No default button, agreement, sign-in or activation action.
+                var dialogs=target.Related(true);
+                if(dialogs.Length==1 && dialogs[0].ClassName=="NUIDialog" &&
+                    dialogs[0].ValidWindow() && target.ValidWindow() && target.Pid==dialogs[0].Pid) {
+                    var d=dialogs[0];
+                    string caption=System.Text.RegularExpressions.Regex.IsMatch(d.Title,@"\A[A-Za-z0-9 .,'?!-]{1,62}\z")
+                        ? d.Title : "(other)";
+                    Console.WriteLine("WINDOW viewer-setup "+caption);
+                    IntPtr answer;
+                    if(GetWindow(new IntPtr(d.Hwnd),4)==new IntPtr(target.Hwnd))
+                        CloseDialog(new IntPtr(d.Hwnd),0x10,IntPtr.Zero,IntPtr.Zero,0x23,2500,out answer);
+                    Thread.Sleep(4500);
+                    Console.WriteLine("WINDOW viewer-enabled "+Grant.IsWindowEnabled(new IntPtr(target.Hwnd)));
+                }
+            }
             target.CanAct=writable;
             target.FollowTitle=writable;
             target.FollowDialogs=viewer;
