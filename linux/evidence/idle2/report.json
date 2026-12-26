@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "mode": "idle",
+  "foreground": {
+    "pid": 9022,
+    "window": 12582919,
+    "display": ":245",
+    "focus": 12582920,
+    "pointer_start": [
+      855,
+      344
+    ],
+    "pointer_end": [
+      855,
+      344
+    ],
+    "planned_moves": 0,
+    "clipboard_paste_exact": true,
+    "samples": 286,
+    "exact": true,
+    "focus_out": 0,
+    "unexpected_pointer_motion": 0,
+    "active_changes": 0,
+    "elapsed_seconds": 12.923,
+    "max_send_interval_ms": 96.24
+  }
+}

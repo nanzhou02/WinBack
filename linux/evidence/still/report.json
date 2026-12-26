@@ -1,0 +1,255 @@
+{
+  "date_utc": "2026-12-26T13:22:04.179214+00:00",
+  "mode": "test",
+  "ok": true,
+  "reference": {
+    "apps": [
+      {
+        "name": "Mousepad",
+        "start_ns": 3571489416340,
+        "end_ns": 3573087775339,
+        "pid": 8387,
+        "window": 10485767,
+        "display": ":216",
+        "steps": [
+          {
+            "route": "AT-SPI",
+            "action": "set_text",
+            "time_ns": 3571656499985,
+            "characters": 26,
+            "surrounding_keys_ms": 44.49
+          },
+          {
+            "route": "AT-SPI",
+            "action": "press",
+            "time_ns": 3573025231588,
+            "label": "Save",
+            "surrounding_keys_ms": 66.42
+          }
+        ],
+        "file": "document.txt",
+        "bytes": 38,
+        "exact": true,
+        "concurrent_keys": 32
+      },
+      {
+        "name": "MATE Calculator",
+        "start_ns": 3573088210944,
+        "end_ns": 3576613224918,
+        "pid": 8380,
+        "window": 8388611,
+        "display": ":216",
+        "steps": [
+          {
+            "route": "AT-SPI",
+            "action": "press",
+            "time_ns": 3573758439354,
+            "label": "3",
+            "readback": "3",
+            "surrounding_keys_ms": 39.95
+          },
+          {
+            "route": "AT-SPI",
+            "action": "press",
+            "time_ns": 3574166353058,
+            "label": "7",
+            "readback": "37",
+            "surrounding_keys_ms": 59.42
+          },
+          {
+            "route": "AT-SPI",
+            "action": "press",
+            "time_ns": 3574480726312,
+            "label": "multiply",
+            "readback": "37×",
+            "surrounding_keys_ms": 49.15
+          },
+          {
+            "route": "AT-SPI",
+            "action": "press",
+            "time_ns": 3575081693562,
+            "label": "1",
+            "readback": "37×1",
+            "surrounding_keys_ms": 72.82
+          },
+          {
+            "route": "AT-SPI",
+            "action": "press",
+            "time_ns": 3575781272327,
+            "label": "9",
+            "readback": "37×19",
+            "surrounding_keys_ms": 49.01
+          },
+          {
+            "route": "AT-SPI",
+            "action": "press",
+            "time_ns": 3576112188738,
+            "label": "result",
+            "readback": "703",
+            "surrounding_keys_ms": 44.87
+          }
+        ],
+        "expression": "37 × 19",
+        "result": "703",
+        "ocr_confirmed": true,
+        "concurrent_keys": 73
+      }
+    ],
+    "foreground": {
+      "pid": 8398,
+      "window": 12582919,
+      "display": ":216",
+      "focus": 12582920,
+      "pointer_start": [
+        855,
+        344
+      ],
+      "pointer_end": [
+        855,
+        344
+      ],
+      "planned_moves": 0,
+      "clipboard_paste_exact": true,
+      "samples": 260,
+      "exact": true,
+      "focus_out": 0,
+      "unexpected_pointer_motion": 0,
+      "active_changes": 0,
+      "elapsed_seconds": 12.087,
+      "max_send_interval_ms": 132.3
+    },
+    "guards": {
+      "unfocused_input": "another window owns focus, refusing XTEST",
+      "input_permission": "input disabled on this target",
+      "disabled_save": "protected, disabled or unavailable control",
+      "ambiguous_ocr": "OCR ambiguous, missing or low confidence",
+      "out_of_bounds": "outside approved window"
+    },
+    "layout": {
+      "foreground": [
+        545,
+        84,
+        650,
+        570
+      ],
+      "editor": [
+        605,
+        149,
+        510,
+        380
+      ],
+      "calculator": [
+        25,
+        89,
+        420,
+        254
+      ],
+      "editor_fully_covered": true
+    },
+    "display": ":216",
+    "server_pid": 8334
+  },
+  "graphics": {
+    "apps": [
+      {
+        "name": "Thunar",
+        "start_ns": 3574098548611,
+        "end_ns": 3577383285923,
+        "pid": 8460,
+        "window": 8388615,
+        "display": ":225",
+        "steps": [
+          {
+            "route": "OCR + XTEST",
+            "action": "click",
+            "time_ns": 3575888648118,
+            "clicks": 2,
+            "word": "ORDERS",
+            "confidence": 89.3,
+            "box": [
+              215,
+              147,
+              49,
+              10
+            ],
+            "surrounding_keys_ms": 41.47
+          },
+          {
+            "route": "XTEST",
+            "action": "shortcut",
+            "time_ns": 3576059926555,
+            "keys": [
+              "Control_L",
+              "Shift_L",
+              "n"
+            ],
+            "surrounding_keys_ms": 64.4
+          },
+          {
+            "route": "XTEST",
+            "action": "new_folder",
+            "time_ns": 3576611774169,
+            "dialog": 8389113,
+            "name": "batch-2026",
+            "surrounding_keys_ms": 44.27
+          }
+        ],
+        "created": "Project/ORDERS/batch-2026",
+        "concurrent_keys": 69
+      },
+      {
+        "name": "Inkscape",
+        "start_ns": 3577383291721,
+        "end_ns": 3582600261543,
+        "pid": 8472,
+        "window": 10485768,
+        "display": ":225",
+        "steps": [
+          {
+            "route": "XTEST",
+            "action": "shortcut",
+            "time_ns": 3580652610165,
+            "keys": [
+              "r"
+            ],
+            "surrounding_keys_ms": 50.82
+          },
+          {
+            "route": "XTEST",
+            "action": "drag",
+            "time_ns": 3581815263241,
+            "start": [
+              486,
+              368
+            ],
+            "end": [
+              768,
+              552
+            ],
+            "surrounding_keys_ms": 40.97
+          },
+          {
+            "route": "XTEST",
+            "action": "shortcut",
+            "time_ns": 3582141889934,
+            "keys": [
+              "Control_L",
+              "s"
+            ],
+            "surrounding_keys_ms": 42.05
+          }
+        ],
+        "file": "drawing.svg",
+        "rect": {
+          "x": 428.0,
+          "y": 179.2,
+          "width": 225.60001,
+          "height": 147.2
+        },
+        "concurrent_keys": 116
+      }
+    ],
+    "display": ":225",
+    "server_pid": 8418
+  }
+}

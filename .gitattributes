@@ -1,0 +1,10 @@
+* text=auto
+*.cmd text eol=crlf
+*.cs text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.png binary
+linux/winback-linux text eol=lf
+linux/evidence/** -text
+linux/evidence/**/*.csv whitespace=cr-at-eol

@@ -1,0 +1,299 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+using System.Web.Script.Serialization;
+using System.Windows.Automation;
+
+// One command at a time. Coordinate input is restricted to a verified child session.
+internal static partial class WinBack
+{
+    const int MaxNodes = 260;
+    static volatile bool submitted;
+    static volatile Grant g;
+    static Action<bool> verifyParent;
+    static Guid parentId;
+    static bool child { get { return verifyParent!=null; } }
+    internal static void MarkSubmitted() { submitted=true; }
+    static void BeforeSend() {
+        CheckGrant(true);
+        if(child) verifyParent(true);
+        submitted=true;
+    }
+    static readonly JavaScriptSerializer json = new JavaScriptSerializer {MaxJsonLength=24000000};
+    static string Clip(string text) {
+        text = text ?? "";
+        if (text.Length <= 120) return text;
+        int end = Char.IsHighSurrogate(text[119]) ? 119 : 120;
+        return text.Substring(0, end) + "…";
+    }
+    static void Check(bool condition, string message) {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+    static void CheckGrant(bool write) {
+        Grant live = Grant.Current();
+        Check(live != null && live.Id == g.Id, "窗口、标题或授权已变化。请在面板中重新选择，再扫描。");
+        Check(!child || (SessionGuard.IsChild() && live.AllowChild),"子会话已断开或未授权。");
+        Check(!write || (g.CanAct && live.CanAct), "当前仅有读取权限。操作需要在面板中单独授权。");
+        IntPtr h = new IntPtr(g.Hwnd);
+        Check(!Grant.IsIconic(h), "请将目标窗口从最小化恢复，再切回其他应用。");
+        Check(Grant.IsWindowEnabled(h), "目标窗口不可用，可能存在弹窗。请手动检查。");
+    }
+    internal static string MakeKey(Guid grant, int[] runtime, string type, string id, string name) {
+        Check(runtime != null && runtime.Length != 0, "缺少运行时标识。");
+        string body = json.Serialize(new object[] { grant.ToString("N"),runtime,type,id,name });
+        using (var hash = SHA256.Create()) {
+            return BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(body)),0,10)
+                .Replace("-","").ToLowerInvariant();
+        }
+    }
+    sealed class Row
+    {
+        public string key, type, id, name;
+        public bool enabled, offscreen;
+        public List<string> actions = new List<string>();
+        public string state;
+        [ScriptIgnore] public AutomationElement element;
+    }
+    static T Pattern<T>(AutomationElement el, AutomationPattern p) where T : class {
+        object result;
+        return el.TryGetCurrentPattern(p,out result) ? result as T : null;
+    }
+    static Row Describe(AutomationElement element) {
+        var c = element.Current;
+        Check(!c.IsPassword && c.ProcessId == g.Pid && c.ControlType!=ControlType.Window, "跳过密码、其他进程或子窗口。");
+        string type = c.ControlType.ProgrammaticName.Replace("ControlType.","");
+        string name = c.Name ?? "";
+        string id = c.AutomationId ?? "";
+        var row = new Row {key=MakeKey(g.Id,element.GetRuntimeId(),type,id,name), name=Clip(name),
+            id=Clip(id), type=type, element=element, enabled=c.IsEnabled, offscreen=c.IsOffscreen};
+        if (type=="Edit" || type=="ComboBox" || type=="Document") {
+            var value = Pattern<ValuePattern>(element,ValuePattern.Pattern);
+            if (value != null) {
+                row.actions.Add("read");
+                if (type!="Document" && !value.Current.IsReadOnly) row.actions.Add("set");
+            }
+        }
+        if (type=="Button" || type=="Hyperlink" || type=="MenuItem" || type=="SplitButton") {
+            if (Pattern<InvokePattern>(element,InvokePattern.Pattern) != null) row.actions.Add("invoke");
+        }
+        if (type=="ListItem" || type=="TabItem" || type=="RadioButton" || type=="TreeItem") {
+            var item=Pattern<SelectionItemPattern>(element,SelectionItemPattern.Pattern);
+            if (item!=null) { row.actions.Add("select"); row.state = item.Current.IsSelected?"selected":"unselected"; }
+        }
+        if (type=="CheckBox") {
+            var check = Pattern<TogglePattern>(element,TogglePattern.Pattern);
+            if (check!=null) { row.actions.Add("toggle"); row.state=check.Current.ToggleState.ToString(); }
+        }
+        return row;
+    }
+    sealed class Inventory
+    {
+        public List<Row> rows = new List<Row>();
+        public int visited, skipped;
+        public bool partial, password;
+        readonly TreeWalker walker = TreeWalker.ControlViewWalker;
+        public void Walk(AutomationElement parent, int depth) {
+            if (depth > 22 || visited>=MaxNodes) { partial=true; return; }
+            var node=walker.GetFirstChild(parent);
+            while (node!=null) {
+                if (visited>=MaxNodes) { partial=true; return; }
+                visited++;
+                try {
+                    if(node.Current.IsPassword) { password=true; skipped++; }
+                    else if (node.Current.ProcessId==g.Pid && node.Current.ControlType!=ControlType.Window) {
+                        Row row=Describe(node);
+                        if (row.name.Length!=0 || row.actions.Count!=0 || row.id.Length!=0) rows.Add(row);
+                        if (row.type!="Edit") Walk(node,depth+1);
+                    } else skipped++;
+                } catch (Exception) { skipped++; partial=true; }
+                node=walker.GetNextSibling(node);
+            }
+        }
+    }
+    static Inventory Scan() {
+        CheckGrant(false);
+        var root = AutomationElement.FromHandle(new IntPtr(g.Hwnd));
+        Check(root!=null && root.Current.ProcessId==g.Pid,"无法读取该窗口。");
+        Inventory inv = new Inventory();
+        inv.Walk(root,1);
+        CheckGrant(false);
+        return inv;
+    }
+    static Row Unique(Inventory scan, string key) {
+        var hits = scan.rows.Where(x=>x.key==key).ToList();
+        Check(hits.Count==1, "控件已变化、重复或未找到。请重新 scan 核对。");
+        var fresh=Describe(hits[0].element);
+        Check(fresh.key==key, "控件已变化，请重新扫描。");
+        return fresh;
+    }
+    static Row DemoRow(string id) {
+        var hits=Scan().rows.Where(x=>x.id==id).ToList();
+        Check(hits.Count==1,"演示窗口未找到唯一控件 "+id);
+        return hits[0];
+    }
+    static string Read(Row r) {
+        CheckGrant(false);
+        Check(r.actions.Contains("read"),"该控件不支持值读取，请查看 scan 中的 name。");
+        var p = Pattern<ValuePattern>(r.element,ValuePattern.Pattern);
+        Check(p!=null && !r.element.Current.IsPassword,"无法读取。");
+        string value = p.Current.Value ?? "";
+        CheckGrant(false);
+        return value.Length<=1024 ? value : value.Substring(0,Char.IsHighSurrogate(value[1023]) ? 1023 : 1024)+"…";
+    }
+    static void Act(Row source,string op,string text) {
+        CheckGrant(true);
+        Row row=Describe(source.element);
+        Check(row.key==source.key && row.enabled && !row.offscreen,"控件变化、禁用或不在可见区域，请手动检查。");
+        Check(row.actions.Contains(op), "当前控件不支持此操作。不会改用模拟键鼠。");
+        var e=row.element;
+        Action send;
+        switch(op) {
+            case "set":
+                Check(text!=null && text.Length<=1024 && !text.Contains("\n") && !text.Contains("\r"), "仅支持不超过 1024 个字符的单行非敏感文本。");
+                var v = Pattern<ValuePattern>(e,ValuePattern.Pattern);
+                Check(v!=null && !v.Current.IsReadOnly && !e.Current.IsPassword,"不可写入。");
+                send=delegate { v.SetValue(text); }; break;
+            case "invoke":
+                var button=Pattern<InvokePattern>(e,InvokePattern.Pattern);
+                Check(button!=null,"按钮不可用。");
+                send=button.Invoke; break;
+            case "select":
+                var item=Pattern<SelectionItemPattern>(e,SelectionItemPattern.Pattern);
+                Check(item!=null && !item.Current.IsSelected,"选项不可用或已经选中。");
+                send=item.Select; break;
+            case "toggle":
+                var check=Pattern<TogglePattern>(e,TogglePattern.Pattern);
+                Check(check!=null && source.state==row.state && row.state==text,"必须提供最新状态 On、Off 或 Indeterminate，请重新检查。");
+                send=check.Toggle; break;
+            default: throw new InvalidOperationException("不支持的操作。");
+        }
+        CheckGrant(true);
+        IntPtr before=Grant.GetForegroundWindow();
+        if (child) Check(before==new IntPtr(g.Hwnd), "请将子会话中的目标程序放在子桌面最前面。");
+        else Check(before!=IntPtr.Zero && Grant.Owner(before)!=g.Pid, "请先切换到其他程序，让目标软件留在后台。");
+        BeforeSend();
+        try {
+            send();
+            for (int i=0;i<10;i++) {
+                Thread.Sleep(45);
+                if (Grant.GetForegroundWindow()!=before) {
+                    throw new InvalidOperationException("检测到前台窗口变化，已撤销授权。请检查实际结果。");
+                }
+            }
+            CheckGrant(true);
+        } catch { Grant.Revoke(g.Id); throw; }
+    }
+    static void DemoOnly() {
+        using (var p=Process.GetProcessById(g.Pid)) {
+            string exe=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"WinBackDemo.exe");
+            Check(g.Title=="WinBack Demo" && String.Equals(p.MainModule.FileName,exe,StringComparison.OrdinalIgnoreCase),
+                "自测仅能用于本工具包的 WinBack Demo。");
+        }
+        CheckGrant(true);
+    }
+    static object Demo() {
+        DemoOnly();
+        Thread.Sleep(4000);
+        Check(DemoRow("Result").name=="等待查询","请先在演示窗口点重置，再切换到其他程序。");
+        Act(DemoRow("Query"),"set","WB-001");
+        Check(Read(DemoRow("Query"))=="WB-001","没有读到测试输入，已停止。");
+        Act(DemoRow("Search"),"invoke",null);
+        string result=DemoRow("Result").name;
+        Check(result=="已找到 WB-001","未读到预期结果，请目视检查。");
+        return new {ok=true, result=result, note="两次操作后抽查均未发现前台窗口变化。只代表这个演示，不代表其他程序。"};
+    }
+    static object Run(string[] args) {
+        Check(args.Length>0,"用法见 README.md，先运行 scan。");
+        string op=args[0].ToLowerInvariant();
+        if (!child) {
+            g=Grant.Current();
+            Check(g!=null,"未找到有效授权。请启动面板、选择一个窗口并授权。");
+            Check(SessionGuard.Here==SessionGuard.ConsoleId && SessionGuard.Here>0,
+                 "请在本机主桌面运行命令。子会话只需打开面板。");
+            if(g.AllowChild) {
+                string reply=Bridge.Forward(g,args);
+                var response=json.DeserializeObject(reply) as Dictionary<string,object>;
+                Check(response!=null && response.ContainsKey("ok"),"未收到有效答复。");
+                if(!Object.Equals(response["ok"],true))
+                    throw new InvalidOperationException(response.ContainsKey("error")?(string)response["error"]:"请人工核对此次操作。");
+                if(op=="preview") return SavePreview(response);
+                return response;
+            }
+        }
+        if (op=="test-layers" && args.Length==1) return DemoLayers();
+        if (op=="auto" || op=="run" || op=="vision" || op=="preview") return Route(args);
+        int expected=(op=="scan" || op=="demo") ? 1 :
+            (op=="read" || op=="invoke" || op=="select") ? 2 : (op=="set" || op=="toggle") ? 3 : -1;
+        Check(args.Length==expected,"命令或参数不正确，见 README.md。");
+
+        if (op=="demo") return Demo();
+        if (op=="scan") {
+            var scan=Scan();
+            return new {ok=true, app=g.App, title=Clip(g.Title), pid=g.Pid, canAct=g.CanAct,
+                session=child?"child":"main", canSee=g.CanSee, canClick=child && g.CanClick && g.CanSee && g.CanAct,
+                partial=scan.partial, skipped=scan.skipped, controls=scan.rows};
+        }
+        if (op!="read") CheckGrant(true);
+        Row target=Unique(Scan(),args[1]);
+        if (op=="read") return new {ok=true, value=Read(target)};
+        Act(target,op,args.Length==3 ? args[2] : null);
+        return new {ok=true, submitted=true, note="已发出操作，尚未验证结果。重新 scan 核对，勿盲目重试。"};
+    }
+    internal static string ChildRequest(Bridge.Request req,Grant target,Action<bool> verify) {
+        submitted=false;
+        try {
+            SessionGuard.PhysicalPixels();
+            g=target;
+            g.CanSee &= req.see;
+            g.CanAct &= req.act;
+            parentId=req.main;
+            verifyParent=verify;
+            CheckGrant(false);
+            var answer=Run(req.args);
+            CheckGrant(false);
+            return json.Serialize(answer);
+        } catch (Exception ex) {
+            if (submitted) Grant.Revoke(target.Id);
+            return json.Serialize(new {ok=false, maybeSubmitted=submitted,
+                error=ex is InvalidOperationException ? ex.Message : ex.GetType().Name});
+        } finally { verifyParent=null; g=null; parentId=Guid.Empty; }
+    }
+    static int Main(string[] args) {
+        SessionGuard.InitDpi();
+        Console.OutputEncoding=new UTF8Encoding(false);
+        if (args.Length==1 && args[0]=="doctor") { CheckPc.Report(); return 0; }
+        using (var mutex=new Mutex(false,@"Local\WinBackOneActionV2")) {
+            bool acquired;
+            try { acquired=mutex.WaitOne(0); } catch (AbandonedMutexException) { acquired=true; }
+            if(!acquired) { Console.WriteLine("{\"ok\":false,\"error\":\"busy\"}"); return 2; }
+            try {
+                string output=null;
+                int code=0;
+                var worker=new Thread(delegate() {
+                    try { SessionGuard.PhysicalPixels(); output=json.Serialize(Run(args)); }
+                    catch (Exception ex) {
+                        if (submitted && g!=null) Grant.Revoke(g.Id);
+                        output=json.Serialize(new {ok=false, maybeSubmitted=submitted,
+                            error=ex is InvalidOperationException ? ex.Message : ex.GetType().Name,
+                            next=submitted?"可能已执行。授权已撤销，请人工检查，不要重试。":"已停止，请核对当前窗口和面板。"});
+                        code=1;
+                    }
+                });
+                worker.SetApartmentState(ApartmentState.MTA);
+                worker.IsBackground=true;
+                worker.Start();
+                if(!worker.Join(30000)) {
+                    if (g!=null) Grant.Revoke(g.Id);
+                    Console.WriteLine("{\"ok\":false,\"maybeSubmitted\":true,\"error\":\"操作超时，结果未知。请停止并人工检查，勿重试。\"}");
+                    return 3;
+                }
+                Console.WriteLine(output); return code;
+            } finally { mutex.ReleaseMutex(); }
+        }
+    }
+}
