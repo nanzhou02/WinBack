@@ -109,6 +109,10 @@ internal static partial class WinBack
     }
     static Plan FromUI(Row r,string op,string target,string method,string source) {
         Check(r.enabled && !r.offscreen && r.actions.Contains(method),"控件不可操作，未切换为其他点击方式。");
+        if(r.nativeEdit && method=="set") {
+            Check(source=="uia" && scoped!=null,"原生编辑框需要通过会话明确指定。");
+            source="win32-edit";
+        }
         return new Plan {route=source,op=op,target=target,key=r.key,method=method,row=r,state=r.state,
             signature=HashText(r.key,r.state,r.name,r.type,r.id)};
     }

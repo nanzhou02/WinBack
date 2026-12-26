@@ -15,9 +15,9 @@ set "FLAGS=/nologo /noconfig /nostdlib+ /codepage:65001 /optimize+ /platform:any
 if errorlevel 1 goto failed
 "%FX%\csc.exe" %FLAGS% /lib:"%FX%","%FX%\WPF" /target:winexe /r:System.Xaml.dll /r:WindowsBase.dll /r:PresentationCore.dll /r:PresentationFramework.dll /out:bin\WinBackDemo.exe Demo.cs
 if errorlevel 1 goto failed
-"%FX%\csc.exe" %FLAGS% /lib:"%FX%","%FX%\WPF" /target:exe /r:WindowsBase.dll /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:System.Web.Extensions.dll /r:System.Xml.dll /r:System.Web.dll /r:System.Drawing.dll /out:bin\WinBack.exe Common.cs CheckPc.cs SessionGuard.cs Bridge.cs Capabilities.cs NoFocus.cs Scope.cs Router.cs Vision.cs Wgc.cs ChildClick.cs WinBack.cs
+"%FX%\csc.exe" %FLAGS% /lib:"%FX%","%FX%\WPF" /target:exe /r:WindowsBase.dll /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:System.Web.Extensions.dll /r:System.Xml.dll /r:System.Web.dll /r:System.Drawing.dll /out:bin\WinBack.exe Common.cs CheckPc.cs SessionGuard.cs Bridge.cs Capabilities.cs NoFocus.cs NativeEdit.cs Scope.cs Router.cs Vision.cs Wgc.cs ChildClick.cs WinBack.cs
 if errorlevel 1 goto failed
-"%FX%\csc.exe" %FLAGS% /lib:"%FX%","%FX%\WPF" /target:winexe /main:WinBackPanel /r:System.Windows.Forms.dll /r:WindowsBase.dll /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:System.Web.Extensions.dll /r:System.Xml.dll /r:System.Web.dll /r:System.Drawing.dll /out:bin\Panel.exe Panel.cs Common.cs CheckPc.cs SessionGuard.cs Bridge.cs Capabilities.cs NoFocus.cs Scope.cs Router.cs Vision.cs Wgc.cs ChildClick.cs WinBack.cs
+"%FX%\csc.exe" %FLAGS% /lib:"%FX%","%FX%\WPF" /target:winexe /main:WinBackPanel /r:System.Windows.Forms.dll /r:WindowsBase.dll /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:System.Web.Extensions.dll /r:System.Xml.dll /r:System.Web.dll /r:System.Drawing.dll /out:bin\Panel.exe Panel.cs Common.cs CheckPc.cs SessionGuard.cs Bridge.cs Capabilities.cs NoFocus.cs NativeEdit.cs Scope.cs Router.cs Vision.cs Wgc.cs ChildClick.cs WinBack.cs
 if errorlevel 1 goto failed
 if /i not "%~1"=="--build-only" start "" "%CD%\bin\Panel.exe"
 popd

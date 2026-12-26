@@ -278,7 +278,9 @@ class Windows:
         if route in ("child-ocr", "child-image", "child-drag"):
             if session != "child" or not probe.get("canClick"):
                 raise Refused("coordinate input needs a separately authorized child session")
-        elif route not in ("uia", "ocr-uia"):
+        elif route not in ("uia", "ocr-uia") and not (
+            route == "win32-edit" and probe.get("version") == 1
+        ):
             raise Refused("unapproved action method")
 
     def prepare(self, job):

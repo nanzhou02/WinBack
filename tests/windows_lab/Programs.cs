@@ -65,7 +65,7 @@ internal static class Programs
         // A GUI child must not retain the lab's redirected stdin/stdout pipes.
         var start=new ProcessStartInfo(path,args) {UseShellExecute=true, WorkingDirectory=Path.GetDirectoryName(path)};
         using(var process=Process.Start(start)) {
-            Thread.Sleep(writable ? 2400 : viewer ? 9000 : 21500);
+            Thread.Sleep(writable ? (app.StartsWith("chrome")?5000:2400) : viewer ? 9000 : 21500);
             Grant[] matches, roots;
             int waits=0;
             do {

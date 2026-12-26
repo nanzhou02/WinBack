@@ -595,6 +595,7 @@ class Task:
         if job["op"] in ("click", "select", "toggle", "set") and plan["route"] not in (
             "AT-SPI",
             "uia",
+            *(("win32-edit",) if job["op"] == "set" and self.backend.platform == "windows" else ()),
         ):
             require(
                 self.scope[app].get("visual")

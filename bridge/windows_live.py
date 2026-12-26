@@ -575,7 +575,10 @@ class Panels:
             and (
                 (
                     raw
-                    and proposal["route"] == "uia"
+                    and proposal["route"]
+                    == (
+                        "win32-edit" if raw.get("nativeEdit") is True and action == "set" else "uia"
+                    )
                     and proposal.get("control", {}).get("key") == raw["key"]
                 )
                 or (

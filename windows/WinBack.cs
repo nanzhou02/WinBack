@@ -57,7 +57,7 @@ internal static partial class WinBack
     sealed class Row
     {
         public string key, type, id, name;
-        public bool enabled, offscreen, multiline;
+        public bool enabled, offscreen, multiline, nativeEdit;
         public List<string> actions = new List<string>();
         public string state;
         [ScriptIgnore] public AutomationElement element;
@@ -83,6 +83,10 @@ internal static partial class WinBack
                 if ((type!="Document" || scoped!=null) && !value.Current.IsReadOnly) row.actions.Add("set");
             } else if (scoped!=null && Pattern<TextPattern>(element,TextPattern.Pattern)!=null) {
                 row.actions.Add("read");
+                if(row.multiline && !scoped.modal && NativeEdit.Supported(g,c.NativeWindowHandle)) {
+                    row.nativeEdit=true;
+                    row.actions.Add("set");
+                }
             }
         }
         if (type=="Button" || type=="Hyperlink" || type=="MenuItem" || type=="SplitButton") {
@@ -166,7 +170,8 @@ internal static partial class WinBack
     static void Act(Row source,string op,string text) {
         CheckGrant(true);
         Row row=Describe(source.element);
-        Check(row.key==source.key && row.enabled && !row.offscreen,"控件变化、禁用或不在可见区域，请手动检查。");
+        Check(row.key==source.key && row.nativeEdit==source.nativeEdit && row.enabled && !row.offscreen,
+            "控件变化、禁用或不在可见区域，请手动检查。");
         Check(row.actions.Contains(op), "当前控件不支持此操作。不会改用模拟键鼠。");
         var e=row.element;
         switch(op) {
@@ -176,7 +181,7 @@ internal static partial class WinBack
                         !text.Any(ch=>Char.IsControl(ch) && ch!='\n' && ch!='\t'),"只支持有限长度的非敏感文本。");
                 else Check(text!=null && text.Length<=1024 && !text.Contains("\n") && !text.Contains("\r"), "仅支持不超过 1024 个字符的单行非敏感文本。");
                 var v = Pattern<ValuePattern>(e,ValuePattern.Pattern);
-                Check(v!=null && !v.Current.IsReadOnly && !e.Current.IsPassword,"不可写入。");
+                Check(!e.Current.IsPassword && (row.nativeEdit ? v==null : v!=null && !v.Current.IsReadOnly),"不可写入。");
                 if(scoped!=null) text=text.Replace("\n","\r\n");
                 break;
             case "invoke":
@@ -193,7 +198,9 @@ internal static partial class WinBack
                 break;
             default: throw new InvalidOperationException("不支持的操作。");
         }
-        var send=NoFocus.Bind(g,e,op,text);
+        Action send=row.nativeEdit && op=="set" ?
+            NativeEdit.Bind(g,e.Current.NativeWindowHandle,Read(row),text,delegate{ CheckGrant(true); }) :
+            NoFocus.Bind(g,e,op,text);
         SubmitGuarded(delegate(Action confirm) {
             confirm();
             if(op=="invoke") InvokeOwned(send);

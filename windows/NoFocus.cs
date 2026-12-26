@@ -58,6 +58,12 @@ internal static class NoFocus
     }
     [ComImport, Guid("fb377fbe-8ea6-46d5-9c73-6499642d3059"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface Button { void Invoke(); }
+    [ComImport, Guid("828055ad-355b-4435-86d5-3b51c14a9b1b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface Legacy {
+        void Unused00();
+        void DoDefaultAction();
+        void SetValue([MarshalAs(UnmanagedType.LPWStr)] string text);
+    }
     [ComImport, Guid("a8efa66a-0fda-421a-9194-38021f3578ea"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface Item { void Select(); void Unused01(); void Unused02(); int Selected(); }
     [ComImport, Guid("94cf8058-9b8d-4ab9-8bfd-4cd0a33c8c70"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -102,7 +108,9 @@ internal static class NoFocus
             case "set":
                 var value=target.GetCurrentPattern(10002) as Value;
                 Need(value!=null && value.IsReadOnly()==0);
-                send=delegate { value.SetValue(text); };
+                var legacy=target.GetCurrentPattern(10018) as Legacy;
+                if(legacy==null) throw new InvalidOperationException("No LegacyIAccessible provider");
+                send=delegate { legacy.SetValue(text); };
                 break;
             case "invoke":
                 var button=target.GetCurrentPattern(10000) as Button;
