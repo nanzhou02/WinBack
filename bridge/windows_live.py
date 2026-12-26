@@ -301,7 +301,7 @@ class Panels:
             ]
         return result
 
-    def open(self, app, alongside=False):
+    def open(self, app, alongside=False, *, _complete=False):
         require(
             app in self.grants
             and (not self.instances or alongside)
@@ -312,7 +312,7 @@ class Panels:
         sid = secrets.token_hex(16)
         s = self.instances[sid] = Session(app, self.grants[app], sid)
         try:
-            result = self.observe(sid)
+            result = self.observe(sid, _complete=_complete)
             if len(result["windows"]) == 1:
                 s.startup_ref = result["window_ref"]
             return result
@@ -365,7 +365,10 @@ class Panels:
         require(isinstance(value, str) and len(value) <= 65536, "incomplete UIA text")
         return value
 
-    def observe(self, session, ref=None, visual=False, offset=0):
+    def observe(self, session, ref=None, visual=False, offset=0, *, _complete=False):
+        # The native adapter bounds and validates a single UIA scan. Keep
+        # unfiltered rows in the broker when checking a whole-view predicate.
+        require(not _complete or (not offset and not visual and ref is None), "invalid full scan")
         s = self._check(session)
         if ref is not None:
             require(
@@ -383,7 +386,7 @@ class Panels:
             )
         row, info = self._inventory(s)
         controls = self._scan(s, row)
-        page = controls[offset : offset + PAGE]
+        page = controls if _complete else controls[offset : offset + PAGE]
         # Keep all pages in the current unchanged inventory.
         s.keys = {k: v for k, v in s.keys.items() if v[0] == row["pin"]}
         for raw, control in page:
@@ -394,7 +397,7 @@ class Panels:
             semantic=bool(controls),
             uia=True,
             visible=len(controls),
-            next_offset=offset + PAGE if offset + PAGE < len(controls) else None,
+            next_offset=offset + PAGE if not _complete and offset + PAGE < len(controls) else None,
             visual_allowed=s.app in self.visual and row["canSee"],
             can_act=row["canAct"],
             foreground=row["foreground"],

@@ -171,6 +171,53 @@ class WindowsAgent(unittest.TestCase):
         self.assertEqual(self.call("winback_plan", job)["outcome"], "already_satisfied")
         self.assertEqual(self.ui.clicked, 1)
 
+    def test_full_uia_tree_before_projection_or_manual_verification(self):
+        class Ribbon(Native):
+            duplicate = False
+
+            def __call__(self, *args):
+                response = super().__call__(*args)
+                if args[5] == "scan":
+                    controls = response["result"]["controls"]
+                    controls[:0] = [
+                        ui("a", f"Hidden {i}", "Text", ()) | {"key": f"{i:020x}"}
+                        for i in range(562)
+                    ]
+                    if self.duplicate:
+                        controls.append(ui("b", "Report", "Document", ("read", "set")))
+                return response
+
+        backend = Windows(grants={"notes": "docs"}, agents=["notes"])
+        native = backend._native = Ribbon()
+        fields = [{"automation_id": "Report"}]
+        for limited in (False, True):
+            with self.subTest(limited=limited):
+                native.duplicate = False
+                policy = {"notes": dict(read_fields=fields, edit_fields=fields)}
+                service = Service(backend, policies=policy if limited else None)
+                view = service.call("winback_open", {"app": "notes"})["observation"]
+                self.assertEqual(len(view["controls"]), 1 if limited else 80)
+                self.assertEqual(view.get("next_offset"), None if limited else 80)
+                if limited:
+                    self.assertNotIn("Hidden", str(view))
+                job = dict(
+                    session=view["session"],
+                    op="set",
+                    target="#Report",
+                    text=str(limited),
+                    expect=dict(source="field", automation_id="Report", equals=str(limited)),
+                )
+                proposal = service.call("winback_plan", job)
+                proof = service.call("winback_execute", {"ticket": proposal["ticket"]})
+                self.assertEqual(proof["outcome"], "verified")
+                native.duplicate = True
+                with self.assertRaises(Refused):
+                    service.call("winback_plan", job)
+                with self.assertRaises(Refused):
+                    service.call("winback_observe", {"session": view["session"], "_complete": True})
+                service.call("winback_close", {"session": view["session"]})
+        self.assertEqual(len(native.sent), 2)
+
     def test_named_panel_automation_id_with_title_change(self):
         backend = Windows(grants={"notes": "docs"}, agents=["notes"])
         backend._native = Native()

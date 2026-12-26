@@ -255,6 +255,8 @@ class Access:
         return stripped(inv) if self.rules(sid) else inv
 
     def opened(self, **args):
+        if self.policies and self.backend.platform == "windows":
+            args["_complete"] = True
         snap = self.live.open(**args)
         sid = snap["session"]
         try:
@@ -290,7 +292,11 @@ class Access:
         return {**stripped(value), payload: value[payload]}
 
     def _snapshot(self, sid):
-        return self.live.observe(sid) if sid else self.backend.observe("scan")
+        if not sid:
+            return self.backend.observe("scan")
+        if self.backend.platform == "windows":
+            return self.live.observe(sid, _complete=True)
+        return self.live.observe(sid)
 
     def scan(self, sid):
         return project(self._snapshot(sid), self.rules(sid))
