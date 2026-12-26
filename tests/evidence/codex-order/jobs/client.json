@@ -1,0 +1,451 @@
+{
+  "cli": "winback-lab/0.172.0-alpha.2",
+  "client_display": ":275",
+  "skill": {
+    "name": "winback",
+    "scope": "repo",
+    "enabled": true,
+    "sha256": "bbfebe7d980d7556392ed55a18ce9caaabe947fddb3fb761bf8b3b18df070437"
+  },
+  "version": "0.6.0",
+  "apps": {
+    "orders": {
+      "display": ":315",
+      "pid": 87541,
+      "server_pid": 87501
+    },
+    "calculator": {
+      "display": ":316",
+      "pid": 87680,
+      "server_pid": 87640
+    },
+    "draft": {
+      "display": ":317",
+      "pid": 87749,
+      "server_pid": 87709
+    }
+  },
+  "events": [
+    {
+      "tool": "winback_status",
+      "start_ns": 26764921650426,
+      "end_ns": 26765091323704,
+      "ok": true,
+      "sessions": 0
+    },
+    {
+      "tool": "winback_status",
+      "start_ns": 26765242685826,
+      "end_ns": 26765413340855,
+      "ok": true,
+      "sessions": 0
+    },
+    {
+      "tool": "winback_status",
+      "start_ns": 26765514450183,
+      "end_ns": 26765683926203,
+      "ok": true,
+      "sessions": 0
+    },
+    {
+      "tool": "winback_status",
+      "start_ns": 26765835191287,
+      "end_ns": 26766005742773,
+      "ok": true,
+      "sessions": 0
+    },
+    {
+      "tool": "winback_open",
+      "start_ns": 26767969444638,
+      "end_ns": 26770833506867,
+      "ok": true
+    },
+    {
+      "tool": "winback_observe",
+      "start_ns": 26773405957986,
+      "end_ns": 26773482385620,
+      "ok": true
+    },
+    {
+      "tool": "winback_observe",
+      "start_ns": 26773686485082,
+      "end_ns": 26773796120381,
+      "ok": true
+    },
+    {
+      "tool": "winback_plan",
+      "start_ns": 26775872188497,
+      "end_ns": 26776165909459,
+      "ok": true,
+      "submitted": false
+    },
+    {
+      "tool": "winback_execute",
+      "start_ns": 26778545938912,
+      "end_ns": 26779527698986,
+      "ok": true,
+      "verified": true,
+      "submitted": true,
+      "outcome": "verified",
+      "maybe_submitted": false,
+      "verification": {
+        "source": "field",
+        "test": "equals",
+        "passed": true
+      },
+      "result": {
+        "route": "AT-SPI",
+        "time_ns": 26778794358951,
+        "op": "click",
+        "app": "orders",
+        "pid": 87541,
+        "server_pid": 87501,
+        "display": ":315"
+      }
+    },
+    {
+      "tool": "winback_observe",
+      "start_ns": 26782044663330,
+      "end_ns": 26782073467635,
+      "ok": true
+    },
+    {
+      "tool": "winback_observe",
+      "start_ns": 26782174375609,
+      "end_ns": 26782247048076,
+      "ok": true
+    },
+    {
+      "tool": "winback_observe",
+      "start_ns": 26782398050331,
+      "end_ns": 26782461082976,
+      "ok": true
+    },
+    {
+      "tool": "winback_observe",
+      "start_ns": 26782612401084,
+      "end_ns": 26782686532511,
+      "ok": true
+    },
+    {
+      "tool": "winback_plan",
+      "start_ns": 26782837623177,
+      "end_ns": 26782958296500,
+      "ok": true,
+      "verified": true,
+      "submitted": false,
+      "outcome": "already_satisfied"
+    },
+    {
+      "tool": "winback_open",
+      "start_ns": 26785374054865,
+      "end_ns": 26788495748180,
+      "ok": true
+    },
+    {
+      "tool": "winback_open",
+      "start_ns": 26788698094152,
+      "end_ns": 26791385478000,
+      "ok": true
+    },
+    {
+      "tool": "winback_goal",
+      "start_ns": 26797485018800,
+      "end_ns": 26798606490534,
+      "ok": true,
+      "state": "waiting",
+      "actions": 0,
+      "turns": 0
+    },
+    {
+      "tool": "winback_advance",
+      "start_ns": 26801980514989,
+      "end_ns": 26803769602005,
+      "ok": true,
+      "state": "waiting",
+      "actions": 1,
+      "turns": 1,
+      "decision": {
+        "op": "set",
+        "app": "calculator",
+        "field": "c1"
+      }
+    },
+    {
+      "tool": "winback_advance",
+      "start_ns": 26805680343546,
+      "end_ns": 26807273555204,
+      "ok": true,
+      "state": "waiting",
+      "actions": 2,
+      "turns": 2,
+      "decision": {
+        "op": "press",
+        "app": "calculator",
+        "target": "result"
+      }
+    },
+    {
+      "tool": "winback_advance",
+      "start_ns": 26809597735474,
+      "end_ns": 26811907035232,
+      "ok": true,
+      "state": "waiting",
+      "actions": 3,
+      "turns": 3,
+      "decision": {
+        "op": "set",
+        "app": "calculator",
+        "field": "c1"
+      }
+    },
+    {
+      "tool": "winback_advance",
+      "start_ns": 26814926519833,
+      "end_ns": 26816672690045,
+      "ok": true,
+      "state": "waiting",
+      "actions": 4,
+      "turns": 4,
+      "decision": {
+        "op": "press",
+        "app": "calculator",
+        "target": "result"
+      }
+    },
+    {
+      "tool": "winback_advance",
+      "start_ns": 26819995296499,
+      "end_ns": 26820697274830,
+      "ok": true,
+      "state": "waiting",
+      "actions": 5,
+      "turns": 5,
+      "decision": {
+        "op": "set",
+        "app": "draft",
+        "field": "c0"
+      }
+    },
+    {
+      "tool": "winback_advance",
+      "start_ns": 26823722876750,
+      "end_ns": 26824586077171,
+      "ok": true,
+      "state": "complete",
+      "actions": 5,
+      "turns": 6,
+      "decision": {
+        "op": "finish"
+      },
+      "verification": {
+        "kind": "checks",
+        "results": [
+          {
+            "index": 1,
+            "app": "orders",
+            "source": "field",
+            "test": "equals",
+            "passed": true
+          },
+          {
+            "index": 2,
+            "app": "orders",
+            "source": "field",
+            "test": "equals",
+            "passed": true
+          },
+          {
+            "index": 3,
+            "app": "calculator",
+            "source": "field",
+            "test": "equals",
+            "passed": true
+          },
+          {
+            "index": 4,
+            "app": "draft",
+            "source": "document",
+            "test": "contains",
+            "passed": true
+          },
+          {
+            "index": 5,
+            "app": "draft",
+            "source": "document",
+            "test": "contains",
+            "passed": true
+          },
+          {
+            "index": 6,
+            "app": "draft",
+            "source": "document",
+            "test": "contains",
+            "passed": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "app": "calculator",
+          "op": "set",
+          "action": "set",
+          "route": "AT-SPI",
+          "title": "",
+          "modal": false,
+          "window": 8388611,
+          "pid": 87680,
+          "display": ":316",
+          "server_pid": 87640,
+          "start_ns": 26802575287098,
+          "execution_ns": 26802935848664,
+          "time_ns": 26803294343480,
+          "end_ns": 26803294749938,
+          "verified": true,
+          "control": {
+            "name": "",
+            "role": "editbar"
+          },
+          "observed_change": true
+        },
+        {
+          "app": "calculator",
+          "op": "click",
+          "action": "click",
+          "route": "AT-SPI",
+          "title": "",
+          "modal": false,
+          "window": 8388611,
+          "pid": 87680,
+          "display": ":316",
+          "server_pid": 87640,
+          "start_ns": 26806174573484,
+          "execution_ns": 26806484198754,
+          "time_ns": 26806794724147,
+          "end_ns": 26806795177980,
+          "verified": false,
+          "control": {
+            "name": "result",
+            "role": "button"
+          },
+          "observed_change": true,
+          "condition_met": true
+        },
+        {
+          "app": "calculator",
+          "op": "set",
+          "action": "set",
+          "route": "AT-SPI",
+          "title": "",
+          "modal": false,
+          "window": 8388611,
+          "pid": 87680,
+          "display": ":316",
+          "server_pid": 87640,
+          "start_ns": 26810329064650,
+          "execution_ns": 26810792969533,
+          "time_ns": 26811304727289,
+          "end_ns": 26811305271575,
+          "verified": true,
+          "control": {
+            "name": "",
+            "role": "editbar"
+          },
+          "observed_change": true
+        },
+        {
+          "app": "calculator",
+          "op": "click",
+          "action": "click",
+          "route": "AT-SPI",
+          "title": "",
+          "modal": false,
+          "window": 8388611,
+          "pid": 87680,
+          "display": ":316",
+          "server_pid": 87640,
+          "start_ns": 26815445670804,
+          "execution_ns": 26815774828945,
+          "time_ns": 26816126295233,
+          "end_ns": 26816126787493,
+          "verified": false,
+          "control": {
+            "name": "result",
+            "role": "button"
+          },
+          "observed_change": true,
+          "condition_met": true
+        },
+        {
+          "app": "draft",
+          "op": "set",
+          "action": "set",
+          "route": "AT-SPI",
+          "title": "",
+          "modal": false,
+          "window": 8388611,
+          "pid": 87749,
+          "display": ":317",
+          "server_pid": 87709,
+          "start_ns": 26820234367649,
+          "execution_ns": 26820388953343,
+          "time_ns": 26820558192425,
+          "end_ns": 26820561092351,
+          "verified": true,
+          "control": {
+            "name": "",
+            "role": "text"
+          },
+          "observed_change": true
+        }
+      ],
+      "maybe_submitted": false,
+      "artifacts": []
+    },
+    {
+      "tool": "winback_observe",
+      "start_ns": 26827401879759,
+      "end_ns": 26827513771461,
+      "ok": true
+    },
+    {
+      "tool": "winback_plan",
+      "start_ns": 26829331074883,
+      "end_ns": 26829424652335,
+      "ok": false,
+      "outcome": "not_submitted",
+      "maybe_submitted": false
+    },
+    {
+      "tool": "winback_observe",
+      "start_ns": 26832727837679,
+      "end_ns": 26832848219011,
+      "ok": true
+    },
+    {
+      "tool": "winback_close",
+      "start_ns": 26832999460166,
+      "end_ns": 26833173118579,
+      "ok": true
+    },
+    {
+      "tool": "winback_close",
+      "start_ns": 26833324268839,
+      "end_ns": 26833495287183,
+      "ok": true
+    },
+    {
+      "tool": "winback_close",
+      "start_ns": 26833702610645,
+      "end_ns": 26833875335559,
+      "ok": true
+    },
+    {
+      "tool": "winback_status",
+      "start_ns": 26834027362179,
+      "end_ns": 26834204265636,
+      "ok": true,
+      "sessions": 0
+    }
+  ]
+}

@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from jsonschema import Draft202012Validator
 
 from . import verification as proof
+from .access import FIELDS, check_scope
 from .native import WEIXIN_PROVIDER, WEIXIN_ROUTE, InspectionInterrupted, Refused
 
 PROMPT = """You plan an approved task using live applications. The user's goal and the
@@ -75,6 +76,8 @@ SCOPE = obj(
         preview=BOOL,
         switch=BOOL,
         primary_dialog=string(160),
+        read_fields=FIELDS,
+        edit_fields=FIELDS,
         commands=array(dict(type="string", enum=["new_window", "find", "replace"]), 3),
         dialogs=array(DIALOG, 6),
         targets=LABELS,
@@ -262,6 +265,7 @@ class Task:
         self.summary = ""
         self.start_ns = time.monotonic_ns()
         for entry in args["scope"]:
+            check_scope(entry)
             program = self.apps._check(entry["session"]).app
             app = entry.get("alias", program)
             require(
@@ -271,6 +275,19 @@ class Task:
                 and all(s["session"] != entry["session"] for s in self.scope.values()),
                 "unapproved or duplicate agent app",
             )
+            if service.access.policies and any(
+                entry.get(k)
+                for k in (
+                    "visual",
+                    "preview",
+                    "switch",
+                    "dialogs",
+                    "primary_dialog",
+                    "commands",
+                    "export",
+                )
+            ):
+                raise Refused("field limits prohibit window, visual, command and export extensions")
             require(not entry.get("visual") or program in self.apps.visual, "missing visual grant")
             require(not entry.get("preview") or entry.get("visual"), "preview needs visual grant")
             require(
@@ -310,7 +327,7 @@ class Task:
 
     def _observe(self, app, **opts):
         self._guard()
-        obj = self.apps.observe(self._sid(app), **opts)
+        obj = self.service.access.observe(session=self._sid(app), **opts)
         require(
             obj["app"] == self.programs[app] and obj["session"] == self._sid(app),
             "application changed",
@@ -395,7 +412,9 @@ class Task:
         items = {}
         rows = []
         values = {}
-        can_read = grant.get("read") and (not active(snap)["dialog"] or policy.get("edit"))
+        # The approved startup dialog is the app's main view. Never require
+        # write access to read it. Child dialogs still need their own grant.
+        can_read = grant.get("read") and (policy is grant or policy.get("edit"))
         require(not field or can_read, "field read outside goal scope")
         for i, c in enumerate(snap["controls"]):
             if not c["name"] and not c["actions"]:
@@ -403,6 +422,8 @@ class Task:
             key = "c" + str(i + offset)
             items[key] = c
             item = dict(id=key, role=c["role"], name=c["name"])
+            if c.get("automation_id"):
+                item["automation_id"] = c["automation_id"]
             if not c["enabled"]:
                 item["disabled"] = True
             for attribute in ("checked", "selected", "focused", "multiline"):
@@ -431,7 +452,12 @@ class Task:
                     "document frame",
                 )
             )
-            if can_read and readable and c["enabled"]:
+            if (
+                can_read
+                and readable
+                and c["enabled"]
+                and (not snap.get("field_limited") or "read" in c["actions"])
+            ):
                 item["readable"] = True
                 if len(values) < 6 or field == key:
                     result = self._observe(app, ref=c["ref"])
@@ -525,7 +551,9 @@ class Task:
                 continue
             if saving:
                 self._fresh(peer)
-            elif self.apps.windows(self._sid(peer))["windows"] != view.snapshot["windows"]:
+            elif (
+                self.service.access.windows(self._sid(peer))["windows"] != view.snapshot["windows"]
+            ):
                 self.capture(peer)
                 raise Replan("another application's windows changed; review the updated task")
 

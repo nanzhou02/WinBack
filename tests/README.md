@@ -1,5 +1,7 @@
 # WinBack MCP 预设任务前台输入联测
 
+使用仓库 Skill、Codex CLI 和受限字段的三次现场任务见 [Codex 跨软件实测](CODEX.md)。
+
 五款新软件的通用会话联测见[独立报告](GENERAL.md)。模型实时规划的多窗口、弹窗和跨软件任务见[四轮 AI 联测](TASKS.md)。各组结果分别统计。
 
 在 Debian 13 上，用官方 Python MCP SDK 的 `ClientSession` 通过 stdio 启动仓库里的 `winback_mcp.py`。客户端、服务和前台 Mousepad 共享一个专门用于测试的 Xvfb 显示会话。服务为每次探测和执行另开独立的 Xvfb 与 D-Bus 会话。这样即使程序错误地使用继承的显示地址，测试也会在模拟前台发现干扰，不必向真实用户桌面发送按键。

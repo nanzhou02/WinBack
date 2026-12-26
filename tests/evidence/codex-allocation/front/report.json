@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "moving": false,
+  "start_ns": 26510052546882,
+  "end_ns": 26599349360580,
+  "command_exit": 0,
+  "foreground": {
+    "pid": 85530,
+    "other_pid": 85505,
+    "windows": [
+      10485763,
+      8388611
+    ],
+    "display": ":275",
+    "focus": [
+      10485764,
+      8388612
+    ],
+    "clipboard_owners": [
+      10485798,
+      8388619
+    ],
+    "resource_id_mask": 2097151,
+    "pointer_start": [
+      790,
+      139
+    ],
+    "pointer_end": [
+      790,
+      139
+    ],
+    "planned_moves": 0,
+    "planned_switches": 64,
+    "planned_input_waits": 0,
+    "longest_input_wait_ms": 0.0,
+    "verified_pastes": 64,
+    "clipboard_paste_exact": true,
+    "samples": 1152,
+    "exact": true,
+    "unplanned_focus_changes": 0,
+    "unexpected_pointer_motion": 0,
+    "elapsed_seconds": 91.224,
+    "max_send_interval_ms": 670.19
+  },
+  "switching": true,
+  "display": ":275",
+  "server_pid": 85468,
+  "concurrent_keys": 1131
+}

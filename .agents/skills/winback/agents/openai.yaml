@@ -1,0 +1,7 @@
+interface:
+  display_name: "WinBack 后台操作"
+  short_description: "在已授权 Windows 窗口或 Linux 私有桌面完成任务并逐步核验结果"
+  brand_color: "#087D69"
+  default_prompt: "用 $winback 检查当前可用的后台操作能力。只做状态检查，先不修改应用或启动新实例。"
+policy:
+  allow_implicit_invocation: true

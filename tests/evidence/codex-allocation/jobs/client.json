@@ -1,0 +1,432 @@
+{
+  "cli": "winback-lab/0.172.0-alpha.2",
+  "client_display": ":275",
+  "skill": {
+    "name": "winback",
+    "scope": "repo",
+    "enabled": true,
+    "sha256": "bbfebe7d980d7556392ed55a18ce9caaabe947fddb3fb761bf8b3b18df070437"
+  },
+  "version": "0.6.0",
+  "apps": {
+    "incoming": {
+      "display": ":315",
+      "pid": 85743,
+      "server_pid": 85703
+    },
+    "calculator": {
+      "display": ":316",
+      "pid": 85850,
+      "server_pid": 85810
+    },
+    "report": {
+      "display": ":317",
+      "pid": 85919,
+      "server_pid": 85879
+    }
+  },
+  "events": [
+    {
+      "tool": "winback_status",
+      "start_ns": 26515462621903,
+      "end_ns": 26515685157720,
+      "ok": true,
+      "sessions": 0
+    },
+    {
+      "tool": "winback_status",
+      "start_ns": 26515838185021,
+      "end_ns": 26516059578570,
+      "ok": true,
+      "sessions": 0
+    },
+    {
+      "tool": "winback_status",
+      "start_ns": 26516211209167,
+      "end_ns": 26516431457990,
+      "ok": true,
+      "sessions": 0
+    },
+    {
+      "tool": "winback_status",
+      "start_ns": 26516582870143,
+      "end_ns": 26516752095748,
+      "ok": true,
+      "sessions": 0
+    },
+    {
+      "tool": "winback_open",
+      "start_ns": 26518685004486,
+      "end_ns": 26521711114276,
+      "ok": true
+    },
+    {
+      "tool": "winback_observe",
+      "start_ns": 26523785429338,
+      "end_ns": 26523952896223,
+      "ok": true
+    },
+    {
+      "tool": "winback_plan",
+      "start_ns": 26531127618674,
+      "end_ns": 26531480715665,
+      "ok": true,
+      "submitted": false
+    },
+    {
+      "tool": "winback_execute",
+      "start_ns": 26534159119599,
+      "end_ns": 26534698109807,
+      "ok": true,
+      "verified": true,
+      "submitted": true,
+      "outcome": "verified",
+      "maybe_submitted": false,
+      "verification": {
+        "source": "document",
+        "test": "equals",
+        "passed": true
+      },
+      "result": {
+        "route": "AT-SPI",
+        "time_ns": 26534475873446,
+        "op": "set",
+        "app": "incoming",
+        "pid": 85743,
+        "server_pid": 85703,
+        "display": ":315"
+      }
+    },
+    {
+      "tool": "winback_observe",
+      "start_ns": 26538880158466,
+      "end_ns": 26538946885456,
+      "ok": true
+    },
+    {
+      "tool": "winback_plan",
+      "start_ns": 26539156487655,
+      "end_ns": 26539374285253,
+      "ok": true,
+      "verified": true,
+      "submitted": false,
+      "outcome": "already_satisfied"
+    },
+    {
+      "tool": "winback_open",
+      "start_ns": 26539577029109,
+      "end_ns": 26543110921835,
+      "ok": true
+    },
+    {
+      "tool": "winback_open",
+      "start_ns": 26545536878403,
+      "end_ns": 26549814670621,
+      "ok": true
+    },
+    {
+      "tool": "winback_goal",
+      "start_ns": 26557549537927,
+      "end_ns": 26559013144212,
+      "ok": true,
+      "state": "waiting",
+      "actions": 0,
+      "turns": 0
+    },
+    {
+      "tool": "winback_advance",
+      "start_ns": 26565304246575,
+      "end_ns": 26567009407191,
+      "ok": true,
+      "state": "waiting",
+      "actions": 1,
+      "turns": 1,
+      "decision": {
+        "op": "set",
+        "app": "calculator",
+        "field": "c36"
+      }
+    },
+    {
+      "tool": "winback_advance",
+      "start_ns": 26569734659437,
+      "end_ns": 26571567370954,
+      "ok": true,
+      "state": "waiting",
+      "actions": 2,
+      "turns": 2,
+      "decision": {
+        "op": "press",
+        "app": "calculator",
+        "target": "result"
+      }
+    },
+    {
+      "tool": "winback_advance",
+      "start_ns": 26578743894083,
+      "end_ns": 26580598324496,
+      "ok": true,
+      "state": "waiting",
+      "actions": 3,
+      "turns": 3,
+      "decision": {
+        "op": "set",
+        "app": "report",
+        "field": "c14"
+      }
+    },
+    {
+      "tool": "winback_advance",
+      "start_ns": 26582837556313,
+      "end_ns": 26589015646260,
+      "ok": true,
+      "state": "waiting",
+      "actions": 7,
+      "turns": 4,
+      "decision": {
+        "op": "save",
+        "app": "report"
+      }
+    },
+    {
+      "tool": "winback_advance",
+      "start_ns": 26591697156326,
+      "end_ns": 26593318113923,
+      "ok": true,
+      "state": "complete",
+      "actions": 7,
+      "turns": 5,
+      "decision": {
+        "op": "finish"
+      },
+      "verification": {
+        "kind": "checks",
+        "results": [
+          {
+            "index": 1,
+            "app": "incoming",
+            "source": "document",
+            "test": "equals",
+            "passed": true
+          },
+          {
+            "index": 2,
+            "app": "calculator",
+            "source": "field",
+            "test": "equals",
+            "passed": true
+          },
+          {
+            "index": 3,
+            "app": "report",
+            "source": "export",
+            "test": "contains",
+            "passed": true
+          },
+          {
+            "index": 4,
+            "app": "report",
+            "source": "export",
+            "test": "contains",
+            "passed": true
+          },
+          {
+            "index": 5,
+            "app": "report",
+            "source": "export",
+            "test": "contains",
+            "passed": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "app": "calculator",
+          "op": "set",
+          "action": "set",
+          "route": "AT-SPI",
+          "title": "Calculator",
+          "modal": false,
+          "window": 8388611,
+          "pid": 85850,
+          "display": ":316",
+          "server_pid": 85810,
+          "start_ns": 26565941870887,
+          "execution_ns": 26566173235751,
+          "time_ns": 26566347116794,
+          "end_ns": 26566350090125,
+          "verified": true,
+          "control": {
+            "name": "",
+            "role": "editbar"
+          },
+          "observed_change": true
+        },
+        {
+          "app": "calculator",
+          "op": "click",
+          "action": "click",
+          "route": "AT-SPI",
+          "title": "Calculator",
+          "modal": false,
+          "window": 8388611,
+          "pid": 85850,
+          "display": ":316",
+          "server_pid": 85810,
+          "start_ns": 26570438539444,
+          "execution_ns": 26570731904441,
+          "time_ns": 26570936524433,
+          "end_ns": 26570936832350,
+          "verified": false,
+          "control": {
+            "name": "result",
+            "role": "button"
+          },
+          "observed_change": true,
+          "condition_met": true
+        },
+        {
+          "app": "report",
+          "op": "set",
+          "action": "set",
+          "route": "AT-SPI",
+          "title": "Untitled 1 - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 85919,
+          "display": ":317",
+          "server_pid": 85879,
+          "start_ns": 26579386890381,
+          "execution_ns": 26579697812939,
+          "time_ns": 26580024587708,
+          "end_ns": 26580025098460,
+          "verified": true,
+          "control": {
+            "name": "",
+            "role": "text"
+          },
+          "observed_change": true
+        },
+        {
+          "app": "report",
+          "op": "command",
+          "action": "command",
+          "route": "XTEST",
+          "title": "*Untitled 1 - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 85919,
+          "display": ":317",
+          "server_pid": 85879,
+          "start_ns": 26584294156628,
+          "execution_ns": 26584560851470,
+          "time_ns": 26584935396108,
+          "end_ns": 26584937322437,
+          "verified": false,
+          "command": "save_as",
+          "evidence": {
+            "private_display": ":317",
+            "focused_window": 8388611,
+            "xtest": true
+          },
+          "observed_change": true
+        },
+        {
+          "app": "report",
+          "op": "set",
+          "action": "set",
+          "route": "AT-SPI",
+          "title": "Save As",
+          "modal": true,
+          "window": 8388688,
+          "pid": 85919,
+          "display": ":317",
+          "server_pid": 85879,
+          "start_ns": 26585598314322,
+          "execution_ns": 26585790238369,
+          "time_ns": 26585941047667,
+          "end_ns": 26585941382368,
+          "verified": true,
+          "control": {
+            "name": "",
+            "role": "text"
+          }
+        },
+        {
+          "app": "report",
+          "op": "click",
+          "action": "click",
+          "route": "AT-SPI",
+          "title": "Save As",
+          "modal": true,
+          "window": 8388688,
+          "pid": 85919,
+          "display": ":317",
+          "server_pid": 85879,
+          "start_ns": 26586962788049,
+          "execution_ns": 26587223791871,
+          "time_ns": 26587407069856,
+          "end_ns": 26587407482087,
+          "verified": false,
+          "control": {
+            "name": "Save",
+            "role": "button"
+          },
+          "observed_change": true
+        },
+        {
+          "app": "report",
+          "op": "collect",
+          "action": "collect",
+          "route": "verified file",
+          "title": "~/replenishment.md - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 85919,
+          "display": ":317",
+          "server_pid": 85879,
+          "start_ns": 26588311328992,
+          "execution_ns": 26588315538180,
+          "time_ns": 26588319453651,
+          "end_ns": 26588319796369,
+          "verified": true,
+          "sha256": "0173c8d1a64c33bf9c568aa2fbb83458c985cc35f5ff94f33c1b5a6891520425",
+          "bytes": 715
+        }
+      ],
+      "maybe_submitted": false,
+      "artifacts": [
+        {
+          "file": "replenishment.md",
+          "bytes": 715,
+          "sha256": "0173c8d1a64c33bf9c568aa2fbb83458c985cc35f5ff94f33c1b5a6891520425"
+        }
+      ]
+    },
+    {
+      "tool": "winback_close",
+      "start_ns": 26596863434962,
+      "end_ns": 26597452914592,
+      "ok": true
+    },
+    {
+      "tool": "winback_close",
+      "start_ns": 26597656840879,
+      "end_ns": 26597983822396,
+      "ok": true
+    },
+    {
+      "tool": "winback_close",
+      "start_ns": 26598190481538,
+      "end_ns": 26598416650302,
+      "ok": true
+    },
+    {
+      "tool": "winback_status",
+      "start_ns": 26598670952223,
+      "end_ns": 26598943871208,
+      "ok": true,
+      "sessions": 0
+    }
+  ]
+}

@@ -258,7 +258,7 @@ internal static partial class WinBack
                 else if(!child && p.route!=WeixinRoute) NoFocus.Bind(g,p.row.element,p.method,p.state);
                 CheckGrant(true);
             }
-            return new {ok=true,session=Location(),app=g.App,title=Clip(g.Title),route=p.route,provider=Provider(p),
+            return new {ok=true,session=Location(),binding=WindowKey(g),app=g.App,title=Clip(g.Title),route=p.route,provider=Provider(p),
                 operation=p.op,target=p.target,control=p.row,x=p.x,y=p.y,endX=p.endX,endY=p.endY,width=p.w,height=p.h,
                 ticket=ticket,note="仅定位，未执行。操作前请核对账号、窗口和目标。凭据 60 秒有效。"};
         }

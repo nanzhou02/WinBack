@@ -65,6 +65,7 @@ def _type(windows, out, started, stop, deadline):
     start = time.monotonic()
     turns = 0
     current_owner = None
+    focus_waits = []
 
     def owner():
         return xid(d.d.get_selection_owner(clipboard))
@@ -88,12 +89,28 @@ def _type(windows, out, started, stop, deadline):
         windows[index].guard()
         require(d.pointer() == pointer, "unexpected pointer move")
         raw = d.focus()
+        # Xfwm may first focus the *intended* GTK top-level window.
+        # Its input child gets focus just afterwards. Never send a key
+        # while waiting, accept a different child, or wait out a takeover.
+        if switching and raw == windows[index].w.id and raw != focus[index]:
+            requested = time.monotonic()
+            while raw == windows[index].w.id:
+                require(time.monotonic() - requested < 0.5, "input child did not acquire focus")
+                time.sleep(0.005)
+                windows[index].guard()
+                require(d.pointer() == pointer, "unexpected motion while switching")
+                require(clip is None or owner() == clip, "clipboard changed while switching")
+                raw = d.focus()
+            focus_waits.append((time.monotonic() - requested) * 1000)
         if focus[index] is None:
             focus[index] = raw
             d.d.create_resource_object("window", raw).change_attributes(
                 event_mask=X.FocusChangeMask | X.PointerMotionMask
             )
-        require(focus[index] == raw, "unexpected input focus")
+        require(
+            focus[index] == raw,
+            f"unexpected input focus on turn {turns}, switching={switching}, expected {focus[index]}, got {raw}, editor {windows[index].w.id}",
+        )
         d.d.sync()
         while d.d.pending_events():
             event = d.d.next_event()
@@ -152,8 +169,8 @@ def _type(windows, out, started, stop, deadline):
             )
             d.d.sync()
             wait_for(target.is_active, "planned foreground switch", timeout=3)
-            active = time.monotonic_ns()
             guard(dst, clip, switching=True)
+            active = time.monotonic_ns()
             chord(dst, "Control_L", "End")
             prefix = f"editor {'ab'[dst]} {turns:04d} "
             for segment in (prefix, " ok\n"):
@@ -205,6 +222,8 @@ def _type(windows, out, started, stop, deadline):
         pointer_end=d.pointer(),
         planned_moves=0,
         planned_switches=turns,
+        planned_input_waits=len(focus_waits),
+        longest_input_wait_ms=round(max(focus_waits, default=0.0), 2),
         verified_pastes=turns,
         clipboard_paste_exact=True,
         samples=len(samples),

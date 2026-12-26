@@ -252,6 +252,11 @@ class Windows:
                 # Avoid exposing document contents in the Windows process list.
                 options = dict(input=args[-1].encode("utf-8"))
                 args = (*args[:-1], "--stdin-value")
+            elif args[:2] == ("run", "set") and len(args) == 5:
+                # Older adapters reject this verb instead of typing a literal
+                # placeholder into the target edit control.
+                options = dict(input=args[-1].encode("utf-8"))
+                args = ("run-stdin", *args[1:-1])
             p = subprocess.run(
                 [str(self.exe), *args],
                 cwd=self.exe.parent,

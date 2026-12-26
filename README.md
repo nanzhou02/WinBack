@@ -1,5 +1,9 @@
 # WinBack
 
+**Codex 快速开始**　用本机 Codex 打开项目根目录，输入 `$winback 只检查当前可用的后台能力，不打开应用`。Windows 首次使用可双击 `windows\Connect-Codex.cmd`。在本机面板选择目标并授权后，一句话即可交代任务。见[首次使用](WinBack-Codex.md)、[项目 Skill](.agents/skills/winback/SKILL.md)和[接入、字段授权与敏感动作确认](AGENT.md)。
+
+**MCP 0.6**　`winback_status` 增加只读自检。`winback_plan` 可声明预期效果，执行后只读等待，已经满足时跳过提交。本机策略可限制允许查看及修改的字段。敏感动作默认停止，单步操作可由用户在独立终端逐次确认。见 [Codex 跨应用实测](tests/CODEX.md)。
+
 让 AI 在后台操作桌面软件，同时保留用户的前台输入。Windows 和 Linux 使用同一个本机 MCP 服务。支持窗口控件操作和独立显示会话，无需虚拟机。
 
 **跨软件任务**　两端都支持多会话、多窗口、受限弹窗、逐步规划、等待和验收条件。可在开始时指定必须读到的数字、文档内容或 CSV 状态。没有验收依据的写入会标为 `needs_review`。先看 [Windows 面板配置](windows/TASKS.md)、[Linux 会话配置](INTERACTIVE.md)和[本轮测试结果](tests/P0.md)。

@@ -33,7 +33,7 @@
 - 每轮先用控件引用往返一次，再用精确名称往返一次，最后通过 `winback_goal` 和 `winback_advance` 往返一次。用固定的客户端决策测试正式规划接口，无需模型服务。确认拒绝重复使用 MCP 票据，拒绝“仅传输文件”“关闭”“保存”和“使用代理”的计划。
 - **单独的用户接管对照**在上述测量结束、停止打字后进行。测试用户取得计划后按住鼠标并捕获指针，确认执行被拒绝、票据已失效且扫码页未变。松开后重新规划，主动切回微信。MCP 拦截执行，原生程序也独立拒绝此前尚未分发的计划。两轮都验证页面未变。测试宿主的键鼠模拟和主动切回代码不会编入客户端。
 
-可核对 [固定前台任务](https://github.com/nanzhou02/WinBack/actions/runs/51991843104)、[切换前台任务](https://github.com/nanzhou02/WinBack/actions/runs/51992110257)和[同版回归任务](https://github.com/nanzhou02/WinBack/actions/runs/51992120198)。[回归记录](evidence/windows/weixin42-regression.json)覆盖 Chrome 普通窗口及应用窗口、经典记事本和 WPF。11 次动作均通过各自的界面验收，前台收到 940 / 940 个字符。三个任务使用[同一版代码](https://github.com/nanzhou02/WinBack/tree/17dc97e7862c70b36d5bee74ebb632a1b4ea98b4)。从仓库根目录运行 `python -B tests/verify_windows.py --source` 可离线检查源码摘要、程序版本、测试条件、动作及计数。手动重跑选项见 [Windows 同桌面测试](WINDOWS.md#复核和重跑)。
+可核对 [固定前台任务](https://github.com/nanzhou02/WinBack/actions/runs/51991843104)、[切换前台任务](https://github.com/nanzhou02/WinBack/actions/runs/51992110257)和[同版回归任务](https://github.com/nanzhou02/WinBack/actions/runs/51992120198)。[回归记录](evidence/windows/weixin42-regression.json)覆盖 Chrome 普通窗口及应用窗口、经典记事本和 WPF。11 次动作均通过各自的界面验收，前台收到 940 / 940 个字符。三个任务使用[同一版代码](https://github.com/nanzhou02/WinBack/tree/17dc97e7862c70b36d5bee74ebb632a1b4ea98b4)。从仓库根目录运行 `python -B tests/verify_windows.py` 可离线检查已存记录。要比较实测源码摘要，请在 [df96e67](https://github.com/nanzhou02/WinBack/tree/df96e67) 使用 `--source`。当前 0.6 代码有变动，不属于当时的真机验证。手动重跑选项见 [Windows 同桌面测试](WINDOWS.md#复核和重跑)。
 
 ## 原因和边界
 

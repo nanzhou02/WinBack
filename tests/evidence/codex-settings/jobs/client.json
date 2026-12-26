@@ -1,0 +1,371 @@
+{
+  "cli": "winback-lab/0.172.0-alpha.2",
+  "client_display": ":275",
+  "skill": {
+    "name": "winback",
+    "scope": "repo",
+    "enabled": true,
+    "sha256": "bbfebe7d980d7556392ed55a18ce9caaabe947fddb3fb761bf8b3b18df070437"
+  },
+  "version": "0.6.0",
+  "apps": {
+    "keyboard": {
+      "display": ":315",
+      "pid": 86940,
+      "server_pid": 86900
+    },
+    "appearance": {
+      "display": ":316",
+      "pid": 87008,
+      "server_pid": 86968
+    },
+    "report": {
+      "display": ":317",
+      "pid": 87117,
+      "server_pid": 87077
+    }
+  },
+  "events": [
+    {
+      "tool": "winback_status",
+      "start_ns": 26694837010643,
+      "end_ns": 26695120646237,
+      "ok": true,
+      "sessions": 0
+    },
+    {
+      "tool": "winback_status",
+      "start_ns": 26695322301245,
+      "end_ns": 26695596522419,
+      "ok": true,
+      "sessions": 0
+    },
+    {
+      "tool": "winback_status",
+      "start_ns": 26695798579994,
+      "end_ns": 26695970748873,
+      "ok": true,
+      "sessions": 0
+    },
+    {
+      "tool": "winback_status",
+      "start_ns": 26696122217115,
+      "end_ns": 26696341945916,
+      "ok": true,
+      "sessions": 0
+    },
+    {
+      "tool": "winback_open",
+      "start_ns": 26696493115490,
+      "end_ns": 26700125377467,
+      "ok": true
+    },
+    {
+      "tool": "winback_open",
+      "start_ns": 26701944085567,
+      "end_ns": 26704514168952,
+      "ok": true
+    },
+    {
+      "tool": "winback_plan",
+      "start_ns": 26707032305544,
+      "end_ns": 26707273443994,
+      "ok": true,
+      "submitted": false
+    },
+    {
+      "tool": "winback_execute",
+      "start_ns": 26709087450789,
+      "end_ns": 26709657224114,
+      "ok": true,
+      "verified": true,
+      "submitted": true,
+      "outcome": "verified",
+      "maybe_submitted": false,
+      "verification": {
+        "source": "control",
+        "test": "selected",
+        "passed": true
+      },
+      "result": {
+        "route": "AT-SPI",
+        "time_ns": 26709450848366,
+        "op": "select",
+        "app": "appearance",
+        "pid": 87008,
+        "server_pid": 86968,
+        "display": ":316"
+      }
+    },
+    {
+      "tool": "winback_observe",
+      "start_ns": 26711935963703,
+      "end_ns": 26712082392619,
+      "ok": true
+    },
+    {
+      "tool": "winback_observe",
+      "start_ns": 26712234168598,
+      "end_ns": 26712376167869,
+      "ok": true
+    },
+    {
+      "tool": "winback_open",
+      "start_ns": 26712578115279,
+      "end_ns": 26715604811519,
+      "ok": true
+    },
+    {
+      "tool": "winback_goal",
+      "start_ns": 26717820230731,
+      "end_ns": 26719358108804,
+      "ok": true,
+      "state": "waiting",
+      "actions": 0,
+      "turns": 0
+    },
+    {
+      "tool": "winback_advance",
+      "start_ns": 26727128478682,
+      "end_ns": 26728961961497,
+      "ok": true,
+      "state": "waiting",
+      "actions": 1,
+      "turns": 1,
+      "decision": {
+        "op": "set",
+        "app": "report",
+        "field": "c14"
+      }
+    },
+    {
+      "tool": "winback_advance",
+      "start_ns": 26731484239795,
+      "end_ns": 26738292992853,
+      "ok": true,
+      "state": "waiting",
+      "actions": 5,
+      "turns": 2,
+      "decision": {
+        "op": "save",
+        "app": "report"
+      }
+    },
+    {
+      "tool": "winback_advance",
+      "start_ns": 26740464933136,
+      "end_ns": 26742651835546,
+      "ok": true,
+      "state": "complete",
+      "actions": 5,
+      "turns": 3,
+      "decision": {
+        "op": "finish"
+      },
+      "verification": {
+        "kind": "checks",
+        "results": [
+          {
+            "index": 1,
+            "app": "keyboard",
+            "source": "control",
+            "test": "checked",
+            "passed": true
+          },
+          {
+            "index": 2,
+            "app": "keyboard",
+            "source": "control",
+            "test": "checked",
+            "passed": true
+          },
+          {
+            "index": 3,
+            "app": "keyboard",
+            "source": "control",
+            "test": "checked",
+            "passed": true
+          },
+          {
+            "index": 4,
+            "app": "appearance",
+            "source": "control",
+            "test": "selected",
+            "passed": true
+          },
+          {
+            "index": 5,
+            "app": "appearance",
+            "source": "control",
+            "test": "checked",
+            "passed": true
+          },
+          {
+            "index": 6,
+            "app": "appearance",
+            "source": "field",
+            "test": "equals",
+            "passed": true
+          },
+          {
+            "index": 7,
+            "app": "report",
+            "source": "export",
+            "test": "contains",
+            "passed": true
+          },
+          {
+            "index": 8,
+            "app": "report",
+            "source": "export",
+            "test": "contains",
+            "passed": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "app": "report",
+          "op": "set",
+          "action": "set",
+          "route": "AT-SPI",
+          "title": "Untitled 1 - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 87117,
+          "display": ":317",
+          "server_pid": 87077,
+          "start_ns": 26727703603203,
+          "execution_ns": 26727952179107,
+          "time_ns": 26728278531508,
+          "end_ns": 26728279582988,
+          "verified": true,
+          "control": {
+            "name": "",
+            "role": "text"
+          },
+          "observed_change": true
+        },
+        {
+          "app": "report",
+          "op": "command",
+          "action": "command",
+          "route": "XTEST",
+          "title": "*Untitled 1 - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 87117,
+          "display": ":317",
+          "server_pid": 87077,
+          "start_ns": 26733199735401,
+          "execution_ns": 26733505990229,
+          "time_ns": 26733787538567,
+          "end_ns": 26733788167390,
+          "verified": false,
+          "command": "save_as",
+          "evidence": {
+            "private_display": ":317",
+            "focused_window": 8388611,
+            "xtest": true
+          },
+          "observed_change": true
+        },
+        {
+          "app": "report",
+          "op": "set",
+          "action": "set",
+          "route": "AT-SPI",
+          "title": "Save As",
+          "modal": true,
+          "window": 8388688,
+          "pid": 87117,
+          "display": ":317",
+          "server_pid": 87077,
+          "start_ns": 26734323036307,
+          "execution_ns": 26734511601964,
+          "time_ns": 26734727881248,
+          "end_ns": 26734728650204,
+          "verified": true,
+          "control": {
+            "name": "",
+            "role": "text"
+          }
+        },
+        {
+          "app": "report",
+          "op": "click",
+          "action": "click",
+          "route": "AT-SPI",
+          "title": "Save As",
+          "modal": true,
+          "window": 8388688,
+          "pid": 87117,
+          "display": ":317",
+          "server_pid": 87077,
+          "start_ns": 26735718268034,
+          "execution_ns": 26736230363844,
+          "time_ns": 26736471654781,
+          "end_ns": 26736472067659,
+          "verified": false,
+          "control": {
+            "name": "Save",
+            "role": "button"
+          },
+          "observed_change": true
+        },
+        {
+          "app": "report",
+          "op": "collect",
+          "action": "collect",
+          "route": "verified file",
+          "title": "~/input-display.md - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 87117,
+          "display": ":317",
+          "server_pid": 87077,
+          "start_ns": 26737381354194,
+          "execution_ns": 26737394356366,
+          "time_ns": 26737404920678,
+          "end_ns": 26737405525705,
+          "verified": true,
+          "sha256": "58b535c069f00c4a555ab23cdc6e2854eaf5018ceb4b7d387ed23f150db3eadd",
+          "bytes": 1021
+        }
+      ],
+      "maybe_submitted": false,
+      "artifacts": [
+        {
+          "file": "input-display.md",
+          "bytes": 1021,
+          "sha256": "58b535c069f00c4a555ab23cdc6e2854eaf5018ceb4b7d387ed23f150db3eadd"
+        }
+      ]
+    },
+    {
+      "tool": "winback_close",
+      "start_ns": 26745323014137,
+      "end_ns": 26745657723905,
+      "ok": true
+    },
+    {
+      "tool": "winback_close",
+      "start_ns": 26745809173721,
+      "end_ns": 26745932135677,
+      "ok": true
+    },
+    {
+      "tool": "winback_close",
+      "start_ns": 26746084112134,
+      "end_ns": 26746206592819,
+      "ok": true
+    },
+    {
+      "tool": "winback_status",
+      "start_ns": 26746358595826,
+      "end_ns": 26746581645911,
+      "ok": true,
+      "sessions": 0
+    }
+  ]
+}

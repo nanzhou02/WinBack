@@ -173,10 +173,11 @@ public sealed class Grant
             } finally { mutex.ReleaseMutex(); }
         }
     }
-    public static void Publish(Grant grant) {
+    public static void Publish(Grant grant, byte ended=0) {
         if (holder == null) throw new InvalidOperationException("授权面板未开启。");
         Access(true, delegate(MemoryMappedViewStream view) {
-            view.WriteByte(0);
+            // A non-active marker lets a later read-only check explain why the panel stopped.
+            view.WriteByte(grant==null && (ended==2 || ended==3) ? ended : (byte)0);
             if (grant == null) return;
             grant.Id = Guid.NewGuid();
             grant.UntilTicks = DateTime.UtcNow.AddMinutes(30).Ticks;
@@ -193,10 +194,17 @@ public sealed class Grant
         if (grant!=null && grant.AllowChild && SessionGuard.IsChild()) Bridge.Serve(grant.Id);
     }
     public static Grant Current() {
+        string ignored;
+        return Inspect(out ignored);
+    }
+    public static Grant Inspect(out string reason) {
+        reason="unavailable";
         try {
             Grant g = null;
+            int state=0;
             Access(false, delegate(MemoryMappedViewStream view) {
-                if (view.ReadByte() != 1) return;
+                state=view.ReadByte();
+                if (state != 1) return;
                 using (var data = new BinaryReader(view, Encoding.UTF8, true)) {
                     g = new Grant {Id=new Guid(data.ReadBytes(16)), UntilTicks=data.ReadInt64(),
                         CanAct=data.ReadBoolean(), CanSee=data.ReadBoolean(), CanClick=data.ReadBoolean(), AllowChild=data.ReadBoolean(),
@@ -205,7 +213,12 @@ public sealed class Grant
                         App=data.ReadString()};
                 }
             });
-            return g != null && g.UntilTicks > DateTime.UtcNow.Ticks && g.ValidWindow() ? g : null;
+            if(g==null) reason=state==2?"expired":state==3?"window_changed":"not_authorized";
+            else if(g.UntilTicks<=DateTime.UtcNow.Ticks) reason="expired";
+            else if(!g.ValidWindow()) reason="window_changed";
+            else {reason="authorized"; return g;}
+            return null;
+        } catch (FileNotFoundException) { reason="panel_closed"; return null;
         } catch (Exception) { return null; }
     }
     public static void Revoke(Guid expected) {

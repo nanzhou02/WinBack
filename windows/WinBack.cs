@@ -251,6 +251,7 @@ internal static partial class WinBack
     static object Run(string[] args) {
         Check(args.Length>0,"用法见 README.md，先运行 scan。");
         string op=args[0].ToLowerInvariant();
+        if (!child && op=="ready" && args.Length==1) return Readiness();
         if (!child) {
             g=EffectiveGrant();
             Check(g!=null,"未找到有效授权。请启动面板、选择一个窗口并授权。");
@@ -281,7 +282,7 @@ internal static partial class WinBack
         if (op=="demo") return Demo();
         if (op=="scan") {
             var scan=Scan();
-            return new {ok=true, app=g.App, title=Clip(g.Title), pid=g.Pid, canAct=g.CanAct,
+            return new {ok=true, binding=WindowKey(g), app=g.App, title=Clip(g.Title), pid=g.Pid, canAct=g.CanAct,
                 session=child?"child":"main", canSee=g.CanSee, canClick=child && g.CanClick && g.CanSee && g.CanAct,
                 partial=scan.partial, skipped=scan.skipped, controls=scan.rows};
         }
@@ -289,7 +290,7 @@ internal static partial class WinBack
         var inventory=Scan();
         Check(op=="read" || !inventory.partial,"控件列表不完整，已停止操作。");
         Row target=Unique(inventory,args[1]);
-        if (op=="read") return new {ok=true, value=Read(target)};
+        if (op=="read") return new {ok=true, binding=WindowKey(g), value=Read(target)};
         Check(!inventory.weixinRestricted,"微信登录页导航需要先使用 auto click 核对目标。");
         Act(target,op,args.Length==3 ? args[2] : null);
         return new {ok=true, submitted=true, note="已发出操作，尚未验证结果。重新 scan 核对，勿盲目重试。"};
@@ -331,12 +332,15 @@ internal static partial class WinBack
             }
             args=args.Skip(2).ToArray();
         }
-        if(args.Length==8 && args[0]=="scope" && args[3]=="run" && args[4]=="set" && args[7]=="--stdin-value") {
+        bool classic=args.Length==4 && args[0]=="run-stdin" && args[1]=="set";
+        if(classic || (args.Length==8 && args[0]=="scope" && args[3]=="run" && args[4]=="set" && args[7]=="--stdin-value")) {
             using(var input=new StreamReader(Console.OpenStandardInput(),new UTF8Encoding(false,true),false)) {
                 char[] buffer=new char[10001];
                 int count=input.ReadBlock(buffer,0,buffer.Length);
                 if(count>10000) throw new InvalidDataException();
-                args[7]=new String(buffer,0,count);
+                string value=new String(buffer,0,count);
+                if(classic) return new[]{"run","set",args[2],args[3],value};
+                args[7]=value;
             }
         }
         return args;

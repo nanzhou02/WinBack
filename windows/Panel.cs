@@ -122,6 +122,10 @@ internal sealed class WinBackPanel : Form
         session.BackColor = child ? Color.FromArgb(222, 232, 252) : Color.FromArgb(214, 237, 232);
         session.TextAlign = ContentAlignment.MiddleCenter;
         Note(body, "授权名 "+Grant.Slot+"   ·   最长 30 分钟", 22, 48, 381, 25, Muted, 10.5f, false);
+        if (!child) {
+            Button guide=MakeButton(body,"Codex 指引",256,12,128,32,Teal);
+            guide.Click += delegate { ShowGuide(); };
+        }
         demo = MakeButton(body, "打开演示", child ? 536 : 407, 21, 106, 38, Teal);
         if (!child && Grant.Slot=="main")
         {
@@ -187,6 +191,26 @@ internal sealed class WinBackPanel : Form
         stop.Click += delegate { Revoke("已停止授权"); };
         timer.Tick += delegate { CheckState(); };
         Shown += delegate { LoadWindows(0); timer.Start(); };
+    }
+
+    private void ShowGuide()
+    {
+        // No titles, field values, process IDs or credentials in the prompt.
+        string intro="$winback 请检查本机 WinBack";
+        Grant live=Grant.Current();
+        string prompt=live==null ? intro+" 环境，不打开或修改应用。" :
+            intro+" 授权面板 "+Grant.Slot+" 对应的窗口。"+
+            (live.CanAct && !WinBack.RiskyLogin(live) ? "已允许填写与点击，" : "仅允许读取，")+
+            "请先核对当前能力并报告，暂不执行修改。";
+        using(var guide=new Form {Text="WinBack  ·  Codex 指引",StartPosition=FormStartPosition.CenterParent,
+            ClientSize=new Size(Px(520),Px(200)),MinimizeBox=false,MaximizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog}) {
+            Note(guide,"用本地 Codex 打开 WinBack 根目录，在对话框使用下面的提示。",18,10,488,35,Ink,10,false);
+            TextBox box=Place(guide,new TextBox {ReadOnly=true,Multiline=true,Text=prompt,
+                AccessibleName="给 Codex 的提示"},18,55,484,78);
+            Note(guide,"按 Ctrl+C 手动复制。此面板不会自动读取或更改剪贴板。",18,146,484,36,Muted,10,false);
+            guide.Shown+=delegate {box.SelectAll();};
+            guide.ShowDialog(this);
+        }
     }
 
     private void ResetPermissions()
@@ -303,9 +327,9 @@ internal sealed class WinBackPanel : Form
         CheckState();
     }
 
-    private void Revoke(string message)
+    private void Revoke(string message, byte ended=0)
     {
-        Grant.Publish(null);
+        Grant.Publish(null, ended);
         active = null;
         ResetPermissions();
         windows.SelectedIndex = -1;
@@ -335,7 +359,8 @@ internal sealed class WinBackPanel : Form
             current.FollowTitle!=active.FollowTitle ||
             current.UntilTicks <= DateTime.UtcNow.Ticks)
         {
-            Revoke("授权已结束，请重新选择窗口");
+            bool expired=active.UntilTicks<=DateTime.UtcNow.Ticks;
+            Revoke(expired?"授权已到期，请重新选择窗口":"授权已结束，请核对窗口后重新选择", (byte)(expired?2:3));
             return;
         }
         TimeSpan left = new TimeSpan(Math.Max(0L, current.UntilTicks - DateTime.UtcNow.Ticks));

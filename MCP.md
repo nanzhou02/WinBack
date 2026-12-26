@@ -1,5 +1,7 @@
 # 用 MCP 调用 WinBack
 
+**0.6 版本**　推荐先看[快速接入与操作保护](AGENT.md)。原工具名不变。`winback_status({})` 只查环境。`winback_status({"target":"notes"})` 可进一步检查已登记的目标。手动计划可附加 `expect` 和 `timeout_ms`。若返回 `already_satisfied` 不会签发票据。若返回 `approval` 需要用户在客户端外确认。字段受限的会话不提供截图、快捷键、弹窗或导出。
+
 WinBack 使用官方 Python MCP SDK，在本机通过标准输入和输出（stdio）与客户端通信。服务根据操作系统选择适配器，没有 HTTP 端口、模型密钥或任意命令工具。**严格后台模式始终开启**。客户端无法指定主桌面、程序路径、任意 PID、键盘事件、输出目录或打开前台回退。
 
 按平台配置 [Windows 多窗口授权](windows/TASKS.md)或 [Linux 通用会话](INTERACTIVE.md)，再用[跨软件任务](TASKS.md)提交目标、权限和验收条件。省略 `--allow-app` 时保留原有 Windows 单窗口和 Linux 预设任务接口。

@@ -1,0 +1,37 @@
+{
+  "initial": {
+    "ok": false,
+    "moving": false,
+    "start_ns": 26197098992948,
+    "end_ns": 26220731523369,
+    "command_exit": -15,
+    "foreground": null,
+    "switching": true,
+    "display": ":275",
+    "server_pid": 84654,
+    "error": "unexpected input focus"
+  },
+  "completed_switches": 17,
+  "initial_mcp": [
+    "winback_status",
+    "winback_open"
+  ],
+  "no_winback": {
+    "ok": false,
+    "moving": false,
+    "start_ns": 26243109678087,
+    "end_ns": 26318114574952,
+    "command_exit": -15,
+    "foreground": null,
+    "switching": true,
+    "display": ":275",
+    "server_pid": 84986,
+    "error": "unexpected input focus on turn 56, switching=True, expected 10485764, got 10485763, editor 10485763"
+  },
+  "read_only_goal": {
+    "state": "stopped",
+    "actions": 0,
+    "summary": "field read outside goal scope",
+    "maybe_submitted": false
+  }
+}

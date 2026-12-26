@@ -41,8 +41,17 @@ class InteractionTests(unittest.TestCase):
         data = self.service.call("winback_open", dict(app="gui"))
         return data["observation"]["session"]
 
+    def test_approve_needs_separate_local_confirmation(self):
+        sid = self.open()
+        with self.assertRaisesRegex(Refused, "sensitive action"):
+            self.service.call("winback_plan", dict(session=sid, op="click", target="Approve"))
+        self.assertIsNone(self.service.pending)
+        self.assertFalse(
+            any(c.args[0]["command"] == "execute" for c in self.process.call.call_args_list)
+        )
+
     def plan(self, sid):
-        result = self.service.call("winback_plan", dict(session=sid, op="click", target="Approve"))
+        result = self.service.call("winback_plan", dict(session=sid, op="click", target="View"))
         self.assertNotIn("_nonce", result["plan"])
         return {"ticket": result["ticket"]}
 

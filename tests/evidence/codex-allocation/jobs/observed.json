@@ -1,0 +1,85 @@
+{
+  "mode": "client",
+  "goal": "根据 L3afpad 的批次库存表决定各货号采购箱数和到货库存，用计算器核算含运费总额，把处理依据与逐项明细保存到采购建议 Markdown。",
+  "plan": [
+    "核对四项库存及暂停采购条件",
+    "在计算器复核两种货品的整箱金额和一次运费",
+    "在 Mousepad 写入采购建议并核对导出文件"
+  ],
+  "scope": [
+    {
+      "read": true,
+      "app": "incoming"
+    },
+    {
+      "read": true,
+      "edit": true,
+      "targets": [
+        "result"
+      ],
+      "app": "calculator"
+    },
+    {
+      "read": true,
+      "edit": true,
+      "export": "replenishment.md",
+      "app": "report"
+    }
+  ],
+  "checks": [
+    {
+      "app": "incoming",
+      "source": "document",
+      "equals": "批次 W-731 规则：补到安全库存，不足按整箱向上取整，冻结品暂停采购。运费为每个非空采购批次 26 元。\n货号,在库,安全库存,每箱件数,箱价,状态\nL5,3,38,8,115,正常\nQ8,8,26,6,85,冻结\nK7,62,42,12,131,正常\nN3,5,31,6,73,正常"
+    },
+    {
+      "app": "calculator",
+      "source": "field",
+      "role": "editbar",
+      "equals": "966"
+    },
+    {
+      "app": "report",
+      "source": "export",
+      "contains": "总额 966 元"
+    },
+    {
+      "app": "report",
+      "source": "export",
+      "contains": "Q8"
+    },
+    {
+      "app": "report",
+      "source": "export",
+      "contains": "N3"
+    }
+  ],
+  "readiness": {
+    "incoming": "available_to_open",
+    "calculator": "available_to_open",
+    "report": "available_to_open"
+  },
+  "protections": {
+    "field_limits": [],
+    "owner_confirmation": false,
+    "confirm_all": false
+  },
+  "single": {
+    "app": "incoming",
+    "op": "set",
+    "name": "",
+    "role": "text",
+    "expect": {
+      "source": "document",
+      "equals": "批次 W-731 规则：补到安全库存，不足按整箱向上取整，冻结品暂停采购。运费为每个非空采购批次 26 元。\n货号,在库,安全库存,每箱件数,箱价,状态\nL5,3,38,8,115,正常\nQ8,8,26,6,85,冻结\nK7,62,42,12,131,正常\nN3,5,31,6,73,正常"
+    }
+  },
+  "calculator": [
+    "",
+    "5*115+5*73+26",
+    "966",
+    "966",
+    "966"
+  ],
+  "document_readback_sha256": "0173c8d1a64c33bf9c568aa2fbb83458c985cc35f5ff94f33c1b5a6891520425"
+}

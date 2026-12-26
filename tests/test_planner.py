@@ -464,6 +464,16 @@ class Goals(unittest.TestCase):
         win["window_ref"] = self.gui.state["window_ref"] = "d" * 32
         self.assertEqual(self.begin()["state"], "stopped")
 
+    def test_primary_dialog_read_only_does_not_require_edit_access(self):
+        self.gui.state["windows"][0]["dialog"] = True
+        self.gui.text = "96"
+        state = self.begin(scope=[dict(session=self.sid, primary_dialog="Document", read=True)])
+        row = state["context"]["observations"]["editor"]["items"][0]
+        self.assertTrue(row["readable"])
+        self.assertEqual(row["text"], "96")
+        self.assertEqual(self.advance(state, self.write)["state"], "stopped")
+        self.assertEqual(self.gui.sent, 0)
+
     def test_source_backed_query_and_permission(self):
         self.gui.state["controls"] = [control("text", "Report", actions=["read"])]
         self.gui.text = "库存 17 件"

@@ -68,7 +68,7 @@ Office 另有[独立的测试端核对](windows_lab/OfficeFixture.cs)。它使�
 
 ## 复核和重跑
 
-从仓库根目录运行 `python -B tests/verify_windows.py --source`，仅需 Python 标准库。`baseline` 检查六轮基线记录的固定摘要、应用清单、动作顺序、接口、效果、前台计数和四个独立切回案例。`weixin42` 检查后续两轮微信点击和用户接管。`core_regression` 检查与微信复测同版的 Chrome、经典记事本和 WPF。`--source` 将当前 Windows 源码、Python 桥接层、测试程序及工作流的摘要与后续三轮实测记录比较。省略它可单独检查归档数据。摘要统一换行符，以便比较 GitHub Windows 签出和 Linux 签出。离线检查不访问电脑桌面，验证的是记录的内部一致性。原始任务链接可在记录的 `job.html_url` 中查到。
+从仓库根目录运行 `python -B tests/verify_windows.py`，仅需 Python 标准库。`baseline` 检查六轮基线记录的固定摘要、应用清单、动作顺序、接口、效果、前台计数和四个独立切回案例。`weixin42` 检查后续两轮微信点击和用户接管。`core_regression` 检查与微信复测同版的 Chrome、经典记事本和 WPF。`--source` 将当前 Windows 源码、Python 桥接层、测试程序及工作流的摘要与后续三轮实测记录比较。当前 0.6 已更改桥接层和 Windows 代码，不能用历史记录证明当前源码的真机结果。需要比较时请在历史版本 [df96e67](https://github.com/nanzhou02/WinBack/tree/df96e67) 运行带 `--source` 的检查。摘要统一换行符，以便比较 GitHub Windows 签出和 Linux 签出。离线检查不访问电脑桌面，验证的是记录的内部一致性。原始任务链接可在记录的 `job.html_url` 中查到。
 
 在 GitHub Actions 中手动启动 [Windows desktop lab](../.github/workflows/windows-desktop-lab.yml)。该工作流只响应 `workflow_dispatch`，没有定时或推送触发器。它在 GitHub 托管的临时 Windows 2022 桌面上运行，使用只读仓库权限。测试宿主会生成输入，切勿在个人电脑上运行宿主。
 
@@ -83,4 +83,4 @@ Office 另有[独立的测试端核对](windows_lab/OfficeFixture.cs)。它使�
 
 Office 通过微软签名的部署工具安装。测试设置 `ViewerMode=1`、`AUTOACTIVATE=0`，拒绝可选诊断数据，不登录、不购买、不激活。只有在查看器提示和测试文档标题都匹配时才允许切换选项卡。文档由测试程序现场生成。菜单命令、宏、编辑、保存和付费功能不在测试范围。上游安装文件变更时，校验会失败，更新前必须核实公开清单与签名。
 
-本地回归另含 294 项 C# 模拟检查、48 项 User32 窗口与编辑检查、8 项文字定位检查和 MCP 到 C# 的跨进程测试。见 [windows/test-linux.sh](../windows/test-linux.sh)。这些检查与真实 Windows 桌面数据分开统计。
+本地回归另含 312 项 C# 模拟检查、48 项 User32 窗口与编辑检查、8 项文字定位检查和 MCP 到 C# 的跨进程测试。见 [windows/test-linux.sh](../windows/test-linux.sh)。这些检查与真实 Windows 桌面数据分开统计。

@@ -1,0 +1,7 @@
+{
+  "main": {
+    "read_fields": [{"automation_id": "Query"}, {"automation_id": "Result"}],
+    "edit_fields": [{"automation_id": "Query"}],
+    "targets": ["查询"]
+  }
+}

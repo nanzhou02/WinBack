@@ -1,0 +1,19 @@
+{
+  "orders": {
+    "read_fields": [
+      {"role": "text", "name": "Order"},
+      {"role": "text", "name": "Status"},
+      {"role": "text", "name": "Details"}
+    ],
+    "targets": ["Lookup", "Send"]
+  },
+  "draft": {
+    "read_fields": [{"role": "text", "name": ""}],
+    "edit_fields": [{"role": "text", "name": ""}]
+  },
+  "calculator": {
+    "read_fields": [{"role": "editbar", "name": ""}],
+    "edit_fields": [{"role": "editbar", "name": ""}],
+    "targets": ["result"]
+  }
+}

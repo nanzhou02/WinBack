@@ -13,6 +13,8 @@
 5. 自动选择的方式通过 `route` 返回。`uia` 直接用控件，`ocr` 为识别文字，`ocr-uia` 通过 OCR 定位到唯一控件。主桌面的 `uia` 与 `ocr-uia` 执行计划会在 `provider` 中指明 `LegacyIAccessible` 的具体动作。微信登录页导航另有 `weixin-button`，见下文。缺少相应接口时不要改用前台输入。`child-ocr` 和 `child-image` 都只在独立子会话中点击。需要真实鼠标但没有子会话时，报告缺少绑定并停下。绑定后所有请求都指向子窗口。不要假定原窗口里的进度会自动复制过去。
 6. 每次只执行一个已授权的动作。run 使用前一步同一动作、同一目标和 60 秒内的 ticket，程序会重新定位并检查条件。核对写入的文字。执行后再 scan、auto find 或 vision 验证结果。submitted 仅表示已提交动作。若退出码非零、ok 为 false、maybeSubmitted 为 true、界面跳转或状态未知，停下检查，绝不盲目重试。遇到权限变化要重新核实目标。最后说明已核实结果、未完成步骤和是否有 PNG 留在本机。
 
+本地 Codex 也可从项目根目录使用 [`$winback`](../.agents/skills/winback/SKILL.md)。在 `probe` 前用 `.\bin\WinBack.exe ready` 检查面板和前台。原生直连仅适合获准读取整窗的非敏感任务。需要按字段过滤、敏感动作审批或服务端自动核验时请使用[受限 MCP](../AGENT.md)。严禁通过原生命令绕过服务端拒绝。
+
 ## PowerShell 命令速查
 
 微信 4.2.2.13 登录窗口只允许在已明确授权的扫码页和网络代理设置页间导航。`scan` 中相应按钮有 `weixinPage=login` 或 `weixinPage=proxy`。不要点击二维码、保存、关闭或“仅传输文件”。只用现场看到的名称分别规划 `auto click`，要求 `route=weixin-button` 且 `provider=Weixin.WM_LBUTTONDOWN+WM_LBUTTONUP`。只在目标、权限和票据一致时用 `run click`。确认 `verified=true`、目标 `page` 正确且重新扫描显示预期页面。遇到不支持的版本、鼠标占用、切回微信或结果不明就停止。见[实测范围](../tests/WEIXIN.md)。

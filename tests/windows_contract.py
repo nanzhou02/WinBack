@@ -16,6 +16,36 @@ from bridge.service import Service
 from winback_mcp import serve
 
 
+def exercise_single(adapter):
+    """Real CLI parser and ticket handling, with the synthetic UIA query control."""
+    ui = Windows()
+    ui.exe = adapter
+    policy = dict(
+        read_fields=[{"automation_id": "Query"}], edit_fields=[{"automation_id": "Query"}]
+    )
+    service = Service(ui, policies={"main": policy})
+    call = service.call
+    health = call("winback_status", {"target": "main"})
+    assert health["readiness"]["state"] == "authorized", health
+    view = call("winback_observe", {"view": "scan"})["observation"]
+    assert [c["id"] for c in view["controls"]] == ["Query"]
+    sample = '订单 WB-005 & "保留"'
+    job = dict(
+        op="set",
+        target="#Query",
+        text=sample,
+        expect={"source": "field", "automation_id": "Query", "equals": sample},
+    )
+    proposal = call("winback_plan", job)
+    assert sample not in str(proposal) and not proposal["submitted"]
+    result = call("winback_execute", {"ticket": proposal["ticket"]})
+    assert result["outcome"] == "verified" and result["submitted"]
+    assert call("winback_plan", job)["outcome"] == "already_satisfied"
+    print(
+        "PASS Windows MCP single panel -> C# stdin -> restricted field -> verified without replay"
+    )
+
+
 def server(adapter, output):
     platform = Windows(output, grants={"notes": "fixture"}, agents=["notes"], exports=["notes"])
     platform.exe = adapter
@@ -92,3 +122,4 @@ if __name__ == "__main__":
     else:
         with tempfile.TemporaryDirectory() as root:
             asyncio.run(run(adapter, root))
+            exercise_single(adapter)

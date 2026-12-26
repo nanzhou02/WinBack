@@ -28,7 +28,10 @@ def obj(fields, *required):
 
 APP = dict(type="string", pattern="^[a-z][a-z0-9-]{0,39}$")
 SELECTOR = dict(
-    name=text(160, 0), role=text(60), field=dict(type="string", pattern="^c[0-9]{1,5}$")
+    name=text(160, 0),
+    role=text(60),
+    automation_id=text(160),
+    field=dict(type="string", pattern="^c[0-9]{1,5}$"),
 )
 SOURCE = obj(dict(app=APP, **SELECTOR), "app")
 CONDITION = obj(

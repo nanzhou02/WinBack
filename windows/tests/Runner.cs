@@ -59,6 +59,14 @@ public static partial class Runner {
    return node.GetProperty("uia").GetProperty(bucket).GetProperty(action).GetInt32();
  }
  static void ProbeTests(string invokeKey,string readKey) {
+   foreach(var scenario in new[]{("base","authorized"),("expired","expired"),("minimized","minimized"),
+           ("readonly","read_only"),("modal","popup"),("inactive","wrong_desktop"),("login","read_only"),
+           ("child","child_probe_required"),("foreground","foreground")}) {
+       var health=Call(scenario.Item1,new[]{"ready"},true);
+       Check(health.GetProperty("state").GetString()==scenario.Item2 && Grant.reads==0 && Vision.captures==0 &&
+             !Submitted && !last.Contains("mock") && !last.Contains("demo") && !last.Contains("ticket"),
+             "readiness without UI content or action: "+scenario.Item1);
+   }
    var probe=new[]{"probe"};
    var basic=Call("vision",probe,true);
    Check(basic.GetProperty("strictBackground").GetBoolean() && basic.GetProperty("session").GetString()=="main",
@@ -204,9 +212,12 @@ public static partial class Runner {
  static int Contract(string[] args) {
     // Test-only UI provider. One process per native request, persisted value
     // for an independent UIA readback by the production Python broker.
-    if(args.Length<6 || args[0]!="--slot" || args[1]!="fixture" || args[2]!="scope") return 2;
+    bool group=args.Length>=6 && args[0]=="--slot" && args[1]=="fixture" && args[2]=="scope";
+    bool classic=args.Length>0 && (new[]{"scan","probe","read","auto","run-stdin"}).Contains(args[0]);
+    bool ready=args.SequenceEqual(new[]{"--slot","main","ready"});
+    if(!(group || classic || ready)) return 2;
     string path=System.IO.Path.Combine(AppContext.BaseDirectory,"test-document.txt");
-    Grant.mode="group";
+    Grant.mode=group?"group":"normal";
     if(System.IO.File.Exists(path)) Grant.value=System.IO.File.ReadAllText(path);
     try {
        var result=T.GetMethod("Run",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{WinBack.Arguments(args)});
@@ -369,6 +380,10 @@ public class Grant {
  public bool AllowChild=mode.Contains("child");
  public string ClassName="DemoClass"; public long Started=1,UntilTicks=DateTime.UtcNow.AddMinutes(30).Ticks;
  public bool ValidWindow()=>true;
+ public static Grant Inspect(out string reason) {
+    reason=mode=="expired"?"expired":"authorized";
+    return Current();
+ }
  public static Grant Current() {
    ct++;
    if(mode=="expired"||mode=="midexpiry"&&ct>4)return null;

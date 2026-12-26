@@ -7,7 +7,11 @@ import time
 
 from jsonschema import Draft202012Validator
 
+from . import readiness
+from .access import Access
+from .effects import EXPECT, TIMEOUT
 from .native import Refused
+from .transaction import Transaction
 
 
 def obj(properties=None, required=()):
@@ -83,8 +87,9 @@ def tools(backend):
         )
     specs = {
         "winback_status": (
-            "Show this host's policy, supported jobs and local dependencies without touching any window.",
-            obj(),
+            "Check environment only by default. An optional target diagnoses a specific approved "
+            "panel or existing app registration. Never starts apps, takes pictures or returns field text.",
+            obj(readiness.status_schema(backend)),
         ),
         "winback_probe": (
             "Inspect a new private application instance on Linux or the locally authorized window on Windows. "
@@ -210,13 +215,23 @@ def tools(backend):
                 "document to a new file. Point and drag require a current child preview. No foreground keys.",
                 plan,
             )
+    if live or not linux:
+        plan["properties"].update(expect=EXPECT, timeout_ms=TIMEOUT)
+        specs["winback_plan"] = (
+            specs["winback_plan"][0]
+            + " Optional expect checks a fresh field, document, named control or window state after ONE action. "
+            "If already satisfied no ticket is issued. Wait for an independent local approval if required.",
+            plan,
+        )
     return specs
 
 
 class Service:
     """One outstanding intent. All execution parameters stay inside this server process."""
 
-    def __init__(self, backend, clock=time.monotonic):
+    def __init__(
+        self, backend, clock=time.monotonic, *, policies=None, approval_dir=None, confirm_all=False
+    ):
         self.backend = backend
         self.clock = clock
         self.specs = tools(backend)
@@ -226,6 +241,14 @@ class Service:
         self.pending = None
         self.task = None
         self.lock = threading.Lock()
+        self.access = Access(self, policies)
+        self.approval_dir = approval_dir
+        self.confirm_all = confirm_all
+
+    def discard(self):
+        if self.pending:
+            self.pending[2].close()
+            self.pending = None
 
     def call(self, name, arguments, sampler=None):
         current = self.task
@@ -250,7 +273,7 @@ class Service:
             raise Refused("another operation is in progress")
         try:
             if self.pending and self.clock() >= self.pending[0]:
-                self.pending = None
+                self.discard()
             if (
                 self.task
                 and self.task.mode == "client"
@@ -277,7 +300,7 @@ class Service:
 
         if name == "winback_stop":
             current, self.task = self.task, None
-            self.pending = None
+            self.discard()
             if current is None:
                 return dict(stop_requested=True)
             return dict(stop_requested=True, task=current.stop("planning cancelled"))
@@ -286,7 +309,7 @@ class Service:
                 raise Refused("a task is already active")
             if args["mode"] == "sampling" and sampler is None:
                 raise Refused("MCP sampling not supported by client; choose client mode")
-            self.pending = None
+            self.discard()
             self.task = Task(self, args)
         elif (
             not self.task
@@ -306,7 +329,7 @@ class Service:
         except Exception as exc:
             state = task.stop("planner interrupted: " + type(exc).__name__)
         finally:
-            self.pending = None
+            self.discard()
             if task.state != "waiting" or task.mode == "sampling":
                 self.task = None
         return dict(task=state)
@@ -327,33 +350,72 @@ class Service:
             status = dict(platform=self.backend.platform, **self.backend.status())
             if self.task:
                 status["active_goal"] = self._progress(self.task)
+            status["protections"] = dict(
+                field_limits=sorted(self.access.policies),
+                owner_confirmation=self.approval_dir is not None,
+                confirm_all=self.confirm_all,
+            )
+            if self.pending and self.pending[2].approval:
+                status["approval"] = self.pending[2].approval.status()
+            if self.task or self.pending:
+                status["readiness"] = readiness.result("busy")
+            else:
+                status["readiness"] = readiness.diagnose(self.backend, status, args.get("target"))
             return status
         if name == "winback_probe":
-            return {"probe": self.backend.probe(**args)}
+            if self.access.policies and (self.backend.platform == "linux" or "label" in args):
+                raise Refused("diagnostic or label probes disabled with field limits")
+            info = self.backend.probe(**args)
+            if self.access.policies:
+                info = {
+                    k: info[k]
+                    for k in (
+                        "strictBackground",
+                        "foreground",
+                        "canAct",
+                        "session",
+                        "app",
+                        "program",
+                    )
+                    if k in info
+                }
+                info["field_limited"] = True
+            return {"probe": info}
         if name == "winback_open":
-            return {"observation": self.backend.live.open(**args)}
+            return {"observation": self.access.opened(**args)}
         if name == "winback_windows":
-            return {"inventory": self.backend.live.windows(**args)}
+            return {"inventory": self.access.windows(args["session"])}
         if name == "winback_close":
             closed = self.backend.live.close(**args)
-            self.pending = None
+            self.discard()
             return closed
         if name == "winback_observe":
-            if self.backend.platform == "linux" or self.backend.live.grants:
-                return {"observation": self.backend.live.observe(**args)}
-            return {"observation": self.backend.observe(**args)}
+            return {"observation": self.access.observe(**args)}
         if name == "winback_plan":
-            self.pending = None
+            self.discard()
+            transaction = Transaction(self, args)
+            if transaction.effect and transaction.effect.already:
+                return dict(submitted=False, verified=True, outcome="already_satisfied")
             plan, payload = self.backend.prepare(args)
+            plan = transaction.review(plan)
             token = secrets.token_urlsafe(24)
-            self.pending = (self.clock() + 60, token, payload)
-            return dict(plan=plan, ticket=token, expires_in_seconds=60, submitted=False)
+            self.pending = (self.clock() + 60, token, transaction, payload)
+            answer = dict(plan=plan, ticket=token, expires_in_seconds=60, submitted=False)
+            if transaction.approval:
+                answer["approval"] = transaction.approval.status()
+            return answer
         if not self.pending or not secrets.compare_digest(self.pending[1], args["ticket"]):
             raise Refused("ticket missing, expired, cancelled, or already spent")
-        _, _, payload = self.pending
+        deadline, _, transaction, payload = self.pending
         self.pending = None
-        if name == "winback_cancel":
-            return dict(cancelled=True, submitted=False)
-        if name != "winback_execute":
-            raise Refused("unsupported action")
-        return self.backend.execute(payload)
+        try:
+            if name == "winback_cancel":
+                return dict(cancelled=True, submitted=False)
+            if name != "winback_execute":
+                raise Refused("unsupported action")
+            transaction.check()
+            if self.clock() >= deadline:
+                raise Refused("ticket expired during final checks")
+            return transaction.finish(self.backend.execute(payload))
+        finally:
+            transaction.close()

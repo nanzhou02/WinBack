@@ -24,6 +24,34 @@ internal static partial class WinBack
         return live;
     }
 
+    // Reads only the local slot, window identity and foreground. No UIA tree,
+    // pixels, titles, credentials, focus changes, child forwarding or tickets.
+    static object Readiness() {
+        string state;
+        Grant bound=Grant.Inspect(out state);
+        bool extended=false;
+        int seconds=0;
+        if(bound!=null) {
+            extended=bound.FollowWindows || bound.FollowDialogs || bound.FollowTitle;
+            seconds=(int)Math.Max(0,(bound.UntilTicks-DateTime.UtcNow.Ticks)/TimeSpan.TicksPerSecond);
+            IntPtr h=new IntPtr(bound.Hwnd);
+            if(seconds==0) state="expired";
+            else if(SessionGuard.Here<=0 || SessionGuard.Here!=SessionGuard.ConsoleId ||
+                !SessionGuard.Active(SessionGuard.Here)) state="wrong_desktop";
+            else if(bound.AllowChild) state="child_probe_required";
+            else if(Grant.IsIconic(h)) state="minimized";
+            else if(!Grant.IsWindowEnabled(h) && !bound.FollowDialogs) state="popup";
+            else {
+                Focus f=Foreground(bound,false);
+                if(!f.allowed) state=f.state=="unknown"?"unknown_foreground":"foreground";
+                else if(!bound.CanAct || RiskyLogin(bound)) state="read_only";
+                else state="authorized";
+            }
+        }
+        return new {ok=true,strictBackground=true,state=state,extended=extended,
+            remaining_seconds=seconds,canAct=state=="authorized",foreground_fallback=false};
+    }
+
     sealed class Focus {
         public IntPtr hwnd;
         public int owner;

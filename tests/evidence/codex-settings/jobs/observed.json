@@ -1,0 +1,153 @@
+{
+  "mode": "client",
+  "goal": "核对测试桌面的键盘行为与字体显示设置，按实测值写一份供人工排查重复输入和文本大小问题的清单，保留原设置。",
+  "plan": [
+    "核对两个设置程序的可读字段与勾选状态",
+    "整理现场读数和排查步骤，回读全文",
+    "导出文档并再次验证原设置"
+  ],
+  "scope": [
+    {
+      "primary_dialog": "Keyboard",
+      "read": true,
+      "app": "keyboard"
+    },
+    {
+      "primary_dialog": "Appearance",
+      "read": true,
+      "app": "appearance"
+    },
+    {
+      "read": true,
+      "edit": true,
+      "export": "input-display.md",
+      "app": "report"
+    }
+  ],
+  "checks": [
+    {
+      "app": "keyboard",
+      "source": "control",
+      "name": "Enable key repeat",
+      "checked": true
+    },
+    {
+      "app": "keyboard",
+      "source": "control",
+      "name": "Show blinking",
+      "checked": true
+    },
+    {
+      "app": "keyboard",
+      "source": "control",
+      "name": "Restore num lock state on startup",
+      "checked": false
+    },
+    {
+      "app": "appearance",
+      "source": "control",
+      "name": "Fonts",
+      "selected": true
+    },
+    {
+      "app": "appearance",
+      "source": "control",
+      "name": "Custom DPI setting:",
+      "checked": true
+    },
+    {
+      "app": "appearance",
+      "source": "field",
+      "role": "spin button",
+      "equals": "96"
+    },
+    {
+      "app": "report",
+      "source": "export",
+      "contains": "96 DPI"
+    },
+    {
+      "app": "report",
+      "source": "export",
+      "contains": "按键重复"
+    }
+  ],
+  "readiness": {
+    "keyboard": "available_to_open",
+    "appearance": "available_to_open",
+    "report": "available_to_open"
+  },
+  "protections": {
+    "field_limits": [],
+    "owner_confirmation": false,
+    "confirm_all": false
+  },
+  "single": {
+    "app": "appearance",
+    "op": "select",
+    "name": "Fonts",
+    "role": "page tab",
+    "expect": {
+      "source": "control",
+      "role": "page tab",
+      "name": "Fonts",
+      "selected": true
+    }
+  },
+  "document_readback_sha256": "58b535c069f00c4a555ab23cdc6e2854eaf5018ceb4b7d387ed23f150db3eadd",
+  "settings": {
+    "keyboard": [
+      {
+        "role": "page tab",
+        "name": "Behavior",
+        "selected": true
+      },
+      {
+        "role": "check box",
+        "name": "Restore num lock state on startup",
+        "checked": false
+      },
+      {
+        "role": "check box",
+        "name": "Enable key repeat",
+        "checked": true
+      },
+      {
+        "role": "check box",
+        "name": "Show blinking",
+        "checked": true
+      }
+    ],
+    "appearance": [
+      {
+        "role": "page tab",
+        "name": "Fonts",
+        "selected": true
+      },
+      {
+        "role": "button",
+        "name": "Sans Regular"
+      },
+      {
+        "role": "button",
+        "name": "Monospace Regular"
+      },
+      {
+        "role": "check box",
+        "name": "Enable anti-aliasing",
+        "checked": null,
+        "disabled": true
+      },
+      {
+        "role": "check box",
+        "name": "Custom DPI setting:",
+        "checked": true
+      },
+      {
+        "role": "spin button",
+        "name": "",
+        "text": "96"
+      }
+    ]
+  }
+}
