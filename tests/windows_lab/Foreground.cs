@@ -39,6 +39,54 @@ internal sealed class Foreground : Form
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(System.Drawing.Point position);
     [DllImport("user32.dll")] static extern uint SendInput(uint count, Input[] inputs, int size);
 
+    // This strip belongs to the simulated user. It never takes keyboard focus.
+    // Count delivery, including double-clicks, rather than trusting SendInput.
+    sealed class ClickPad : Control {
+        public int sent, down, up, wrong;
+        public ClickPad() {
+            Dock=DockStyle.Top;
+            Height=36;
+            SetStyle(ControlStyles.Selectable,false);
+            BackColor=System.Drawing.Color.LightSkyBlue;
+        }
+        protected override void WndProc(ref Message m) {
+            if(m.Msg==0x0201 || m.Msg==0x0203 || m.Msg==0x0202) {
+                if(Grant.GetForegroundWindow()!=Parent.Handle) wrong++;
+                if(m.Msg==0x0202) {
+                    if(up+1!=down) wrong++;
+                    up++;
+                } else {
+                    if(down!=up || down>=sent) wrong++;
+                    down++;
+                }
+                m.Result=IntPtr.Zero;
+                return;
+            }
+            base.WndProc(ref m);
+        }
+        public bool Matched { get {return wrong==0 && sent==down && down==up;} }
+    }
+    readonly bool simulateClicks=Environment.GetEnvironmentVariable("WB_MOUSE")=="true";
+    readonly ClickPad firstPad=new ClickPad(), secondPad=new ClickPad();
+
+    void UserClick(ClickPad pad) {
+        lock(cursorGate) {
+            if(Cursor.Position!=point) { moved++; return; }
+            if(switching) {
+                point=pad.PointToScreen(new System.Drawing.Point(25+letters%137,18));
+                Cursor.Position=point;
+            }
+            if(Grant.GetForegroundWindow()!=pad.Parent.Handle || WindowFromPoint(point)!=pad.Handle ||
+                !pad.Matched || Cursor.Position!=point) { inputErrors++; return; }
+            var press=new Input();
+            var release=new Input();
+            press.data.mouse.flags=2;
+            release.data.mouse.flags=4;
+            pad.sent++;
+            if(SendInput(2,new[]{press,release},Marshal.SizeOf(typeof(Input)))!=2) inputErrors++;
+        }
+    }
+
     readonly TextBox input = new TextBox { Multiline=true, Dock=DockStyle.Fill };
     readonly StringBuilder expected = new StringBuilder();
     readonly Form peer = new Form { Text="WinBack second foreground editor" };
@@ -65,6 +113,7 @@ internal sealed class Foreground : Form
         Text="WinBack simulated foreground user";
         Controls.Add(input);
         peer.Controls.Add(other);
+        if(simulateClicks) { Controls.Add(firstPad); peer.Controls.Add(secondPad); }
         input.LostFocus += delegate { if(measuring && !changing) lostFocus++; };
         other.LostFocus += delegate { if(measuring && !changing) lostFocus++; };
         keys.Tick += delegate {
@@ -102,6 +151,7 @@ internal sealed class Foreground : Form
             if(SendInput(2,new[]{down,up},Marshal.SizeOf(typeof(Input)))!=2) inputErrors++;
             body.Append((char)code);
             letters++;
+            if(simulateClicks && letters%5==0) UserClick(alternate ? secondPad : firstPad);
         };
     }
 
@@ -172,6 +222,7 @@ internal sealed class Foreground : Form
         Establish();
         // A synthetic marker is created on this disposable VM before sampling.
         Clipboard.SetText(Marker);
+        if(simulateClicks) Cursor.Position=firstPad.PointToScreen(new System.Drawing.Point(28,18));
         sequence=GetClipboardSequenceNumber();
         if(sequence==0 || !GetCursorPos(out point)) throw new InvalidOperationException("no baseline");
         var trace=new System.Collections.Generic.List<string>();
@@ -197,6 +248,7 @@ internal sealed class Foreground : Form
                     " received="+input.Text.Length+" lost="+lostFocus+" foreign="+foreignEvents);
             Grant.Publish(target);
             int startKeys=letters, startSwitch=switches, startSamples=Volatile.Read(ref samples);
+            int startClicks=firstPad.up+secondPad.up;
             long started=clock.ElapsedMilliseconds;
             Console.WriteLine("READY " + Grant.Slot + " " + target.Pid);
             Console.Out.Flush();
@@ -211,6 +263,7 @@ internal sealed class Foreground : Form
                 while(!trial.Join(5) && clock.ElapsedMilliseconds<started+30000) Pump(10);
             }
             int activeKeys=letters-startKeys, activeSwitch=switches-startSwitch;
+            int activeClicks=firstPad.up+secondPad.up-startClicks;
             int activeSamples=Volatile.Read(ref samples)-startSamples;
             long activeMs=clock.ElapsedMilliseconds-started;
             string marker=null;
@@ -229,6 +282,7 @@ internal sealed class Foreground : Form
             monitor.Join();
             bool matched=input.Text==expected.ToString() && other.Text==second.ToString();
             bool clean=acknowledged && matched && activeKeys>=1 && activeSamples>0 &&
+                (!simulateClicks || (firstPad.Matched && secondPad.Matched && activeClicks>0)) &&
                 (!switching || activeSwitch>=1) &&
                 wrongFront+foreignEvents+lostFocus+inputErrors+moved+clipboard+unknown==0;
             Console.WriteLine(new JavaScriptSerializer().Serialize(new {
@@ -238,6 +292,8 @@ internal sealed class Foreground : Form
                 pointer_changes=moved, clipboard_changes=clipboard, unknown=unknown, input_errors=inputErrors,
                 switching=switching, switches=switches, marker_pastes=pastes, key_events=letters, max_key_gap_ms=maxKeyGap,
                 task_keys=activeKeys, task_switches=activeSwitch, task_samples=activeSamples, task_ms=activeMs,
+                task_clicks=activeClicks, click_attempts=firstPad.sent+secondPad.sent, click_down=firstPad.down+secondPad.down,
+                click_up=firstPad.up+secondPad.up, wrong_clicks=firstPad.wrong+secondPad.wrong,
                 office_marker=marker, experiment=experiment, trace=trace,
                 sent=expected.Length+second.Length, received=input.Text.Length+other.Text.Length, exact=matched
             }));

@@ -40,52 +40,49 @@ internal static class WeixinTrial {
             if(log.Count>58) break;
         }
     }
+    static string[] Entries={"Network proxy settings","网络代理设置","网络代理","设置网络代理","代理设置","网络设置"};
+    static string[] Returns={"Back","返回"};
+    static void Hit(Grant g,AutomationElement e,List<string> log) {
+        var h=new IntPtr(g.Hwnd);
+        var box=e.Current.BoundingRectangle;
+        var p=new System.Drawing.Point((int)(box.X+box.Width/2),(int)(box.Y+box.Height/2));
+        Check(!box.IsEmpty && box.Width>2 && box.Height>2 && ScreenToClient(h,ref p),"box");
+        var child=ChildWindowFromPointEx(h,p,7);
+        log.Add(String.Format("name={0} size={1}x{2} pos={3},{4} native={5} own={6} framework={7}",
+            e.Current.Name,(int)box.Width,(int)box.Height,p.X,p.Y,e.Current.NativeWindowHandle!=0,child==h,e.Current.FrameworkId));
+        Check(child==h && p.X>=0 && p.Y>=0 && p.X<1500 && p.Y<1500 && e.Current.ClassName=="mmui::XButton","hit");
+        var coordinate=new IntPtr(p.X|(p.Y<<16));
+        IntPtr ret;
+        var front=Grant.GetForegroundWindow();
+        Check(Grant.Owner(front)>0 && Grant.Owner(front)!=g.Pid && Grant.Current().Id==g.Id &&
+            g.ValidWindow() && e.Current.IsEnabled && box==e.Current.BoundingRectangle,"changed");
+        bool down=Send(h,0x201,new IntPtr(1),coordinate,0x23,800,out ret)!=IntPtr.Zero;
+        bool up=false;
+        if(Grant.Owner(h)==g.Pid) up=Send(h,0x202,IntPtr.Zero,coordinate,0x23,800,out ret)!=IntPtr.Zero;
+        Check(down && up,"dispatch");
+        Thread.Sleep(750);
+    }
     public static object Run(Grant g) {
         var log=new List<string>();
         try {
             var h=new IntPtr(g.Hwnd);
-            string target=Environment.GetEnvironmentVariable("WB_SWITCH")=="true"?"Transfer files only":"Network proxy settings";
             Check(g.App=="Weixin" && g.CanAct && g.ClassName=="Qt51514QWindowIcon" && g.ValidWindow() &&
                 g.Related(true).Length==0 && Grant.IsWindowEnabled(h) && SessionGuard.PhysicalPixels(),"identity");
-            var before=Buttons(g);
-            System.Drawing.Rectangle size;
-            GetClientRect(h,out size);
-            log.Add("client="+size+" dpi="+GetDpiForWindow(h)+" target="+target);
+            log.Add("dpi="+GetDpiForWindow(h));
             Layout(g,log);
-            Check(before.Count(b=>b.Current.Name=="Network proxy settings")==1,"login");
-            var names=before.Select(b=>b.Current.Name).ToArray();
-            var e=before.Single(b=>b.Current.Name==target);
-            var box=e.Current.BoundingRectangle;
-            var p=new System.Drawing.Point((int)(box.X+box.Width/2),(int)(box.Y+box.Height/2));
-            Check(!box.IsEmpty && box.Width>2 && box.Height>2 && ScreenToClient(h,ref p),"box");
-            var child=ChildWindowFromPointEx(h,p,7);
-            log.Add(String.Format("n={0} size={1}x{2} pos={3},{4} native={5} own={6} class={7}",
-                before.Length,(int)box.Width,(int)box.Height,p.X,p.Y,e.Current.NativeWindowHandle!=0,child==h,e.Current.ClassName==""));
-            Check((child==h || Grant.Owner(child)==g.Pid) && p.X>=0 && p.Y>=0 && p.X<1500 && p.Y<1500,"hit");
-            var coordinate=new IntPtr(p.X|(p.Y<<16));
-            IntPtr ret;
-            var front=Grant.GetForegroundWindow();
-            Check(Grant.Owner(front)>0 && Grant.Owner(front)!=g.Pid && Grant.Current().Id==g.Id &&
-                g.ValidWindow() && e.Current.IsEnabled && e.Current.Name==target && box==e.Current.BoundingRectangle,"changed");
-            bool move=Send(h,0x200,IntPtr.Zero,coordinate,0x23,800,out ret)!=IntPtr.Zero;
-            Thread.Sleep(100);
-            Check(move && Grant.Owner(Grant.GetForegroundWindow())!=g.Pid && g.ValidWindow() && box==e.Current.BoundingRectangle,"hover");
-            bool down=Send(h,0x201,new IntPtr(1),coordinate,0x23,800,out ret)!=IntPtr.Zero;
-            Thread.Sleep(65);
-            bool up=false;
-            if(Grant.Owner(h)==g.Pid) up=Send(h,0x202,IntPtr.Zero,coordinate,0x23,800,out ret)!=IntPtr.Zero;
-            log.Add("down="+down+" up="+up);
-            Thread.Sleep(1400);
-            log.Add("alive="+g.ValidWindow()+" enabled="+Grant.IsWindowEnabled(h)+" owned="+g.Related(true).Length);
-            log.Add("roots="+Grant.Windows().Count(w=>w.Pid==g.Pid));
-            Layout(g,log);
-            var after=Buttons(g);
-            var namesAfter=after.Select(b=>b.Current.Name).ToArray();
-            log.Add("buttons="+after.Length+" same="+names.SequenceEqual(namesAfter)+" still="+namesAfter.Contains(target));
-            // Only known static English UI labels may leave this disposable desktop.
-            foreach(var name in namesAfter.Where(n=>!names.Contains(n) &&
-                System.Text.RegularExpressions.Regex.IsMatch(n,@"\A[A-Za-z .-]{1,42}\z"))) log.Add("new="+name);
-        } catch(Exception ex) {log.Add("failure="+ex.GetType().Name+" at "+ex.TargetSite.Name);}
+            for(int i=0;i<3;i++) {
+                var b=Buttons(g);
+                Check(b.Any(v=>v.Current.ClassName=="mmui::XImageView"),"login");
+                Hit(g,b.Single(v=>Entries.Contains(v.Current.Name)),log);
+                if(i==0) Layout(g,log);
+                b=Buttons(g);
+                Check(!b.Any(v=>Entries.Contains(v.Current.Name)) && b.Any(v=>v.Current.ClassName=="mmui::XOutlineButton"),"no settings");
+                Hit(g,b.Single(v=>Returns.Contains(v.Current.Name)),log);
+                b=Buttons(g);
+                Check(b.Any(v=>Entries.Contains(v.Current.Name)) && b.Any(v=>v.Current.ClassName=="mmui::XImageView"),"no return");
+                log.Add("returned "+(i+1));
+            }
+        } catch(Exception ex) {log.Add("failure="+ex.GetType().Name+" at "+ex.TargetSite.Name+" "+ex.Message);}
         return log.ToArray();
     }
 }

@@ -74,9 +74,13 @@ jobs:
       - name: Examine Weixin before sign-in
         env:
           WB_LAB: ${{ runner.environment }}
+          WB_MOUSE: "true"
         if: inputs.suite == 'weixin'
         timeout-minutes: 2
-        run: python -B tests/windows_lab/exercise.py wechat
+        shell: powershell
+        run: |
+          if ($env:WB_SWITCH -ne 'true') { Set-Culture zh-CN }
+          python -B tests/windows_lab/exercise.py wechat
       - name: Create local Office fixtures
         if: inputs.suite == 'weixin' && inputs.viewer
         run: |
