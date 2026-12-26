@@ -68,6 +68,12 @@ internal sealed class Foreground : Form
     }
     readonly bool simulateClicks=Environment.GetEnvironmentVariable("WB_MOUSE")=="true";
     readonly ClickPad firstPad=new ClickPad(), secondPad=new ClickPad();
+    readonly System.Collections.Generic.List<string> trace=new System.Collections.Generic.List<string>();
+
+    void Record(string reason) {
+        lock(trace) if(trace.Count<12)
+            trace.Add(reason+" at "+clock.ElapsedMilliseconds+" keys="+letters+" expected="+point+" actual="+Cursor.Position);
+    }
 
     void UserClick(ClickPad pad) {
         lock(cursorGate) {
@@ -77,7 +83,7 @@ internal sealed class Foreground : Form
                 Cursor.Position=point;
             }
             if(Grant.GetForegroundWindow()!=pad.Parent.Handle || WindowFromPoint(point)!=pad.Handle ||
-                !pad.Matched || Cursor.Position!=point) { inputErrors++; return; }
+                !pad.Matched || Cursor.Position!=point) { Record("pad matched="+pad.Matched+" window="+(WindowFromPoint(point)==pad.Handle)); inputErrors++; return; }
             var press=new Input();
             var release=new Input();
             press.data.mouse.flags=2;
@@ -167,7 +173,7 @@ internal sealed class Foreground : Form
             System.Drawing.Point position;
             lock(cursorGate) {
                 if(!GetCursorPos(out position)) unknown++;
-                else if(position!=point) moved++;
+                else if(position!=point) { moved++; Record("move"); }
             }
             if(GetClipboardSequenceNumber()!=sequence) clipboard++;
             long now=clock.ElapsedMilliseconds;
@@ -225,12 +231,13 @@ internal sealed class Foreground : Form
         if(simulateClicks) Cursor.Position=firstPad.PointToScreen(new System.Drawing.Point(28,18));
         sequence=GetClipboardSequenceNumber();
         if(sequence==0 || !GetCursorPos(out point)) throw new InvalidOperationException("no baseline");
-        var trace=new System.Collections.Generic.List<string>();
         Notice notice=delegate(IntPtr hook, uint id, IntPtr window, int obj, int child, uint thread, uint time) {
             if(measuring && window!=host && (!switching || window!=peerWindow)) {
                 foreignEvents++;
                 var actual=Grant.GetForegroundWindow();
-                trace.Add("at="+clock.ElapsedMilliseconds+" zero="+(window==IntPtr.Zero)+" target="+(Grant.Owner(window)==target.Pid)+
+                string who="(gone)";
+                try { using(var proc=Process.GetProcessById(Grant.Owner(window))) who=proc.ProcessName; } catch { }
+                lock(trace) trace.Add("from="+who+" at="+clock.ElapsedMilliseconds+" zero="+(window==IntPtr.Zero)+" target="+(Grant.Owner(window)==target.Pid)+
                     " actual="+(actual==window)+" editing="+(actual==host||actual==peerWindow)+" focused="+(input.Focused||other.Focused)+" obj="+obj+" child="+child);
             }
         };

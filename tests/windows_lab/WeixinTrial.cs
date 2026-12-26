@@ -40,8 +40,6 @@ internal static class WeixinTrial {
             if(log.Count>58) break;
         }
     }
-    static string[] Entries={"Network proxy settings","网络代理设置","网络代理","设置网络代理","代理设置","网络设置"};
-    static string[] Returns={"Back","返回"};
     static void Hit(Grant g,AutomationElement e,List<string> log) {
         var h=new IntPtr(g.Hwnd);
         var box=e.Current.BoundingRectangle;
@@ -69,19 +67,19 @@ internal static class WeixinTrial {
             Check(g.App=="Weixin" && g.CanAct && g.ClassName=="Qt51514QWindowIcon" && g.ValidWindow() &&
                 g.Related(true).Length==0 && Grant.IsWindowEnabled(h) && SessionGuard.PhysicalPixels(),"identity");
             log.Add("dpi="+GetDpiForWindow(h));
-            Layout(g,log);
-            for(int i=0;i<3;i++) {
-                var b=Buttons(g);
-                Check(b.Any(v=>v.Current.ClassName=="mmui::XImageView"),"login");
-                Hit(g,b.Single(v=>Entries.Contains(v.Current.Name)),log);
-                if(i==0) Layout(g,log);
-                b=Buttons(g);
-                Check(!b.Any(v=>Entries.Contains(v.Current.Name)) && b.Any(v=>v.Current.ClassName=="mmui::XOutlineButton"),"no settings");
-                Hit(g,b.Single(v=>Returns.Contains(v.Current.Name)),log);
-                b=Buttons(g);
-                Check(b.Any(v=>Entries.Contains(v.Current.Name)) && b.Any(v=>v.Current.ClassName=="mmui::XImageView"),"no return");
-                log.Add("returned "+(i+1));
+            var b=Buttons(g);
+            Check(b.Any(v=>v.Current.ClassName=="mmui::XImageView"),"login");
+            bool link=Environment.GetEnvironmentVariable("WB_SWITCH")=="true";
+            var wanted=link ? new[]{"Transfer files only","仅传输文件"} : new[]{"Close","关闭"};
+            var roots=new HashSet<long>(Grant.Windows().Select(w=>w.Hwnd));
+            Hit(g,b.Single(v=>wanted.Contains(v.Current.Name)),log);
+            for(int k=0;k<4;k++) {
+                var current=Grant.Windows();
+                log.Add("valid="+g.ValidWindow()+" sameApp="+current.Count(w=>w.Pid==g.Pid)+
+                  " new windows="+String.Join(",",current.Where(w=>!roots.Contains(w.Hwnd)).Select(w=>w.App)));
+                Thread.Sleep(750);
             }
+            log.Add("still-visible="+(g.ValidWindow() && Buttons(g).Any(v=>wanted.Contains(v.Current.Name))));
         } catch(Exception ex) {log.Add("failure="+ex.GetType().Name+" at "+ex.TargetSite.Name+" "+ex.Message);}
         return log.ToArray();
     }
