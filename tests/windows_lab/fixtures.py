@@ -1,4 +1,5 @@
 """Build tiny local Office documents with no external links or macros."""
+
 import os
 from pathlib import Path
 

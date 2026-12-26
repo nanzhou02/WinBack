@@ -62,15 +62,20 @@ internal static class Programs
         // A GUI child must not retain the lab's redirected stdin/stdout pipes.
         var start=new ProcessStartInfo(path,args) {UseShellExecute=true, WorkingDirectory=Path.GetDirectoryName(path)};
         using(var process=Process.Start(start)) {
-            Thread.Sleep(writable ? 3500 : 9000);
-            Grant[] matches=Grant.Windows().Where(w=>w.Started>=since.Ticks &&
-                String.Equals(w.App,Path.GetFileNameWithoutExtension(path),StringComparison.OrdinalIgnoreCase) &&
-                String.Equals(SessionGuard.ProgramPath(w.Pid),path,StringComparison.OrdinalIgnoreCase)).ToArray();
+            Thread.Sleep(writable ? 2400 : 9000);
+            Grant[] matches, roots;
+            int waits=0;
+            do {
+                Thread.Sleep(500);
+                matches=Grant.Windows().Where(w=>w.Started>=since.Ticks &&
+                    String.Equals(w.App,Path.GetFileNameWithoutExtension(path),StringComparison.OrdinalIgnoreCase) &&
+                    String.Equals(SessionGuard.ProgramPath(w.Pid),path,StringComparison.OrdinalIgnoreCase)).ToArray();
+                roots=matches.Where(w=>GetWindow(new IntPtr(w.Hwnd),4)==IntPtr.Zero &&
+                    (!writable || (w.Pid==process.Id && w.Title.ToLowerInvariant().Contains("winback")))).ToArray();
+            } while(roots.Length==0 && ++waits<24);
             foreach(var win in matches)
                 Console.WriteLine("WINDOW "+win.ClassName+" root="+(GetWindow(new IntPtr(win.Hwnd),4)==IntPtr.Zero)
                     +" enabled="+Grant.IsWindowEnabled(new IntPtr(win.Hwnd))+" fixture="+win.Title.ToLowerInvariant().Contains("winback"));
-            var roots=matches.Where(w=>GetWindow(new IntPtr(w.Hwnd),4)==IntPtr.Zero &&
-                (!writable || (w.Pid==process.Id && w.Title.ToLowerInvariant().Contains("winback")))).ToArray();
             if(roots.Length!=1) throw new InvalidOperationException("root count="+roots.Length+" exited="+process.HasExited);
             var target=roots[0];
             target.CanAct=writable;

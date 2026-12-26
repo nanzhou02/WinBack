@@ -36,6 +36,7 @@ internal sealed class Foreground : Form
     [DllImport("user32.dll")] static extern bool UnhookWinEvent(IntPtr hook);
     [DllImport("user32.dll")] static extern uint GetClipboardSequenceNumber();
     [DllImport("user32.dll")] static extern bool GetCursorPos(out System.Drawing.Point position);
+    [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(System.Drawing.Point position);
     [DllImport("user32.dll")] static extern uint SendInput(uint count, Input[] inputs, int size);
 
     readonly TextBox input = new TextBox { Multiline=true, Dock=DockStyle.Fill };
@@ -96,6 +97,25 @@ internal sealed class Foreground : Form
         input.Focus();
         Pump(400);
         host=Handle;
+        // Earlier typing can make Windows reject Activate() in the next case.
+        // Establish the next baseline with a user click on our own edit only.
+        // No window promotion, mouse events or focus repair while measuring.
+        if(!input.Focused || Grant.GetForegroundWindow()!=host) {
+            TopMost=true;
+            Pump(250);
+            Cursor.Position=input.PointToScreen(new System.Drawing.Point(30,30));
+            Pump(100);
+            var press=new Input();
+            var release=new Input();
+            press.data.mouse.flags=2;
+            release.data.mouse.flags=4;
+            if(WindowFromPoint(Cursor.Position)!=input.Handle ||
+                SendInput(2,new[]{press,release},Marshal.SizeOf(typeof(Input)))!=2)
+                throw new InvalidOperationException("test window not under simulated pointer");
+            Pump(200);
+            TopMost=false;
+            Pump(250);
+        }
         if(!input.Focused || Grant.GetForegroundWindow()!=host)
             throw new InvalidOperationException("test foreground unavailable");
         // A synthetic marker is created on this disposable VM before sampling.
