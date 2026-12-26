@@ -7,6 +7,7 @@ using System.Text.Json.Serialization.Metadata;
 using System.Windows.Automation;
 // Test-only provider. The Windows build dispatches via NoFocus.cs instead.
 internal static class NoFocus {
+ public static void Initialize() {}
  public static Action Bind(Grant g, AutomationElement e, string op, string text) {
     object p;
     switch(op) {

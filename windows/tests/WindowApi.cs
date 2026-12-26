@@ -17,6 +17,7 @@ internal static class Bridge {
 
 internal static class WindowApi {
     [DllImport("user32.dll")] static extern void SetScenario(int mode);
+    [DllImport("user32.dll")] static extern int Replaced();
     static int checks;
     static void Expect(bool ok, string name) {
         if(!ok) throw new Exception("Window API fixture: " + name);
@@ -37,6 +38,23 @@ internal static class WindowApi {
         Expect(!Grant.SelectSlot("notes\n") && !Grant.SelectSlot("X") &&
             !Grant.SelectSlot("../docs") && !Grant.SelectSlot("a"+new string('1',40)),"invalid names");
         Expect(Grant.Multiline(33) && !Grant.Multiline(11),"edit style");
+        Expect(NativeEdit.Supported(anchor,33) && !NativeEdit.Supported(anchor,22),"exact Edit child");
+        int validations=0;
+        var send=NativeEdit.Bind(anchor,33,"old","NEW",delegate { validations++; });
+        Expect(Replaced()==0,"preparation does not edit");
+        send();
+        Expect(Replaced()==1 && validations==2,"undoable edit rechecks after selection");
+        for(int scenario=10;scenario<=21;scenario++) {
+            SetScenario(scenario);
+            bool blocked=false;
+            try {
+                NativeEdit.Bind(anchor,33,"old","NEW",delegate {
+                    if(scenario==21) throw new InvalidOperationException("revoked");
+                })();
+            } catch(InvalidOperationException) {blocked=true;}
+            Expect(blocked && Replaced()==0,"unsafe edit "+scenario);
+        }
+        SetScenario(0);
         Expect(anchor.ValidWindow(),"original identity");
         Expect(anchor.Related(false).Single().Hwnd==11,"no implicit multi-window permission");
         Expect(anchor.Related(true).Length==0,"no popup");

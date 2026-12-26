@@ -227,6 +227,7 @@ internal static partial class WinBack
         return new {ok=true, result=result, note="两次操作后抽查均未发现前台窗口变化。只代表这个演示，不代表其他程序。"};
     }
     static object Run(string[] args) {
+        NoFocus.Initialize();
         Check(args.Length>0,"用法见 README.md，先运行 scan。");
         string op=args[0].ToLowerInvariant();
         if (!child) {

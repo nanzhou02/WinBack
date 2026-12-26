@@ -47,8 +47,8 @@ internal static class NoFocus
         Elements FindAll(int scope,Condition filter);
         void Unused04(); void Unused05(); void Unused06();
         [return:MarshalAs(UnmanagedType.Struct)] object Property(int id);
-        void Unused08(); void Unused09(); void Unused10(); void Unused11(); void Unused12();
-        [return:MarshalAs(UnmanagedType.IUnknown)] object GetCurrentPattern(int id);
+        void Unused08(); void Unused09(); void Unused10();
+        IntPtr GetCurrentPatternAs(int id,ref Guid iid);
     }
     [ComImport, Guid("a94cd8b1-0844-4cd6-9d2d-640537ab39e9"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface Value {
@@ -73,10 +73,22 @@ internal static class NoFocus
         if(!ok) throw new InvalidOperationException("无法核实无焦点 UIA 客户端、控件身份或状态，已停止。");
     }
 
-    public static Action Bind(Grant g, AutomationElement selected, string operation, string text) {
-        var client=(Client)Activator.CreateInstance(Type.GetTypeFromCLSID(
+    static T Pattern<T>(Element element,int id) where T:class {
+        Guid iid=typeof(T).GUID;
+        IntPtr handle=element.GetCurrentPatternAs(id,ref iid);
+        Need(handle!=IntPtr.Zero);
+        try { return (T)Marshal.GetObjectForIUnknown(handle); }
+        finally { Marshal.Release(handle); }
+    }
+    [ThreadStatic] static Client client;
+    public static void Initialize() {
+        client=(Client)Activator.CreateInstance(Type.GetTypeFromCLSID(
             new Guid("e22ad333-b25f-460c-83d0-0581107395c9"),true));
         client.PutAutoSetFocus(0);
+        Need(client.GetAutoSetFocus()==0);
+    }
+    public static Action Bind(Grant g, AutomationElement selected, string operation, string text) {
+        if(client==null) Initialize();
         Need(client.GetAutoSetFocus()==0);
         var root=client.ElementFromHandle(new IntPtr(g.Hwnd));
         Need(root!=null && Object.Equals(root.Property(30002),g.Pid));
@@ -106,24 +118,22 @@ internal static class NoFocus
         Action send;
         switch(operation) {
             case "set":
-                var value=target.GetCurrentPattern(10002) as Value;
+                var value=Pattern<Value>(target,10002);
                 Need(value!=null && value.IsReadOnly()==0);
-                var legacy=target.GetCurrentPattern(10018) as Legacy;
-                if(legacy==null) throw new InvalidOperationException("No LegacyIAccessible provider");
-                send=delegate { legacy.SetValue(text); };
+                send=delegate { value.SetValue(text); };
                 break;
             case "invoke":
-                var button=target.GetCurrentPattern(10000) as Button;
+                var button=Pattern<Button>(target,10000);
                 Need(button!=null);
                 send=button.Invoke;
                 break;
             case "select":
-                var item=target.GetCurrentPattern(10010) as Item;
+                var item=Pattern<Item>(target,10010);
                 Need(item!=null && item.Selected()==0);
                 send=item.Select;
                 break;
             case "toggle":
-                var toggle=target.GetCurrentPattern(10015) as Toggle;
+                var toggle=Pattern<Toggle>(target,10015);
                 Need(toggle!=null && ((ToggleState)toggle.CurrentState()).ToString()==text);
                 send=toggle.ToggleState;
                 break;

@@ -6,8 +6,10 @@
 #include <unistd.h>
 
 static int scenario;
+static int selected, replaced;
 
-void SetScenario(int mode) { scenario = mode; }
+void SetScenario(int mode) { scenario = mode; selected = replaced = 0; }
+int Replaced(void) { return replaced; }
 
 static int write_name(uint16_t *out, int size, const char *value) {
     int n = 0;
@@ -55,4 +57,30 @@ int GetClassName(intptr_t h, uint16_t *out, int size) {
     return write_name(out, size, cls);
 }
 
-int GetWindowLongW(intptr_t h, int index) { return h == 33 && index == -16 ? 4 : 0; }
+int GetWindowLongW(intptr_t h, int index) {
+    if (h != 33 || index != -16) return 0;
+    return 0x40000000 | (scenario == 10 ? 0 : 4) | (scenario == 11 ? 0x20 : 0) |
+        (scenario == 12 ? 0x800 : 0) | (scenario == 13 ? 8 : 0);
+}
+int IsWindowUnicode(intptr_t h) { return scenario != 14; }
+int IsWindowEnabled(intptr_t h) { return scenario != 15; }
+intptr_t GetParent(intptr_t h) { return h == 33 && scenario != 16 ? 11 : 22; }
+intptr_t SendMessageTimeoutW(intptr_t h, uint32_t msg, intptr_t w, intptr_t l,
+                             uint32_t flags, uint32_t timeout, intptr_t *result) {
+    if (h != 33 || flags != 0x23 || timeout != 1200 || scenario == 17) return 0;
+    *result = 0;
+    switch (msg) {
+        case 0xd5: *result = scenario == 18 ? 2 : 1024; break;
+        case 0x0e: *result = 3; break;
+        case 0x0d: *result = write_name((uint16_t *)l, (int)w,
+                        selected && scenario == 19 ? "new" : "old"); break;
+        case 0xb1: selected = w == 0 && l == -1; break;
+        case 0xb0: *result = selected && scenario != 20 ? 3 << 16 : 0; break;
+        case 0xc2:
+            if (!selected || w != 1 || !l || *(uint16_t *)l != 'N') return 0;
+            replaced++;
+            break;
+        default: return 0;
+    }
+    return 1;
+}

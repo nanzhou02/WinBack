@@ -30,9 +30,9 @@ printf '{"runtimeOptions":{"tfm":"net8.0","framework":{"name":"Microsoft.NETCore
 "$dotnet_bin" "$testdir/Runner.dll" | tee "$testdir/results.txt"
 grep -Fxq 'Total: 196, failures: 0' "$testdir/results.txt"
 "$dotnet_bin" "$csc" -noconfig -nostdlib+ -nologo -langversion:5 -main:WindowApi \
-    "-out:$testdir/WindowApi.dll" "${refs[@]}" tests/WindowApi.cs ./Common.cs
+    "-out:$testdir/WindowApi.dll" "${refs[@]}" tests/WindowApi.cs ./Common.cs ./NativeEdit.cs
 "$dotnet_bin" exec --runtimeconfig "$testdir/Runner.runtimeconfig.json" "$testdir/WindowApi.dll" | tee -a "$testdir/results.txt"
-grep -Fxq 'Window API: 20, failures: 0' "$testdir/results.txt"
+grep -Fxq 'Window API: 35, failures: 0' "$testdir/results.txt"
 if [[ -n "${WB_BROKER_PYTHON:-}" ]]; then
     export WB_DOTNET="$dotnet_bin" WB_RUNNER="$testdir/Runner.dll"
     printf '%s\n' '#!/usr/bin/env bash' 'exec "$WB_DOTNET" "$WB_RUNNER" "$@"' >"$testdir/adapter"
