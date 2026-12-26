@@ -95,15 +95,47 @@ def exercise(app, slot, pid, result):
         result["fixture_title"] = "winback" in view["title"].lower()
         if app == "wechat":
             result["buttons"] = [
-                c["name"] for c in controls
+                c["name"]
+                for c in controls
                 if c["role"] == "button" and re.fullmatch(r"[A-Za-z .-]{1,38}", c["name"])
             ]
-        if app != "wechat":
+        if app == "wechat":
+            require(not result["dialog"] and "Weixin" in result["labels"], "unexpected login page")
+            hits = [
+                c
+                for c in controls
+                if c["name"] == "Transfer files only" and "click" in c["actions"]
+            ]
+            require(len(hits) == 1, "no unambiguous pre-login mode switch")
+            act("click", hits[0])
+            time.sleep(1.2)
+            after = inventory(live, live.observe(sid))
+            result["after_buttons"] = [
+                c["name"]
+                for c in after
+                if c["role"] == "button" and re.fullmatch(r"[A-Za-z .-]{1,38}", c["name"])
+            ]
+            result["after_controls"] = len(after)
+        else:
             found = any("WB-Office-17" in c["name"] for c in controls)
             for c in controls:
                 if not found and c["role"] == "document" and "read" in c["actions"]:
                     found = "WB-Office-17" in live.observe(sid, c["ref"])["text"]
             result["document_marker"] = found
+            tabs = [
+                c
+                for c in controls
+                if c["role"] == "page tab"
+                and c["name"] == "View"
+                and "select" in c["actions"]
+                and not c.get("selected")
+            ]
+            if not result["dialog"] and result["fixture_title"] and len(tabs) == 1:
+                act("select", tabs[0])
+                after = inventory(live, live.observe(sid))
+                result["view_selected"] = any(
+                    c["name"] == "View" and c.get("selected") for c in after
+                )
         result["outcome"] = "observed" if controls else "no-controls"
         return
 
@@ -132,7 +164,9 @@ def exercise(app, slot, pid, result):
             pin = broker._native("--slot", slot, "scope", "root", "-", "windows")["pin"]
             raw = broker._native("--slot", slot, "scope", "root", pin, "scan")["result"]["controls"]
             result["raw"] = len(raw)
-            result["offscreen_fixture"] = sum(c["offscreen"] and c["name"].startswith("WB ") for c in raw)
+            result["offscreen_fixture"] = sum(
+                c["offscreen"] and c["name"].startswith("WB ") for c in raw
+            )
     else:
         content = "WB-17-中文\nline two"
     field = match(controls, "set", **entry)

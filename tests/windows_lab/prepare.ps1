@@ -50,6 +50,17 @@ try {
     New-ItemProperty -Path $policy -Name ViewerMode -Value 1 -PropertyType DWord -Force | Out-Null
     if ((Get-ItemPropertyValue $policy -Name ViewerMode) -ne 1) { throw 'Viewer mode unavailable' }
     Write-Host 'LAB-Office ViewerMode=1 AutoActivate=0'
+    # Disable optional diagnostic data / connected experiences, and the
+    # first-run opt-in wizard on this disposable account (Office16.admx).
+    function Set-ViewerPolicy($branch, $key, $value) {
+        $path = "HKCU:\Software\Policies\Microsoft\Office\$branch"
+        New-Item -Path $path -Force | Out-Null
+        New-ItemProperty -Path $path -Name $key -Value $value -PropertyType DWord -Force | Out-Null
+    }
+    Set-ViewerPolicy 'common\clienttelemetry' 'sendtelemetry' 3
+    Set-ViewerPolicy '16.0\common\privacy' 'disconnectedstate' 2
+    Set-ViewerPolicy '16.0\common\general' 'shownfirstrunoptin' 1
+    Set-ViewerPolicy '16.0\firstrun' 'bootedrtm' 1
     $config = Join-Path $work 'office.xml'
     @'
 <Configuration>
