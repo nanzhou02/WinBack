@@ -23,9 +23,8 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def verify(root, export=None):
-    front, jobs = root / "front", root / "jobs"
-    report, client = load(front / "report.json"), load(jobs / "client.json")
+def verify_front(front, client):
+    report = load(front / "report.json")
     stats = report["foreground"]
     check(
         report["ok"]
@@ -76,6 +75,14 @@ def verify(root, export=None):
     )
     gaps = [(b - a) / 1e6 for a, b in zip(times, times[1:])]
     check(min(gaps) > 0 and round(max(gaps), 2) == stats["max_send_interval_ms"], "timing")
+    return report, times, gaps
+
+
+def verify(root, export=None):
+    front, jobs = root / "front", root / "jobs"
+    client = load(jobs / "client.json")
+    report, times, gaps = verify_front(front, client)
+    stats = report["foreground"]
     checks = {
         "foreground override",
         "unauthorized program",
@@ -190,8 +197,8 @@ def verify(root, export=None):
             shutil.copyfile(file, dest)
     return dict(
         mode="moving" if report["moving"] else "stationary",
-        samples=len(rows),
-        concurrent_keys=count,
+        samples=len(times),
+        concurrent_keys=report["concurrent_keys"],
         moves=stats["planned_moves"],
         seconds=stats["elapsed_seconds"],
         steps=len(step_gaps),

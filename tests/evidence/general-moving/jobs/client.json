@@ -1,0 +1,424 @@
+{
+  "client_display": ":275",
+  "jobs": [
+    {
+      "app": "editor",
+      "display": ":315",
+      "pid": 22563,
+      "server_pid": 22523,
+      "window": 8388611,
+      "atspi": true,
+      "title": "(Untitled)",
+      "visible": 11,
+      "program": "l3afpad",
+      "start_ns": 6157881765158,
+      "steps": [
+        {
+          "start_ns": 6160611175342,
+          "execution_ns": 6160696983616,
+          "end_ns": 6160769885283,
+          "time_ns": 6160767697441,
+          "route": "AT-SPI",
+          "op": "set",
+          "action": "set",
+          "verified": true,
+          "control": {
+            "role": "text",
+            "name": "",
+            "enabled": true,
+            "visible": true,
+            "actions": [
+              "read",
+              "set"
+            ],
+            "multiline": true,
+            "rect": [
+              1,
+              28,
+              598,
+              371
+            ]
+          },
+          "characters": 16
+        },
+        {
+          "start_ns": 6161484978565,
+          "execution_ns": 6161734758589,
+          "end_ns": 6161906210935,
+          "time_ns": 6161904281391,
+          "route": "AT-SPI",
+          "op": "set",
+          "action": "set",
+          "verified": true,
+          "control": {
+            "role": "text",
+            "name": "",
+            "enabled": true,
+            "visible": true,
+            "actions": [
+              "read",
+              "set"
+            ],
+            "multiline": true,
+            "rect": [
+              1,
+              28,
+              598,
+              371
+            ]
+          },
+          "characters": 28
+        }
+      ],
+      "images": {},
+      "observations": [
+        {
+          "text": "WinBack 7319\n第一行",
+          "time_ns": 6161484972626
+        },
+        {
+          "text": "WinBack 7319\n第一行\nsecond edit",
+          "time_ns": 6162657480494
+        }
+      ],
+      "end_ns": 6162881157890
+    },
+    {
+      "app": "search",
+      "display": ":315",
+      "pid": 22623,
+      "server_pid": 22583,
+      "window": 8388611,
+      "atspi": true,
+      "title": "Settings",
+      "visible": 27,
+      "program": "xfce4-settings-manager",
+      "start_ns": 6162887707176,
+      "steps": [
+        {
+          "start_ns": 6166679040418,
+          "execution_ns": 6166746671436,
+          "end_ns": 6166811033524,
+          "time_ns": 6166808862376,
+          "route": "AT-SPI",
+          "op": "set",
+          "action": "set",
+          "verified": true,
+          "target": "Search",
+          "control": {
+            "role": "text",
+            "name": "Search",
+            "enabled": true,
+            "visible": true,
+            "actions": [
+              "read",
+              "set"
+            ],
+            "multiline": false,
+            "rect": [
+              465,
+              6,
+              168,
+              34
+            ]
+          },
+          "characters": 8
+        },
+        {
+          "start_ns": 6167959025295,
+          "execution_ns": 6168013979840,
+          "end_ns": 6168094843806,
+          "time_ns": 6168092946949,
+          "route": "AT-SPI",
+          "op": "set",
+          "action": "set",
+          "verified": true,
+          "control": {
+            "role": "text",
+            "name": "Search",
+            "enabled": true,
+            "visible": true,
+            "actions": [
+              "read",
+              "set"
+            ],
+            "multiline": false,
+            "rect": [
+              465,
+              6,
+              168,
+              34
+            ]
+          },
+          "characters": 0
+        }
+      ],
+      "images": {
+        "search.png": "0d4c9cd3fe4c26537c79e4a0f506e56bc7b76128edc13ad25673b7a9685c5cb3"
+      },
+      "observations": [
+        {
+          "text": "Keyboard",
+          "time_ns": 6167959011405
+        },
+        {
+          "text": "",
+          "time_ns": 6168535613099
+        }
+      ],
+      "end_ns": 6168706332072
+    },
+    {
+      "app": "icons",
+      "display": ":315",
+      "pid": 22688,
+      "server_pid": 22648,
+      "window": 8388615,
+      "atspi": true,
+      "title": "Icon Browser",
+      "visible": 50,
+      "program": "gtk3-icon-browser",
+      "start_ns": 6168706379943,
+      "steps": [
+        {
+          "start_ns": 6172519220597,
+          "execution_ns": 6172688267635,
+          "end_ns": 6172832744369,
+          "time_ns": 6172828091011,
+          "route": "AT-SPI",
+          "op": "click",
+          "action": "select",
+          "verified": true,
+          "control": {
+            "role": "radio button",
+            "name": "Symbolic",
+            "enabled": true,
+            "visible": true,
+            "actions": [
+              "select"
+            ],
+            "selected": false,
+            "rect": [
+              512,
+              4,
+              88,
+              46
+            ]
+          }
+        },
+        {
+          "start_ns": 6175429809264,
+          "execution_ns": 6175594099184,
+          "end_ns": 6175985724813,
+          "time_ns": 6175981420619,
+          "route": "AT-SPI",
+          "op": "select",
+          "action": "select",
+          "verified": true,
+          "target": "Normal",
+          "control": {
+            "role": "radio button",
+            "name": "Normal",
+            "enabled": true,
+            "visible": true,
+            "actions": [
+              "select"
+            ],
+            "selected": false,
+            "rect": [
+              433,
+              4,
+              79,
+              46
+            ]
+          }
+        }
+      ],
+      "images": {
+        "icons.png": "e5de3dcb3f0ee0bdb6bda601dbc3764561b3b2e0c14fcfd13731a8990726f9f9"
+      },
+      "observations": [
+        {
+          "found": "Symbolic",
+          "time_ns": 6175155271454
+        },
+        {
+          "found": "Normal",
+          "time_ns": 6176453982730
+        }
+      ],
+      "end_ns": 6176734972538
+    },
+    {
+      "app": "tabs",
+      "display": ":315",
+      "pid": 22753,
+      "server_pid": 22713,
+      "window": 8388615,
+      "atspi": true,
+      "title": "Accessibility",
+      "visible": 19,
+      "program": "xfce4-accessibility-settings",
+      "start_ns": 6176735079461,
+      "steps": [
+        {
+          "start_ns": 6179929116559,
+          "execution_ns": 6180016201709,
+          "end_ns": 6180105245508,
+          "time_ns": 6180103778994,
+          "route": "AT-SPI",
+          "op": "click",
+          "action": "select",
+          "verified": true,
+          "target": "Keyboard",
+          "control": {
+            "role": "page tab",
+            "name": "Keyboard",
+            "enabled": true,
+            "visible": true,
+            "actions": [
+              "select"
+            ],
+            "selected": false,
+            "rect": [
+              197,
+              12,
+              58,
+              30
+            ]
+          }
+        },
+        {
+          "start_ns": 6181209690423,
+          "execution_ns": 6181310223187,
+          "end_ns": 6181410826801,
+          "time_ns": 6181408956404,
+          "route": "AT-SPI",
+          "op": "select",
+          "action": "select",
+          "verified": true,
+          "control": {
+            "role": "page tab",
+            "name": "Mouse",
+            "enabled": true,
+            "visible": true,
+            "actions": [
+              "select"
+            ],
+            "selected": false,
+            "rect": [
+              287,
+              12,
+              42,
+              30
+            ]
+          }
+        }
+      ],
+      "images": {
+        "keyboard.png": "84f249c54b015dcc1007a73beeea5227e0ec4f6f9078d1f40fc778af50c30507"
+      },
+      "observations": [
+        {
+          "found": "Sticky Keys",
+          "time_ns": 6181209673779
+        },
+        {
+          "found": "Mouse",
+          "time_ns": 6181836497464
+        }
+      ],
+      "end_ns": 6181958256976
+    },
+    {
+      "app": "options",
+      "display": ":315",
+      "pid": 22827,
+      "server_pid": 22787,
+      "window": 8388611,
+      "atspi": false,
+      "title": "FLTK Options",
+      "visible": 0,
+      "program": "fltk-options",
+      "start_ns": 6181958315423,
+      "steps": [
+        {
+          "start_ns": 6192792986238,
+          "execution_ns": 6194363317022,
+          "end_ns": 6195962626546,
+          "time_ns": 6195959051181,
+          "route": "XTEST",
+          "op": "point",
+          "action": "point",
+          "verified": false,
+          "start": [
+            32,
+            145
+          ],
+          "evidence": {
+            "private_display": ":315",
+            "focused_window": 8388611,
+            "xtest": true
+          }
+        },
+        {
+          "start_ns": 6200109406325,
+          "execution_ns": 6202916319057,
+          "end_ns": 6205784636988,
+          "time_ns": 6205775173952,
+          "route": "OCR + XTEST",
+          "op": "click",
+          "action": "click",
+          "verified": false,
+          "target": "Drag",
+          "box": [
+            16,
+            92,
+            32,
+            13
+          ],
+          "confidence": 96.497925,
+          "evidence": {
+            "private_display": ":315",
+            "focused_window": 8388611,
+            "xtest": true
+          }
+        }
+      ],
+      "images": {
+        "options-before.png": "cebd7c7cf290ce52334936f27b082ac3a5f78b4f925ee6bdc6aaa80eb1bb6ba6",
+        "options-print.png": "8ebaa7a5ded1e03027bc4f01f4171d27ec0f4724ed17fac1d026030a01d4d7b1",
+        "options-drag.png": "21c3435aacce9db10ef15922a2ce2989ffcf805619ba41fb769d4d15a6a6bcca"
+      },
+      "observations": [
+        {
+          "found": "PRINTER",
+          "time_ns": 6200109403110
+        },
+        {
+          "found": "OPTION_DND_TEXT",
+          "time_ns": 6208482164496
+        }
+      ],
+      "end_ns": 6208652083275
+    }
+  ],
+  "checks": [
+    "unregistered executable",
+    "caller display",
+    "diagnostic alias",
+    "second live target",
+    "unauthorized preview",
+    "foreground override",
+    "spent ticket",
+    "stale control",
+    "closed session",
+    "disabled button",
+    "foreign control",
+    "already selected",
+    "duplicate label",
+    "duplicate OCR",
+    "outside window",
+    "stale frame"
+  ]
+}

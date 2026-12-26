@@ -41,13 +41,18 @@ def aliases(items):
 class Linux:
     platform = "linux"
 
-    def __init__(self, root, extra=None):
+    def __init__(self, root, extra=None, *, grants=None, visual=()):
+        from .generic import Applications
+
         self.root = Path(root).resolve()
         self.extra = extra or {}
         self.apps = sorted([*runner.APPS.values(), *self.extra])
+        if set(self.extra).intersection(grants or {}):
+            raise ValueError("diagnostic and interactive aliases must be distinct")
+        self.live = Applications(self.root, grants or {}, visual)
 
     def status(self):
-        deps = ("Xvfb", "xvfb-run", "dbus-run-session", "xauth", "xfwm4", "tesseract")
+        deps = ("Xvfb", "xvfb-run", "dbus-run-session", "xauth", "xfwm4", "tesseract", "gsettings")
         try:
             # Check the same interpreter the private worker will actually use.
             python_ready = (
@@ -74,6 +79,7 @@ class Linux:
             python_ready = False
         return dict(
             worker_imports_ready=python_ready,
+            interactive=self.live.status(),
             apps={
                 app: dict(
                     installed=bool(shutil.which(str(self.extra.get(app, app)))),
@@ -117,6 +123,8 @@ class Linux:
         return self._worker(req)
 
     def prepare(self, job):
+        if self.live.grants and "session" in job:
+            return self.live.prepare(job)
         job = runner.validate(job.copy())
         app = runner.APPS[job["op"]]
         probe = self.probe(app)
@@ -140,6 +148,10 @@ class Linux:
         ), (job, route)
 
     def execute(self, payload):
+        from .generic import Bound
+
+        if isinstance(payload, Bound):
+            return self.live.execute(payload)
         job, route = payload
         result = self._worker(dict(runner.validate(job), expected_route=route))
         if not result.get("steps") or result["steps"][0].get("route") != route:

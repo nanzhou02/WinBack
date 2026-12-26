@@ -2,6 +2,8 @@
 
 WinBack 使用官方 Python MCP SDK，在本机通过标准输入和输出（stdio）与客户端通信。服务根据操作系统选择适配器，没有 HTTP 端口、模型密钥或任意命令工具。**严格后台模式始终开启**。客户端无法指定主桌面、程序路径、任意 PID、键盘事件、输出目录或打开前台回退。
 
+在 Linux 上连续操作没有预设任务的软件，请看[通用会话与授权](INTERACTIVE.md)。如果省略 `--allow-app`，只会开放原有任务与诊断工具。
+
 ## 安装与连接
 
 从仓库根目录执行。请使用普通用户。服务需要 Python 3.11 或更高版本，实测为 3.13。MCP 的虚拟环境只隔离 Python 依赖，无需运行虚拟机。
@@ -45,15 +47,18 @@ Cursor、Claude Code 等可使用相同的 stdio 启动方式。重启客户端�
 | 工具 | 用途 | 约束 |
 | --- | --- | --- |
 | `winback_status` | 查询平台、应用和启动依赖 | Linux 还检查系统 Python 的模块导入。已安装不等于可以执行任务 |
+| `winback_open` | Linux 打开授权应用并扫描控件 | 仅在本机配置了交互授权时提供，返回 `observation.session` |
+| `winback_observe` | Linux 检查当前界面、读值或请求画面 | 提供 `session`，读值加 `ref`，画面加 `visual:true` 并需本机额外授权 |
+| `winback_close` | Linux 关闭交互会话 | 丢弃待执行计划、临时目录和未保存的操作 |
 | `winback_probe` | 探测实时能力，支持可选 `label` | Linux 需要 `app`，新开临时实例。Windows 查询已授权目标，无标签时只返回汇总 |
-| `winback_plan` | 对一个动作或任务生成计划 | 不向目标写入或点击。Linux 会在独立显示中打开样例并保存诊断截图。成功后返回一次性 `ticket` |
+| `winback_plan` | 对一个动作或任务生成计划 | 成功后返回一次性 `ticket`。Linux 交互模式传入 `session`，在原窗口重新探测。旧任务会打开独立样例并保存诊断截图 |
 | `winback_execute` | 只用 `ticket` 执行原计划 | 参数留在服务端，提交前消费凭据。失败时不会重试或改走前台 |
 | `winback_cancel` | 放弃尚未使用的 `ticket` | 不能撤回已提交的动作 |
-| `winback_observe` | Windows 专用。按授权执行 `scan`、`read`、`vision`、`preview` | `read` 还需 `key`。预览仅保存本地 PNG，使用前应获准 |
+| `winback_observe` | Windows 按授权执行 `scan`、`read`、`vision`、`preview` | `read` 还需 `key`。预览仅保存本地 PNG，使用前应获准 |
 
 每个服务进程同时只处理一次请求。通过参数校验的新计划取代旧计划，凭据有效期为 60 秒，服务重启后失效。Windows 还受原生命令的凭据时限和面板授权约束。票据用于约束任务参数和重放，不能替代人工确认。请在 AI 客户端保留执行审批。敏感操作、应用自己提示的授权和最终业务结果需要单独核实。
 
-### Linux 示例
+### Linux 预设任务示例
 
 可直接让客户端执行以下指令。
 
