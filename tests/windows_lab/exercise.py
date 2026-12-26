@@ -176,13 +176,13 @@ def main():
     for app in sys.argv[1:]:
         try:
             row = run(app)
-        except Exception as exc:
-            row = dict(
-                app=app,
-                outcome="harness-error",
-                error=type(exc).__name__,
-                line=exc.__traceback__.tb_lineno,
-            )
+        except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as exc:
+            row = {
+                "app": app,
+                "outcome": "harness-error",
+                "error": type(exc).__name__,
+                "line": exc.__traceback__.tb_lineno,
+            }
         print("LAB-result", json.dumps(row, sort_keys=True), flush=True)
 
 

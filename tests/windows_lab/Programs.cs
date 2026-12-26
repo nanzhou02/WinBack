@@ -39,6 +39,7 @@ internal static class Programs
                 writable=true;
                 break;
             case "wechat":
+                if(!File.Exists(Path.Combine(lab,"wx-ready"))) throw new InvalidOperationException("package not verified");
                 path=Directory.GetFiles(Path.Combine(lab,"wx"),"Weixin.exe",SearchOption.AllDirectories).Single();
                 break;
             case "word":

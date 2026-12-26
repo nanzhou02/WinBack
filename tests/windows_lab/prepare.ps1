@@ -23,13 +23,19 @@ try {
         'B844DE4F3A13C3BCA14B5946FAC657C91CC4A2BFAA7F61FA227CFD9E28BB58E3' 'Tencent'
     $dest = Join-Path $work 'wx'
     & 7z.exe x -y "-o$dest" $wx | Out-Null
-    Write-Host "LAB-extract code=$LASTEXITCODE"
-    Get-ChildItem $dest -Recurse -File | Sort-Object Length -Descending | Select-Object -First 10 | ForEach-Object {
-        Write-Host "LAB-entry $($_.Name) $($_.Length)"
-    }
+    if ($LASTEXITCODE) { throw 'NSIS extraction failed' }
+    $archive = @(Get-ChildItem $dest -Recurse -Filter 'install.7z' -File)
+    if ($archive.Count -ne 1) { throw 'Missing the application payload' }
+    & 7z.exe x -y "-o$dest" $archive[0].FullName | Out-Null
+    if ($LASTEXITCODE) { throw 'Payload extraction failed' }
     $binary = @(Get-ChildItem $dest -Recurse -Filter 'Weixin.exe' -File)
     if ($binary.Count -ne 1) { throw "found $($binary.Count) Weixin executables" }
+    $sig = Get-AuthenticodeSignature -FilePath $binary[0].FullName
+    if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Tencent') {
+        throw 'Weixin publisher check failed'
+    }
     Write-Host "LAB-Weixin version=$($binary[0].VersionInfo.FileVersion)"
+    New-Item -Type File -Path (Join-Path $work 'wx-ready') | Out-Null
 } catch { Write-Warning "LAB-Weixin $($_.Exception.Message)" }
 
 # SHA-256 from microsoft/winget-pkgs, Microsoft.Office 16.0.20527.20150.
