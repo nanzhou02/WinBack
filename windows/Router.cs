@@ -243,9 +243,13 @@ internal static partial class WinBack
         if(!go) {
             // A nominal UIA action does not guarantee the target exposes a
             // background-safe interface. Resolve without invoking it.
-            if(g.CanAct && !child && p.row!=null && p.op!="find" && p.route!="win32-edit")
-                NoFocus.Bind(g,p.row.element,p.method,p.state);
             string ticket=g.CanAct && p.op!="find"?Ticket(p,DateTime.UtcNow.AddSeconds(60).Ticks):null;
+            if(ticket!=null && p.row!=null) {
+                if(p.route=="win32-edit")
+                    NativeEdit.Bind(g,p.row.element.Current.NativeWindowHandle,p.before,"",delegate { CheckGrant(true); });
+                else if(!child) NoFocus.Bind(g,p.row.element,p.method,p.state);
+                CheckGrant(true);
+            }
             return new {ok=true,session=Location(),app=g.App,title=Clip(g.Title),route=p.route,provider=Provider(p),
                 operation=p.op,target=p.target,control=p.row,x=p.x,y=p.y,endX=p.endX,endY=p.endY,width=p.w,height=p.h,
                 ticket=ticket,note="仅定位，未执行。操作前请核对账号、窗口和目标。凭据 60 秒有效。"};
