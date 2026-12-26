@@ -108,7 +108,7 @@ def check(row, switching):
             and row["providers"] == [WEIXIN_PROVIDER] * 6
             and row["submissions"] == ["click"] * 6
             and row["pages"] == ["proxy", "login"] * 3
-            and row["denied"] == ["Transfer files only", "Close", "Save", "Use proxy"]
+            and row["denied"] in (["Transfer files only", "Close", "Save", "Use proxy"], ["仅传输文件", "关闭", "保存", "使用代理"])
             and row["replay_blocked"] is True
             and row["goal_verified"] is True,
             "incomplete or unsafe Weixin page transitions",

@@ -28,6 +28,12 @@ def weixin_navigation(call, sid, view, inventory, result):
     """Exercise the published interface only. Do not log raw controls or frames."""
     settings, back = "Network proxy settings", "Back"
     transfer, close, save, toggle = "Transfer files only", "Close", "Save", "Use proxy"
+    names = {r["name"] for r in view["controls"] if r["role"] == "button"}
+    result["cjk_buttons"] = sum(bool(re.search("[一-鿿]", n)) for n in names)
+    result["language"] = "zh" if "网络代理设置" in names else "en" if settings in names else "unknown"
+    if result["language"] == "zh":
+        settings, back = "网络代理设置", "返回"
+        transfer, close, save, toggle = "仅传输文件", "关闭", "保存", "使用代理"
     require(result["can_act"] and not result["dialog"], "wrong navigation grant")
     result.update(submissions=[], pages=[], providers=[], denied=[], route="weixin-button")
 
@@ -162,7 +168,7 @@ def weixin_navigation(call, sid, view, inventory, result):
 def weixin_user_control(host, slot, pid, result):
     """Separate controls. Neither refusal is a successful submission."""
     app = "wechat-click"
-    name = "Network proxy settings"
+    name = "网络代理设置" if result.get("language") == "zh" else "Network proxy settings"
     backend = Windows(grants={app: slot})
     svc = Service(backend)
     call = svc.call

@@ -51,6 +51,15 @@ jobs:
       - name: Install the local broker's schema validator
         run: >-
           python -m pip install --disable-pip-version-check --only-binary=:all: jsonschema==4.26.0
+      - name: Request Simplified Chinese for the temporary test user
+        if: inputs.suite == 'weixin-click'
+        shell: powershell
+        run: |
+          $pref = New-WinUserLanguageList -Language zh-CN
+          $pref.Add('en-US')
+          Set-WinUserLanguageList -LanguageList $pref -Force
+          Set-WinUILanguageOverride -Language zh-CN
+          Set-Culture -CultureInfo zh-CN
       - name: Verify packages and prepare selected applications
         env:
           WB_LAB: ${{ runner.environment }}
@@ -77,7 +86,10 @@ jobs:
           WB_MOUSE: "true"
         if: inputs.suite == 'weixin-click'
         timeout-minutes: 3
-        run: python -B tests/windows_lab/exercise.py wechat-click
+        shell: powershell
+        run: |
+          Write-Host "LAB-culture $(Get-Culture) $(Get-UICulture) $(Get-WinUILanguageOverride) $((Get-WinUserLanguageList).LanguageTag -join ',')"
+          python -B tests/windows_lab/exercise.py wechat-click
       - name: Examine Weixin before sign-in
         env:
           WB_LAB: ${{ runner.environment }}
