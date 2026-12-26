@@ -35,7 +35,9 @@ jobs:
         env:
           WB_LAB: ${{ runner.environment }}
         shell: powershell
-        run: .\tests\windows_lab\preflight.ps1
+        run: |
+          .\tests\windows_lab\preflight.ps1
+          python -B tests/windows_lab/checks.py
       - name: Build isolated foreground test
         shell: cmd
         run: >-

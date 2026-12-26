@@ -1,5 +1,8 @@
 """Independent release checks shared by the Windows job and offline replay."""
 
+import hashlib
+from pathlib import Path
+
 CORE = {"chrome", "chrome-app", "notepad", "demo"}
 OFFICE = {"word", "excel", "powerpoint"}
 WEIXIN = {"wechat"}
@@ -13,6 +16,26 @@ COUNTERS = (
     "unknown",
     "input_errors",
 )
+
+
+def source_digest():
+    """Bind evidence to the adapter and harness, independent of checkout EOL."""
+    root = Path(__file__).resolve().parents[2]
+    patterns = (
+        "windows/*.cs",
+        "windows/Start.cmd",
+        "bridge/*.py",
+        "tests/windows_lab/*.*",
+        ".github/workflows/windows-desktop-lab.yml",
+    )
+    files = {
+        p.relative_to(root).as_posix() for glob in patterns for p in root.glob(glob) if p.is_file()
+    }
+    digest = hashlib.sha256()
+    for name in sorted(files):
+        content = (root / name).read_bytes().replace(b"\r\n", b"\n")
+        digest.update(name.encode("utf-8") + b"\0" + hashlib.sha256(content).digest())
+    return digest.hexdigest()
 
 
 def require(ok, message):
@@ -77,3 +100,7 @@ def check(row, switching):
     require(
         row["route"] == route and row["providers"] == [api[a] for a in wanted], "wrong provider"
     )
+
+
+if __name__ == "__main__":
+    print("LAB-source", source_digest())

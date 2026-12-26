@@ -113,11 +113,16 @@ def exercise(app, slot, pid, result):
             hits = [
                 c
                 for c in controls
-                if c["name"] == "Transfer files only" and "click" in c["actions"]
+                if c["name"] == "Network proxy settings" and "click" in c["actions"]
             ]
-            require(len(hits) == 1, "no unambiguous pre-login mode switch")
+            require(len(hits) == 1, "no unambiguous pre-login settings button")
             act("click", hits[0])
             time.sleep(1.2)
+            info = call("winback_windows", dict(session=sid))["inventory"]
+            result["settings_dialog"] = any(w["dialog"] for w in info["windows"])
+            result["proxy_title"] = "proxy" in info["title"].lower()
+            if result["settings_dialog"]:
+                return
             after = inventory()
             result["after_buttons"] = [
                 c["name"]

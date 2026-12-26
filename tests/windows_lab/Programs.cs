@@ -131,7 +131,7 @@ internal static class Programs
             }
             target.CanAct=writable || app=="wechat" || (viewer && target.Title.ToLowerInvariant().Contains("winback"));
             target.FollowTitle=writable || app=="wechat";
-            target.FollowDialogs=viewer;
+            target.FollowDialogs=viewer || app=="wechat";
             return target;
         }
     }
