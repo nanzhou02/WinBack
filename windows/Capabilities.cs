@@ -8,6 +8,16 @@ using System.Windows.Automation;
 // Reading a selected window never grants permission to activate it.
 internal static partial class WinBack
 {
+    // Chrome's accessibility provider can activate a real browser window on
+    // SetValue, even if no input is injected. Post-submit revocation is too
+    // late. Keep UIA inspection, but issue no main-desktop action tickets.
+    internal static bool ChromeOnMain(Grant target,bool isolated) {
+        return !isolated && String.Equals(target.App,"chrome",StringComparison.OrdinalIgnoreCase);
+    }
+    internal const string ChromeWarning="Chrome 的 UIA 操作可能抢占前台。主桌面仅允许读取，请使用独立浏览器或已授权的子会话。";
+    static bool CanUseControls { get { return g.CanAct && !ChromeOnMain(g,child); } }
+    static string WriteBlock { get { return ChromeOnMain(g,child) ? ChromeWarning : null; } }
+
     sealed class Focus {
         public IntPtr hwnd;
         public int owner;
@@ -46,6 +56,7 @@ internal static partial class WinBack
     }
 
     static Focus RequireWriteFocus() {
+        Check(!ChromeOnMain(g,child),ChromeWarning);
         Focus f=Foreground();
         Check(f.allowed,f.reason);
         return f;
@@ -118,7 +129,7 @@ internal static partial class WinBack
         Focus focus=Foreground();
         bool captureCandidate=g.CanSee && dpi && privacy==true;
         bool clickGranted=child && g.AllowChild && g.CanAct && g.CanSee && g.CanClick;
-        bool mayAct=focus.allowed && g.CanAct;
+        bool mayAct=focus.allowed && CanUseControls;
         bool point=clickGranted && captureCandidate && focus.allowed;
         var patterns=Counts();
         var eligible=Counts();
@@ -138,7 +149,8 @@ internal static partial class WinBack
         if (point) operations.Add("point");
         var tips=new List<string>();
         if (!focus.allowed) tips.Add(focus.reason);
-        if (!g.CanAct) tips.Add("仅允许读取。修改需要在授权面板中单独确认。");
+        if (WriteBlock!=null) tips.Add(WriteBlock);
+        else if (!g.CanAct) tips.Add("仅允许读取。修改需要在授权面板中单独确认。");
         if (inv.partial) tips.Add("控件树不完整。请缩小范围，暂停根据控件或文字执行操作。");
         if (eligible.Any(pair=>pair.Key!="read" && pair.Value>0))
             tips.Add("先用 scan 核对目标，再用 auto 取得操作计划。");
@@ -150,7 +162,8 @@ internal static partial class WinBack
         if (captureCandidate && ocr!=true) tips.Add("未确认 Windows OCR 可用。请检查用户语言和 OCR 组件。");
         if (tips.Count==0) tips.Add("可使用 scan 检查已授权的窗口。");
         return new {
-            ok=true, strictBackground=true, session=Location(), canAct=g.CanAct, canSee=g.CanSee, canClick=clickGranted,
+            ok=true, strictBackground=true, session=Location(), canAct=CanUseControls, writeBlock=WriteBlock,
+            canSee=g.CanSee, canClick=clickGranted,
             foreground=new {focus.state,focus.allowed,focus.reason},
             uia=new {inv.visited,inv.skipped,inv.partial,patterns,eligible},
             vision=new {authorized=g.CanSee, physicalPixels=dpi, passwordCheckPassed=privacy,

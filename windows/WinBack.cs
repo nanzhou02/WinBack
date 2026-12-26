@@ -96,6 +96,7 @@ internal static partial class WinBack
             var check = Pattern<TogglePattern>(element,TogglePattern.Pattern);
             if (check!=null) { row.actions.Add("toggle"); if (!aggregate) row.state=check.Current.ToggleState.ToString(); }
         }
+        if (!aggregate && ChromeOnMain(g,child)) row.actions.RemoveAll(action=>action!="read");
         return row;
     }
     sealed class Inventory
@@ -247,7 +248,7 @@ internal static partial class WinBack
         if (op=="demo") return Demo();
         if (op=="scan") {
             var scan=Scan();
-            return new {ok=true, app=g.App, title=Clip(g.Title), pid=g.Pid, canAct=g.CanAct,
+            return new {ok=true, app=g.App, title=Clip(g.Title), pid=g.Pid, canAct=CanUseControls, writeBlock=WriteBlock,
                 session=child?"child":"main", canSee=g.CanSee, canClick=child && g.CanClick && g.CanSee && g.CanAct,
                 partial=scan.partial, skipped=scan.skipped, controls=scan.rows};
         }
