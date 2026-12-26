@@ -14,12 +14,13 @@ internal static class Programs
     static string Quote(string s) { return "\"" + s + "\""; }
 
     // Only first-run privacy notices for our own fresh Viewer Mode instance.
-    // No account, license, activation, QR, purchase or data-sharing prompts.
+    // Reject optional diagnostic sharing. Never handle accounts or activation.
     static void PrivacyNotices(Grant target) {
-        string[] titles={"Microsoft respects your privacy","Getting better together",
-            "Powering your experiences","Your privacy options","Your privacy matters"};
-        string[] allowed={"Next","Don't send optional data","Don't send optional diagnostic data",
-            "Do not send optional data","Don't send","Got it","Done"};
+        var allowed=new System.Collections.Generic.Dictionary<string,string> {
+            {"Microsoft respects your privacy","Next"},
+            {"Getting better together","Don't send optional data"},
+            {"Powering your experiences","Done"}
+        };
         var root=new IntPtr(target.Hwnd);
         for(int step=0;step<5 && !Grant.IsWindowEnabled(root);step++) {
             var dialogs=target.Related(true);
@@ -28,21 +29,20 @@ internal static class Programs
             var h=new IntPtr(d.Hwnd);
             if(!d.ValidWindow() || !target.ValidWindow() || d.Pid!=target.Pid ||
                 GetWindow(h,4)!=root || d.ClassName!="NUIDialog") break;
-            string caption=System.Text.RegularExpressions.Regex.IsMatch(d.Title,@"\A[A-Za-z0-9 .,'?!-]{1,62}\z")
-                ? d.Title : "(other)";
-            Console.WriteLine("WINDOW viewer-setup "+caption);
-            if(!titles.Contains(d.Title)) break;
+            string choice;
+            if(!allowed.TryGetValue(d.Title,out choice)) break;
+            allowed.Remove(d.Title);
             var notice=AutomationElement.FromHandle(h);
             var buttons=notice.FindAll(TreeScope.Descendants,
                 new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.Button));
             var candidates=buttons.Cast<AutomationElement>().Where(b=>b.Current.IsEnabled &&
                 !b.Current.IsOffscreen && !b.Current.IsPassword &&
-                allowed.Contains(b.Current.Name.Replace('’','\''))).ToArray();
-            Console.WriteLine("WINDOW privacy-buttons "+buttons.Count+" safe="+candidates.Length);
+                b.Current.Name.Replace('’','\'')==choice).ToArray();
             if(!d.ValidWindow() || !target.ValidWindow() || GetWindow(h,4)!=root) break;
             object invoke;
             if(candidates.Length==1 && candidates[0].TryGetCurrentPattern(InvokePattern.Pattern,out invoke)) {
-                Console.WriteLine("WINDOW notice "+candidates[0].Current.Name);
+                if(candidates[0].Current.Name.Replace('’','\'')!=choice) break;
+                Console.WriteLine("WINDOW notice "+choice);
                 ((InvokePattern)invoke).Invoke();
             } else break;
             Foreground.Pump(2400);
