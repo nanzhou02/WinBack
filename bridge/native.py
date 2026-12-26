@@ -11,6 +11,27 @@ from pathlib import Path
 from linux.winback import runner
 
 ROOT = Path(__file__).resolve().parents[1]
+WEIXIN_ROUTE = "weixin-button"
+WEIXIN_PROVIDER = "Weixin.WM_LBUTTONDOWN+WM_LBUTTONUP"
+WEIXIN_NEXT = {"login": "proxy", "proxy": "login"}
+WEIXIN_BUTTONS = {
+    "login": ("Network proxy settings", "网络代理设置"),
+    "proxy": ("Back", "返回"),
+}
+
+
+def weixin_button(raw, page):
+    return (
+        isinstance(raw, dict)
+        and isinstance(page, str)
+        and raw.get("weixinPage") == page
+        and raw.get("name") in WEIXIN_BUTTONS.get(page, ())
+        and raw.get("type") == "Button"
+        and raw.get("enabled") is True
+        and raw.get("offscreen") is False
+        and raw.get("actions") == ["invoke"]
+        and not raw.get("nativeEdit")
+    )
 
 
 class Refused(Exception):
@@ -278,6 +299,9 @@ class Windows:
         if route in ("child-ocr", "child-image", "child-drag"):
             if session != "child" or not probe.get("canClick"):
                 raise Refused("coordinate input needs a separately authorized child session")
+        elif route == WEIXIN_ROUTE:
+            if session != "main":
+                raise Refused("unexpected Weixin desktop")
         elif route not in ("uia", "ocr-uia") and not (
             route == "win32-edit" and probe.get("version") == 1
         ):
@@ -288,6 +312,21 @@ class Windows:
         # An older WinBack.exe can report the same 'uia' route and still
         # activate the target with InvokePattern. Reject it before dispatch.
         provider = plan.get("provider")
+        control = plan.get("control") or {}
+        if plan["route"] == WEIXIN_ROUTE:
+            if (
+                plan["session"] != "main"
+                or action != "click"
+                or plan.get("operation") != action
+                or plan.get("app") != "Weixin"
+                or provider != WEIXIN_PROVIDER
+                or not isinstance(control, dict)
+                or not weixin_button(control, control.get("weixinPage"))
+            ):
+                raise Refused("invalid Weixin navigation plan")
+            return provider
+        if isinstance(control, dict) and control.get("weixinPage") is not None:
+            raise Refused("unexpected fallback for Weixin navigation")
         if plan["session"] == "main":
             expected = {
                 "set": "LegacyIAccessible.SetValue",
@@ -315,18 +354,23 @@ class Windows:
         plan = self._native("auto", op, target)
         self._check(info, plan.get("route"), plan.get("session"))
         provider = self._provider(plan, op)
+        page = None
+        if plan["route"] == WEIXIN_ROUTE:
+            if plan.get("target") != target:
+                raise Refused("wrong Weixin target")
+            page = WEIXIN_NEXT[plan["control"]["weixinPage"]]
         ticket = plan.pop("ticket", None)
         if not ticket:
             raise Refused("no native action ticket")
         args = ["run", op, target, ticket]
         if op == "set":
             args.append(job["text"])
-        return plan, (args, plan["route"], plan["session"], provider)
+        return plan, (args, plan["route"], plan["session"], provider, page)
 
     def execute(self, payload):
         if self.live.grants:
             return self.live.execute(payload)
-        args, route, session, provider = payload
+        args, route, session, provider, page = payload
         self._check(self.probe(), route, session)
         result = self._native(*args)
         if (
@@ -334,11 +378,12 @@ class Windows:
             or result.get("session") != session
             or result.get("route") != route
             or result.get("provider") != provider
+            or (page and (result.get("verified") is not True or result.get("page") != page))
         ):
             raise Refused("ambiguous Windows response", uncertain=True)
         return dict(
             result=result,
             submitted=True,
-            verified=False,
+            verified=page is not None,
             next="Use winback_observe to check the intended effect. Do not replay.",
         )

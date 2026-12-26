@@ -110,12 +110,19 @@ internal static partial class WinBack
     static string Provider(Plan p) {
         if(p.row==null || p.op=="find") return null;
         if(p.route=="win32-edit") return "EM_REPLACESEL";
+        if(p.route==WeixinRoute) return WeixinProvider;
         if(child) return "UIAutomation";
         return "LegacyIAccessible."+(p.method=="set" ? "SetValue" :
             p.method=="select" ? "Select" : "DoDefaultAction");
     }
-    static Plan FromUI(Row r,string op,string target,string method,string source) {
+    static Plan FromUI(Inventory inv,Row r,string op,string target,string method,string source) {
         Check(r.enabled && !r.offscreen && r.actions.Contains(method),"控件不可操作，未切换为其他点击方式。");
+        if(inv.weixinRestricted) {
+            Check(source=="uia" && op=="click" && method=="invoke" && r.weixinPage!=null,WeixinWarning);
+            var button=WeixinButton(r,inv);
+            return new Plan {route=WeixinRoute,op=op,target=target,key=r.key,method=method,row=r,
+                signature=button.signature};
+        }
         if(r.nativeEdit && method=="set") {
             Check(source=="uia" && scoped!=null,"原生编辑框需要通过会话明确指定。");
             source="win32-edit";
@@ -138,7 +145,7 @@ internal static partial class WinBack
         if(!point) {
             if (scoped!=null && label.StartsWith("@",StringComparison.Ordinal)) {
                 var direct=Unique(inv,label.Substring(1));
-                return FromUI(direct,operation,label,method,"uia");
+                return FromUI(inv,direct,operation,label,method,"uia");
             }
             var named=inv.rows.Where(r=>byId ? r.id==label.Substring(1) :
                         (r.name.Length<120 && Norm(r.name)==Norm(label))).ToList();
@@ -149,11 +156,12 @@ internal static partial class WinBack
                 Row row=actionable[0];
                 if(operation=="find") return new Plan{route="uia",row=row,key=row.key,op=operation,target=label};
                 Check(!byId || named.Count==1,"控件 ID 重复，请缩小范围。");
-                return FromUI(row,operation,label,method,"uia");
+                return FromUI(inv,row,operation,label,method,"uia");
             }
             Check(!byId,"指定 ID 不存在或不支持所需动作。请尝试界面上实际可见的文字。");
             Check(!named.Any(r=>!r.enabled || r.offscreen),"目标已禁用或在可视区外，停止操作。");
         }
+        Check(!inv.weixinRestricted || operation=="find",WeixinWarning);
         Check(scoped==null || !scoped.modal,"不在弹窗中使用图像推断。");
         Check(g.CanSee && !inv.password, "控件未命中。需要窗口识别授权，且目标不能含密码控件。");
         using(var image=Capture()) {
@@ -181,7 +189,7 @@ internal static partial class WinBack
                 if(overlap.Count>0) {
                     Check(overlap.Count==1 && (String.IsNullOrEmpty(overlap[0].name) || Norm(overlap[0].name)==Norm(label)),
                         "识别结果与控件不一致，请手动核实。");
-                    return FromUI(overlap[0],operation,label,method,"ocr-uia");
+                    return FromUI(inv,overlap[0],operation,label,method,"ocr-uia");
                 }
                 Check(operation=="click","识别到文字，但没有支持该动作的控件。不会将文字发送给其他窗口。");
             }
@@ -247,7 +255,7 @@ internal static partial class WinBack
             if(ticket!=null && p.row!=null) {
                 if(p.route=="win32-edit")
                     NativeEdit.Bind(g,p.row.element.Current.NativeWindowHandle,p.before,"",delegate { CheckGrant(true); });
-                else if(!child) NoFocus.Bind(g,p.row.element,p.method,p.state);
+                else if(!child && p.route!=WeixinRoute) NoFocus.Bind(g,p.row.element,p.method,p.state);
                 CheckGrant(true);
             }
             return new {ok=true,session=Location(),app=g.App,title=Clip(g.Title),route=p.route,provider=Provider(p),
@@ -258,6 +266,11 @@ internal static partial class WinBack
         Check(Int64.TryParse(args[3].Split('-')[0],out until) && until>DateTime.UtcNow.Ticks &&
             until<=DateTime.UtcNow.AddSeconds(61).Ticks && Ticket(p,until)==args[3],
             "定位结果、授权或图像已变化，或凭据超时，请重新核对。");
+        if(p.route==WeixinRoute) {
+            NavigateWeixin(p);
+            return new {ok=true,session=Location(),submitted=true,verified=true,route=p.route,provider=Provider(p),
+                page=p.row.weixinPage=="login" ? "proxy" : "login",note="已核实微信页面切换，未修改代理配置。"};
+        }
         if(p.row!=null) {
             Act(p.row,p.method,p.op=="set"?args[4]:p.state,p.before);
         } else {

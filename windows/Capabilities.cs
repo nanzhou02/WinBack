@@ -156,6 +156,7 @@ internal static partial class WinBack
         if (!focus.allowed) tips.Add(focus.reason);
         if (!child && RiskyLogin(g)) tips.Add(LoginWarning);
         else if (!g.CanAct) tips.Add("仅允许读取。修改需要在授权面板中单独确认。");
+        if (!child && IsWeixin(g)) tips.Add("微信登录页面的按钮以 scan 和 auto 的实际检查为准，探测仅统计控件模式。");
         if (inv.partial) tips.Add("控件树不完整。请缩小范围，暂停根据控件或文字执行操作。");
         if (eligible.Any(pair=>pair.Key!="read" && pair.Value>0))
             tips.Add("先用 scan 核对目标，再用 auto 取得操作计划。");

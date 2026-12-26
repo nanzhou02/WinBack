@@ -88,6 +88,9 @@ public static class SessionGuard
         using (var p=Process.GetProcessById(pid))
             return Path.GetFullPath(p.MainModule.FileName);
     }
+    internal static string ProgramVersion(int pid) {
+        return FileVersionInfo.GetVersionInfo(ProgramPath(pid)).FileVersion;
+    }
     public static bool SameExecutable(int pid, int sid, string file) {
         try {
             using (var p=Process.GetProcessById(pid)) {

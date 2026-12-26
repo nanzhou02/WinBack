@@ -435,6 +435,7 @@ namespace System.Windows.Automation {
  public class AutomationElement {
    public AutomationElement Current=>this;
    public int NativeWindowHandle=19;
+   public string ClassName="",FrameworkId="";
    public static object IsPasswordProperty=new object();
    public AutomationElement FindFirst(TreeScope t,PropertyCondition c)=>Grant.mode=="visionsecret"?this:null;
    public System.Drawing.Rectangle BoundingRectangle=>Grant.mode.Contains("bound") && (AutomationId=="Search" || Grant.mode.Contains("overlap")) ? new System.Drawing.Rectangle(150,77,30,20) : new System.Drawing.Rectangle(10,15,200,18);

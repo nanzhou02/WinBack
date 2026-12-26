@@ -68,22 +68,12 @@ internal sealed class Foreground : Form
     }
     readonly bool simulateClicks=Environment.GetEnvironmentVariable("WB_MOUSE")=="true";
     readonly ClickPad firstPad=new ClickPad(), secondPad=new ClickPad();
-    readonly System.Collections.Generic.List<string> trace=new System.Collections.Generic.List<string>();
-
-    void Record(string reason) {
-        lock(trace) if(trace.Count<12)
-            trace.Add(reason+" at "+clock.ElapsedMilliseconds+" keys="+letters+" expected="+point+" actual="+Cursor.Position);
-    }
 
     void UserClick(ClickPad pad) {
         lock(cursorGate) {
             if(Cursor.Position!=point) { moved++; return; }
-            if(switching) {
-                point=pad.PointToScreen(new System.Drawing.Point(25+letters%137,18));
-                Cursor.Position=point;
-            }
             if(Grant.GetForegroundWindow()!=pad.Parent.Handle || WindowFromPoint(point)!=pad.Handle ||
-                !pad.Matched || Cursor.Position!=point) { Record("pad matched="+pad.Matched+" window="+(WindowFromPoint(point)==pad.Handle)); inputErrors++; return; }
+                !pad.Matched || Cursor.Position!=point) { inputErrors++; return; }
             var press=new Input();
             var release=new Input();
             press.data.mouse.flags=2;
@@ -119,7 +109,16 @@ internal sealed class Foreground : Form
         Text="WinBack simulated foreground user";
         Controls.Add(input);
         peer.Controls.Add(other);
-        if(simulateClicks) { Controls.Add(firstPad); peer.Controls.Add(secondPad); }
+        if(simulateClicks) {
+            Controls.Add(firstPad);
+            peer.Controls.Add(secondPad);
+            // Both editors cover the central login window. Keep their
+            // click pads away from the screen edges and the target buttons.
+            var screen=Screen.PrimaryScreen.WorkingArea;
+            StartPosition=peer.StartPosition=FormStartPosition.Manual;
+            Bounds=peer.Bounds=new System.Drawing.Rectangle(screen.Left+(screen.Width-520)/2,
+                screen.Top+(screen.Height-510)/2,520,510);
+        }
         input.LostFocus += delegate { if(measuring && !changing) lostFocus++; };
         other.LostFocus += delegate { if(measuring && !changing) lostFocus++; };
         keys.Tick += delegate {
@@ -134,7 +133,9 @@ internal sealed class Foreground : Form
                 pastes++;
                 lock(cursorGate) {
                     if(Cursor.Position!=point) { moved++; return; }
-                    point=editor.PointToScreen(new System.Drawing.Point(25+letters%137,35));
+                    point=simulateClicks
+                        ? (alternate ? firstPad : secondPad).PointToScreen(new System.Drawing.Point(alternate ? 90 : 380,18))
+                        : editor.PointToScreen(new System.Drawing.Point(25+letters%137,35));
                     Cursor.Position=point;
                 }
                 changing=true;
@@ -173,7 +174,7 @@ internal sealed class Foreground : Form
             System.Drawing.Point position;
             lock(cursorGate) {
                 if(!GetCursorPos(out position)) unknown++;
-                else if(position!=point) { moved++; Record("move"); }
+                else if(position!=point) moved++;
             }
             if(GetClipboardSequenceNumber()!=sequence) clipboard++;
             long now=clock.ElapsedMilliseconds;
@@ -232,14 +233,7 @@ internal sealed class Foreground : Form
         sequence=GetClipboardSequenceNumber();
         if(sequence==0 || !GetCursorPos(out point)) throw new InvalidOperationException("no baseline");
         Notice notice=delegate(IntPtr hook, uint id, IntPtr window, int obj, int child, uint thread, uint time) {
-            if(measuring && window!=host && (!switching || window!=peerWindow)) {
-                foreignEvents++;
-                var actual=Grant.GetForegroundWindow();
-                string who="(gone)";
-                try { using(var proc=Process.GetProcessById(Grant.Owner(window))) who=proc.ProcessName; } catch { }
-                lock(trace) trace.Add("from="+who+" at="+clock.ElapsedMilliseconds+" zero="+(window==IntPtr.Zero)+" target="+(Grant.Owner(window)==target.Pid)+
-                    " actual="+(actual==window)+" editing="+(actual==host||actual==peerWindow)+" focused="+(input.Focused||other.Focused)+" obj="+obj+" child="+child);
-            }
+            if(measuring && window!=host && (!switching || window!=peerWindow)) foreignEvents++;
         };
         IntPtr events=SetWinEventHook(3,3,IntPtr.Zero,notice,0,0,0); // EVENT_SYSTEM_FOREGROUND
         if(events==IntPtr.Zero) throw new InvalidOperationException("foreground events unavailable");
@@ -261,14 +255,6 @@ internal sealed class Foreground : Form
             Console.Out.Flush();
             new Thread(delegate() { acknowledged=Console.ReadLine()=="stop"; stop=true; }) { IsBackground=true }.Start();
             while(!stop && clock.ElapsedMilliseconds<150000) Pump(20);
-            object experiment=null;
-            if(acknowledged && app=="wechat" && lostFocus==0 && foreignEvents==0 && inputErrors==0) {
-                var trial=new Thread(delegate() { experiment=WeixinTrial.Run(target); });
-                trial.SetApartmentState(ApartmentState.MTA);
-                trial.IsBackground=true;
-                trial.Start();
-                while(!trial.Join(5) && clock.ElapsedMilliseconds<started+30000) Pump(10);
-            }
             int activeKeys=letters-startKeys, activeSwitch=switches-startSwitch;
             int activeClicks=firstPad.up+secondPad.up-startClicks;
             int activeSamples=Volatile.Read(ref samples)-startSamples;
@@ -301,7 +287,7 @@ internal sealed class Foreground : Form
                 task_keys=activeKeys, task_switches=activeSwitch, task_samples=activeSamples, task_ms=activeMs,
                 task_clicks=activeClicks, click_attempts=firstPad.sent+secondPad.sent, click_down=firstPad.down+secondPad.down,
                 click_up=firstPad.up+secondPad.up, wrong_clicks=firstPad.wrong+secondPad.wrong,
-                office_marker=marker, experiment=experiment, trace=trace,
+                office_marker=marker,
                 sent=expected.Length+second.Length, received=input.Text.Length+other.Text.Length, exact=matched
             }));
             return clean ? 0 : 1;

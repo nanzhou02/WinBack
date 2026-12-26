@@ -9,7 +9,7 @@ using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Automation;
 
-// One command at a time. Coordinate input is restricted to a verified child session.
+// One command at a time. Caller-specified points require a verified child session.
 internal static partial class WinBack
 {
     const int MaxNodes = 260;
@@ -61,7 +61,9 @@ internal static partial class WinBack
         public bool enabled, offscreen, multiline, nativeEdit;
         public List<string> actions = new List<string>();
         public string state;
+        public string weixinPage;
         [ScriptIgnore] public AutomationElement element;
+        [ScriptIgnore] public string parentButton;
     }
     static T Pattern<T>(AutomationElement el, AutomationPattern p) where T : class {
         object result;
@@ -107,9 +109,9 @@ internal static partial class WinBack
     {
         public List<Row> rows = new List<Row>();
         public int visited, skipped;
-        public bool partial, password;
+        public bool partial, password, weixinRestricted;
         readonly TreeWalker walker = TreeWalker.ControlViewWalker;
-        public void Walk(AutomationElement parent, int depth, bool aggregate) {
+        public void Walk(AutomationElement parent, int depth, bool aggregate,string parentButton=null) {
             int limit=scoped==null ? MaxNodes : 4096;
             if (depth > 22 || visited>=limit) { partial=true; return; }
             var node=walker.GetFirstChild(parent);
@@ -120,8 +122,9 @@ internal static partial class WinBack
                     if(node.Current.IsPassword) { password=true; skipped++; }
                     else if (node.Current.ProcessId==g.Pid && node.Current.ControlType!=ControlType.Window) {
                         Row row=Describe(node,aggregate);
+                        row.parentButton=parentButton;
                         if (aggregate || row.name.Length!=0 || row.actions.Count!=0 || row.id.Length!=0) rows.Add(row);
-                        if (row.type!="Edit") Walk(node,depth+1,aggregate);
+                        if (row.type!="Edit") Walk(node,depth+1,aggregate,row.type=="Button" ? row.key : parentButton);
                     } else skipped++;
                 } catch (Exception) { skipped++; partial=true; }
                 node=walker.GetNextSibling(node);
@@ -134,6 +137,7 @@ internal static partial class WinBack
         Check(root!=null && root.Current.ProcessId==g.Pid,"无法读取该窗口。");
         Inventory inv = new Inventory();
         inv.Walk(root,1,aggregate);
+        if(!aggregate && !child && IsWeixin(g)) RestrictWeixin(inv);
         CheckGrant(false);
         return inv;
     }
@@ -142,6 +146,10 @@ internal static partial class WinBack
         Check(hits.Count==1, "控件已变化、重复或未找到。请重新 scan 核对。");
         var fresh=Describe(hits[0].element);
         Check(fresh.key==key, "控件已变化，请重新扫描。");
+        if(scan.weixinRestricted) {
+            fresh.actions.RemoveAll(a=>!hits[0].actions.Contains(a));
+            fresh.weixinPage=hits[0].weixinPage;
+        }
         return fresh;
     }
     static Row DemoRow(string id) {
@@ -170,6 +178,8 @@ internal static partial class WinBack
     }
     static void Act(Row source,string op,string text,string before=null) {
         CheckGrant(true);
+        Check(source.weixinPage==null && source.actions.Contains(op),
+            "此控件不能直接操作。微信登录页导航需要先使用 auto click 核对目标。");
         Row row=Describe(source.element);
         Check(row.key==source.key && row.nativeEdit==source.nativeEdit && row.enabled && !row.offscreen,
             "控件变化、禁用或不在可见区域，请手动检查。");
