@@ -6,6 +6,7 @@ from pathlib import Path
 CORE = {"chrome", "chrome-app", "notepad", "demo"}
 OFFICE = {"word", "excel", "powerpoint"}
 WEIXIN = {"wechat"}
+CLASSIC = {"wechat-classic"}
 COUNTERS = (
     "target_samples",
     "foreground_mismatches",
@@ -69,15 +70,18 @@ def check_foreground(f, switching):
 
 def check(row, switching):
     app = row["app"]
-    require(app in CORE | OFFICE | WEIXIN, "unknown case")
+    require(app in CORE | OFFICE | WEIXIN | CLASSIC, "unknown case")
     require(not row.get("issue") and row["controls"] > 0 and not row["dialog"], "unexpected window")
     check_foreground(row["foreground"], switching)
-    if app == "wechat":
+    if app in WEIXIN | CLASSIC:
+        settings = "Settings" if app in CLASSIC else "Network proxy settings"
+        if app in CLASSIC:
+            require(row["write_blocked"] is True, "unsafe classic client plan")
         require(
             row["outcome"] == "verified-read-only"
             and not row["can_act"]
             and not row["submissions"]
-            and row["labels"] == ["Transfer files only", "Network proxy settings", "Close"]
+            and row["labels"] == ["Transfer files only", settings, "Close"]
             and row["checks_passed"] == 3,
             "Weixin read-only task failed",
         )

@@ -2,12 +2,13 @@ name: Windows desktop lab
 on:
   workflow_dispatch:
     inputs:
-      packages:
-        description: Check Tencent Weixin before signing in on a fresh hosted VM instead of the core suite
-        type: boolean
-        default: false
+      suite:
+        description: Choose one suite for this fresh hosted desktop
+        type: choice
+        options: [core, weixin, classic]
+        default: core
       viewer:
-        description: I accept the Microsoft 365 Apps license for Viewer Mode only on this disposable VM (requires packages)
+        description: I accept the Microsoft 365 Apps license for Viewer Mode only on this disposable VM (weixin suite only)
         type: boolean
         default: false
       switching:
@@ -53,30 +54,37 @@ jobs:
       - name: Verify packages and prepare selected applications
         env:
           WB_LAB: ${{ runner.environment }}
-          WB_VIEWER: ${{ inputs.viewer }}
-        if: inputs.packages
+          WB_VIEWER: ${{ inputs.viewer && inputs.suite == 'weixin' }}
+          WB_CLASSIC: ${{ inputs.suite == 'classic' }}
+        if: inputs.suite != 'core'
         shell: powershell
         run: .\tests\windows_lab\prepare.ps1
       - name: Test both Chrome windows, classic Notepad and WPF
-        if: ${{ !inputs.packages }}
+        if: inputs.suite == 'core'
         timeout-minutes: 4
         env:
           WB_LAB: ${{ runner.environment }}
         run: python -B tests/windows_lab/exercise.py chrome-app chrome notepad demo
+      - name: Require a read-only classic WeChat login despite a writable grant
+        env:
+          WB_LAB: ${{ runner.environment }}
+        if: inputs.suite == 'classic'
+        timeout-minutes: 2
+        run: python -B tests/windows_lab/exercise.py wechat-classic
       - name: Examine Weixin before sign-in
         env:
           WB_LAB: ${{ runner.environment }}
-        if: inputs.packages
+        if: inputs.suite == 'weixin'
         timeout-minutes: 2
         run: python -B tests/windows_lab/exercise.py wechat
       - name: Create local Office fixtures
-        if: inputs.packages && inputs.viewer
+        if: inputs.suite == 'weixin' && inputs.viewer
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: python-pptx==1.0.2 python-docx==1.2.0 openpyxl==3.1.5
           python -B tests/windows_lab/fixtures.py
       - name: Examine Office without signing in
         env:
           WB_LAB: ${{ runner.environment }}
-        if: inputs.packages && inputs.viewer
+        if: inputs.suite == 'weixin' && inputs.viewer
         timeout-minutes: 4
         run: python -B tests/windows_lab/exercise.py word excel powerpoint

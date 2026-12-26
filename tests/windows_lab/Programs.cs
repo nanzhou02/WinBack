@@ -79,8 +79,10 @@ internal static class Programs
                 writable=true;
                 break;
             case "wechat":
+            case "wechat-classic":
                 if(!File.Exists(Path.Combine(lab,"wx-ready"))) throw new InvalidOperationException("package not verified");
-                path=Directory.GetFiles(Path.Combine(lab,"wx"),"Weixin.exe",SearchOption.AllDirectories).Single();
+                path=app=="wechat-classic" ? Path.Combine(lab,"wx","[3.9.12.57]","WeChat.exe") :
+                    Directory.GetFiles(Path.Combine(lab,"wx"),"Weixin.exe",SearchOption.AllDirectories).Single();
                 break;
             case "word":
                 path=Path.Combine(office,"WINWORD.EXE");
@@ -131,7 +133,10 @@ internal static class Programs
             }
             if(viewer && (!target.Title.ToLowerInvariant().Contains("winback") ||
                 !Grant.IsWindowEnabled(new IntPtr(target.Hwnd)))) throw new InvalidOperationException("viewer blocked");
-            target.CanAct=writable || viewer;
+            // Model an older panel that still granted writes. Neither the
+            // native planner nor the service may issue a ticket in this case.
+            target.CanAct=writable || viewer || app=="wechat-classic";
+            if(app=="wechat-classic") Console.WriteLine("WINDOW requested-write="+target.CanAct);
             target.CanSee=app=="powerpoint";
             target.FollowTitle=writable;
             target.FollowDialogs=false;

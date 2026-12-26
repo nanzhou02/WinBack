@@ -71,12 +71,27 @@ def exercise(app, slot, pid, result):
         result.setdefault("providers", []).append(plan["provider"])
         result.setdefault("submissions", []).append(op)
 
-    if app == "wechat":
+    if app in ("wechat", "wechat-classic"):
         # Do not log the UI tree, QR data, strings from the user or screenshots.
-        names = ["Transfer files only", "Network proxy settings", "Close"]
+        classic = app == "wechat-classic"
+        names = [
+            "Transfer files only",
+            "Settings" if classic else "Network proxy settings",
+            "Close",
+        ]
         result["labels"] = [name for name in names if any(c["name"] == name for c in controls)]
         require(not result["dialog"] and not probe["canAct"], "expected read-only login window")
         require(len(result["labels"]) == len(names), "unknown login window")
+        if classic:
+            native = Windows()._native("--slot", slot, "auto", "click", names[0])
+            require("ticket" in native and native["ticket"] is None, "native ticket was issued")
+            try:
+                call("winback_plan", dict(session=sid, op="click", target=names[0]))
+            except Refused as exc:
+                require(not exc.uncertain and "read-only" in exc.reason, "wrong refusal")
+            else:
+                raise RuntimeError("MCP ticket was issued")
+            result["write_blocked"] = True
         result["stage"] = "verify-available-controls"
         checks = [
             dict(app=app, source="control", role="button", name=n, enabled=True) for n in names

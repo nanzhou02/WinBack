@@ -30,11 +30,12 @@ internal static partial class WinBack
         if (!condition) throw new InvalidOperationException(message);
     }
     static void CheckGrant(bool write,bool after=false) {
-        Grant live = Grant.Current();
+        Grant live = EffectiveGrant();
         Check(live != null && live.Id == g.Id, "窗口、标题或授权已变化。请在面板中重新选择，再扫描。");
         if (child) Check(SessionGuard.IsChild() && live.AllowChild,"子会话已断开或未授权。");
         else Check(SessionGuard.Here>0 && SessionGuard.Here==SessionGuard.ConsoleId &&
             SessionGuard.Active(SessionGuard.Here),"主桌面会话不可用，已停止。");
+        Check(!write || child || (!RiskyLogin(g) && !RiskyLogin(live)), LoginWarning);
         Check(!write || (g.CanAct && live.CanAct), "当前仅有读取权限。操作需要在面板中单独授权。");
         if (scoped!=null) {
             CheckScope(live,after);
@@ -243,7 +244,7 @@ internal static partial class WinBack
         Check(args.Length>0,"用法见 README.md，先运行 scan。");
         string op=args[0].ToLowerInvariant();
         if (!child) {
-            g=Grant.Current();
+            g=EffectiveGrant();
             Check(g!=null,"未找到有效授权。请启动面板、选择一个窗口并授权。");
             Check(SessionGuard.Here==SessionGuard.ConsoleId && SessionGuard.Here>0 && SessionGuard.Active(SessionGuard.Here),
                  "请在本机主桌面运行命令。子会话只需打开面板。");

@@ -76,6 +76,18 @@ public static class Runner {
    var limited=Call("readonly",probe,true);
    Check(!Has(limited,"set") && Has(limited,"find") && Has(limited,"read") && Count(limited,"eligible","invoke")==0 &&
        Count(limited,"patterns","invoke")==1 && !limited.GetProperty("canSee").GetBoolean(),"read-only permissions are not write capabilities");
+   var login=Call("login",probe,true);
+   Check(!login.GetProperty("canAct").GetBoolean() && !Has(login,"click") && Has(login,"read") &&
+       login.GetProperty("recommendations").EnumerateArray().Any(r=>r.GetString()==WinBack.LoginWarning),
+       "known activating login window downgraded to read-only");
+   var blocked=Call("login",new[]{"auto","click","#Search"},true);
+   Check(blocked.GetProperty("ticket").ValueKind==JsonValueKind.Null,"risky window cannot get a ticket");
+   Call("login",new[]{"invoke",invokeKey},false,"登录窗口");
+   var protectedWindow=Call("group-login",new[]{"scope","root","-","windows"},true);
+   Check(!protectedWindow.GetProperty("canAct").GetBoolean(),"scoped grant also enforces the login restriction");
+   Check(!WinBack.RiskyLogin(new Grant{App="WeChat",ClassName="WeChatMainWndForPC"}) &&
+       !WinBack.RiskyLogin(new Grant{App="Other",ClassName="WeChatLoginWndForPC"}),
+       "do not restrict other processes or a different client window");
    var privacy=Call("visionsecret",probe,true).GetProperty("vision");
    Check(!privacy.GetProperty("passwordCheckPassed").GetBoolean() && !privacy.GetProperty("captureCandidate").GetBoolean() &&
        Vision.captures==0 && Grant.reads==0,"password blocks image candidate without reading values");
@@ -358,6 +370,7 @@ public class Grant {
    ct++;
    if(mode=="expired"||mode=="midexpiry"&&ct>4)return null;
    var current=new Grant();current.Id=mode=="changedgrant"?new Guid("00112233-0000-0000-0000-000000000000"):new Guid("91112233-0000-0000-0000-000000000000");
+   if(mode.EndsWith("login")) {current.App="WeChat";current.ClassName="WeChatLoginWndForPC";}
    return current;
  }
  public static bool IsIconic(IntPtr h)=>mode=="minimized";
