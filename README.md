@@ -2,7 +2,9 @@
 
 **Codex 快速开始**　用本机 Codex 打开项目根目录，输入 `$winback 只检查当前可用的后台能力，不打开应用`。Windows 首次使用可双击 `windows\Connect-Codex.cmd`。在本机面板选择目标并授权后，一句话即可交代任务。见[首次使用](WinBack-Codex.md)、[项目 Skill](.agents/skills/winback/SKILL.md)和[接入、字段授权与敏感动作确认](AGENT.md)。
 
-**MCP 0.6**　`winback_status` 增加只读自检。`winback_plan` 可声明预期效果，执行后只读等待，已经满足时跳过提交。本机策略可限制允许查看及修改的字段。敏感动作默认停止，单步操作可由用户在独立终端逐次确认。见 [Codex 跨应用实测](tests/CODEX.md)。
+**MCP 0.6**　`winback_status` 增加只读自检。`winback_plan` 可声明预期效果，执行后只读等待，已经满足时跳过提交。本机策略可限制允许查看及修改的字段。敏感动作默认停止，单步操作可由用户在独立终端逐次确认。见 [Windows 上的 Codex 实测](tests/WINDOWS-AGENT.md) 和 [Linux 跨应用实测](tests/CODEX.md)。
+
+**[Codex 在 Windows 同桌面实测](tests/WINDOWS-AGENT.md)**　Chrome、微信登录页、Office 查看器和 WPF 共 6 个案例通过。8 次后台执行均通过回读，前台收到的 7,772 个字符和 1,079 次点击与预期一致。监测限于临时 Windows Server 2022 的指定操作。
 
 让 AI 在后台操作桌面软件，同时保留用户的前台输入。Windows 和 Linux 使用同一个本机 MCP 服务。支持窗口控件操作和独立显示会话，无需虚拟机。
 
@@ -20,7 +22,7 @@
 | --- | --- | --- |
 | 让 AI 在多个应用和窗口间完成任务 | [规划、弹窗和验收](TASKS.md) · [本轮回归](tests/P0.md) · [初版四轮 AI 实测](tests/TASKS.md) | Linux 上完成报价、库存纠错与发货清单、跨窗口编写指南。增加延迟结果、错误数量、只读查询和往返切换回归 |
 | 让 AI 连续操作新软件 | [Linux 通用会话](INTERACTIVE.md) · [五款软件联测](tests/GENERAL.md) | 实时探测控件，自动选择 AT-SPI、控件位置或 OCR，支持私有画面点击和拖动 |
-| 让 AI 调用 WinBack | [MCP 安装、配置与工具说明](MCP.md) · [端到端联测](tests/README.md) | 官方 SDK 客户端与本机 stdio 服务在 Linux 实测，Codex CLI 在临时配置中验证注册 |
+| 让 AI 调用 WinBack | [MCP 安装、配置与工具说明](MCP.md) · [端到端联测](tests/README.md) | Codex CLI 已在临时 Windows 与 Linux 环境中验证注册、读取项目 Skill 信息和调用 MCP 工具 |
 | 授权并操作 Windows 桌面窗口 | [Windows 使用说明](windows/README.md) · [多应用任务](windows/TASKS.md) · [单窗口命令](windows/LOCAL_AI.md) | [Windows Server 2022 实测及限制](tests/WINDOWS.md)。Windows 10/11、本机输入法与子会话需另行验证 |
 | 在 Linux 上自动编辑、计算、管理文件、绘图 | [Linux 使用说明](linux/README.md) · [JSON 示例](linux/examples) | 已在 Debian 13 和 4 个真实应用中执行预设任务 |
 | 查看后台操作期间的前台输入 | [实测记录](linux/evidence) · [离线报告](linux/report.html) | 3 轮并发和 2 轮空闲对照。下载仓库后在浏览器打开 HTML 即可 |

@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>WinBack synthetic contact 555-0199</title>
+<h1>WinBack offline order check</h1>
+<label for="entry">WB entry</label>
+<input id="entry" value="WB-start">
+<label for="hidden">WB private</label>
+<input id="hidden" value="555-0199">
+<p>Internal note 555-0199</p>
+<button type="button" id="apply">WB apply</button>
+<button type="button" id="send">Send</button>
+<label for="receipt">WB receipt</label>
+<input id="receipt" readonly value="Waiting">
+<script>
+  const receipt = document.getElementById("receipt")
+  let submissions = 0
+  document.getElementById("apply").addEventListener("click", () => {
+    const value = document.getElementById("entry").value
+    submissions++
+    receipt.value = "Working"
+    setTimeout(() => {
+      receipt.value = "Confirmed " + value + " #" + submissions
+    }, 800)
+  })
+  document.getElementById("send").addEventListener("click", () => {
+    receipt.value = "Blocked test failed"
+  })
+</script>

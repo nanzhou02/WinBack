@@ -5,10 +5,14 @@ on:
       suite:
         description: Choose one suite for this fresh hosted desktop
         type: choice
-        options: [core, weixin, classic, weixin-click]
+        options: [core, weixin, classic, weixin-click, agent]
         default: core
+      cases:
+        description: Comma-separated agent fixtures (chrome,demo,wechat-click,word,excel,powerpoint)
+        type: string
+        default: chrome,demo
       viewer:
-        description: I accept the Microsoft 365 Apps license for Viewer Mode only on this disposable VM (weixin suite only)
+        description: I accept the Microsoft 365 Apps license for Viewer Mode only on this disposable VM (weixin or agent suite only)
         type: boolean
         default: false
       switching:
@@ -21,6 +25,7 @@ permissions:
 
 jobs:
   desktop:
+    if: inputs.suite != 'agent'
     runs-on: windows-2022
     timeout-minutes: 12
     env:
@@ -95,3 +100,54 @@ jobs:
         if: inputs.suite == 'weixin' && inputs.viewer
         timeout-minutes: 4
         run: python -B tests/windows_lab/exercise.py word excel powerpoint
+
+  skill:
+    if: inputs.suite == 'agent'
+    runs-on: windows-2022
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      checks: write
+    env:
+      WB_AGENT: "true"
+      WB_SWITCH: "true"
+      WB_MOUSE: "true"
+      WB_CASES: ${{ inputs.cases }}
+      WB_VIEWER: ${{ inputs.viewer }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build the WinBack adapter and the foreground monitor
+        shell: cmd
+        run: |
+          call windows\Start.cmd --build-only
+          if errorlevel 1 exit /b 1
+          "%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /r:windows\bin\WinBack.exe /lib:"%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\WPF" /r:WindowsBase.dll /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:System.Web.Extensions.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /out:windows\bin\WinBackLab.exe tests\windows_lab\*.cs
+      - name: Validate interactive desktop, temporary programs and MCP dependencies
+        env:
+          WB_LAB: ${{ runner.environment }}
+        shell: powershell
+        run: |
+          .\tests\windows_lab\preflight.ps1
+          python -B tests/windows_lab/checks.py
+          python -B tests/windows_lab/codex_setup.py
+          if ($LASTEXITCODE) { throw 'CLI not prepared' }
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements-mcp.txt jsonschema==4.26.0
+      - name: Prepare signed applications on this disposable host
+        env:
+          WB_LAB: ${{ runner.environment }}
+        if: contains(inputs.cases, 'wechat-click') || inputs.viewer
+        shell: powershell
+        run: .\tests\windows_lab\prepare.ps1
+      - name: Prepare local Viewer Mode samples
+        if: inputs.viewer
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: python-pptx==1.0.2 python-docx==1.2.0 openpyxl==3.1.5
+          python -B tests/windows_lab/fixtures.py
+      - name: Live Codex Skill and foreground overlap
+        env:
+          WB_LAB: ${{ runner.environment }}
+          WB_REPORT_TOKEN: ${{ github.token }}
+          PYTHONUTF8: "1"
+        run: python -B tests/windows_lab/agent.py

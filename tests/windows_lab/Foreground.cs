@@ -302,8 +302,18 @@ internal sealed class Foreground : Form
             long started=clock.ElapsedMilliseconds;
             Console.WriteLine("READY " + Grant.Slot + " " + target.Pid);
             Console.Out.Flush();
-            new Thread(delegate() { acknowledged=Console.ReadLine()=="stop"; stop=true; }) { IsBackground=true }.Start();
-            while(!stop && clock.ElapsedMilliseconds<150000) Pump(20);
+            bool agent=Environment.GetEnvironmentVariable("WB_AGENT")=="true";
+            new Thread(delegate() {
+                string line;
+                while((line=Console.ReadLine())=="sample" && agent) {
+                    // Read-only counters for overlap with each individual MCP call.
+                    Console.WriteLine("SAMPLE "+Volatile.Read(ref letters)+" "+Volatile.Read(ref samples)+
+                        " "+Volatile.Read(ref switches)+" "+(firstPad.up+secondPad.up));
+                }
+                acknowledged=line=="stop";
+                stop=true;
+            }) { IsBackground=true }.Start();
+            while(!stop && clock.ElapsedMilliseconds<(agent?240000:150000)) Pump(20);
             int activeKeys=letters-startKeys, activeSwitch=switches-startSwitch;
             int activeClicks=firstPad.up+secondPad.up-startClicks;
             int activeSamples=Volatile.Read(ref samples)-startSamples;

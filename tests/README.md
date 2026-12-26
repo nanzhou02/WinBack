@@ -1,6 +1,6 @@
 # WinBack MCP 预设任务前台输入联测
 
-使用仓库 Skill、Codex CLI 和受限字段的三次现场任务见 [Codex 跨软件实测](CODEX.md)。
+仓库 Skill 与 Codex CLI 的现场记录包括 [Windows 同桌面测试](WINDOWS-AGENT.md) 和 [Linux 三次跨软件任务](CODEX.md)。
 
 五款新软件的通用会话联测见[独立报告](GENERAL.md)。模型实时规划的多窗口、弹窗和跨软件任务见[四轮 AI 联测](TASKS.md)。各组结果分别统计。
 

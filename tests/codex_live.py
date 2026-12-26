@@ -87,7 +87,8 @@ def start(args, output):
 
 
 class Client:
-    def __init__(self, proc):
+    def __init__(self, proc, *, windows=False):
+        self.windows = windows
         self.proc = proc
         self.seq = 0
         data = self.rpc(
@@ -122,7 +123,7 @@ class Client:
         )
         self.report = dict(
             cli=data["userAgent"].split()[0],
-            client_display=os.environ["DISPLAY"],
+            client_display=None if windows else os.environ["DISPLAY"],
             skill=dict(
                 name=skills[0]["name"],
                 scope=skills[0]["scope"],
@@ -167,11 +168,18 @@ class Client:
         )
         if tool == "winback_open" and data["ok"]:
             obs = data["observation"]
-            check(
-                obs["strict_background"] and obs["display"] != self.report["client_display"],
-                "shared display",
-            )
-            self.report["apps"][obs["app"]] = {k: obs[k] for k in ("display", "pid", "server_pid")}
+            if self.windows:
+                check(
+                    obs["strict_background"] and obs["desktop"] == "main", "wrong Windows session"
+                )
+                keys = ("desktop", "pid")
+            else:
+                check(
+                    obs["strict_background"] and obs["display"] != self.report["client_display"],
+                    "shared display",
+                )
+                keys = ("display", "pid", "server_pid")
+            self.report["apps"][obs["app"]] = {k: obs[k] for k in keys}
         if tool == "winback_status" and data["ok"]:
             event["sessions"] = len(data["interactive"]["sessions"])
         for key in ("verified", "submitted", "outcome", "maybe_submitted", "verification"):
