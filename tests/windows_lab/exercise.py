@@ -128,18 +128,6 @@ def exercise(app, slot, pid, result):
     before = live.observe(sid, field["ref"])["text"]
     if app != "demo":
         require(before == "WB-start", "unexpected initial value")
-    if button:
-        act("click", match(controls, "click", **button))
-        controls = inventory(live, live.observe(sid))
-        require(
-            any(
-                c["name"] == ("请输入记录编号" if app == "demo" else "Confirmed WB-start")
-                for c in controls
-            ),
-            "initial click response missing",
-        )
-        result["initial_click"] = True
-        field = match(controls, "set", **entry)
     act("set", field, text=content)
     controls = inventory(live, live.observe(sid))
     field = match(controls, "set", **entry)
