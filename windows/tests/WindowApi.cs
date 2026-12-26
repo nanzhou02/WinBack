@@ -44,12 +44,14 @@ internal static class WindowApi {
         Expect(Replaced()==0,"preparation does not edit");
         send();
         Expect(Replaced()==1 && validations==2,"undoable edit rechecks after selection");
-        for(int scenario=10;scenario<=21;scenario++) {
+        for(int scenario=10;scenario<=25;scenario++) {
             SetScenario(scenario);
+            int checksBeforeWrite=0;
             bool blocked=false;
             try {
                 NativeEdit.Bind(anchor,33,"old","NEW",delegate {
-                    if(scenario==21) throw new InvalidOperationException("revoked");
+                    if(scenario==21 || (scenario==25 && ++checksBeforeWrite==2))
+                        throw new InvalidOperationException("revoked");
                 })();
             } catch(InvalidOperationException) {blocked=true;}
             Expect(blocked && Replaced()==0,"unsafe edit "+scenario);

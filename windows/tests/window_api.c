@@ -60,7 +60,8 @@ int GetClassName(intptr_t h, uint16_t *out, int size) {
 int GetWindowLongW(intptr_t h, int index) {
     if (h != 33 || index != -16) return 0;
     return 0x40000000 | (scenario == 10 ? 0 : 4) | (scenario == 11 ? 0x20 : 0) |
-        (scenario == 12 ? 0x800 : 0) | (scenario == 13 ? 8 : 0);
+        (scenario == 12 || (scenario == 23 && selected) ? 0x800 : 0) |
+        (scenario == 13 ? 8 : 0) | (scenario == 24 ? 0x2000 : 0);
 }
 int IsWindowUnicode(intptr_t h) { return scenario != 14; }
 int IsWindowEnabled(intptr_t h) { return scenario != 15; }
@@ -70,7 +71,7 @@ intptr_t SendMessageTimeoutW(intptr_t h, uint32_t msg, intptr_t w, intptr_t l,
     if (h != 33 || flags != 0x23 || timeout != 1200 || scenario == 17) return 0;
     *result = 0;
     switch (msg) {
-        case 0xd5: *result = scenario == 18 ? 2 : 1024; break;
+        case 0xd5: *result = scenario == 18 || (scenario == 22 && selected) ? 2 : 1024; break;
         case 0x0e: *result = 3; break;
         case 0x0d: *result = write_name((uint16_t *)l, (int)w,
                         selected && scenario == 19 ? "new" : "old"); break;
