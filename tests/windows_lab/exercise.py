@@ -58,6 +58,8 @@ def exercise(app, slot, pid, result):
         result["stage"] = "execute-" + op
         out = broker.execute(binding)
         require(out["submitted"] and (op == "click" or out["verified"]), "no readback")
+        require(out["result"]["provider"] == plan["provider"], "dispatch provider changed")
+        result.setdefault("providers", []).append(plan["provider"])
         result.setdefault("submissions", []).append(op)
 
     if app in ("word", "excel", "powerpoint", "wechat"):
@@ -116,6 +118,14 @@ def exercise(app, slot, pid, result):
                 if c["role"] == "button" and re.fullmatch(r"[A-Za-z .-]{1,38}", c["name"])
             ]
             result["after_controls"] = len(after)
+            result["mode_label_changed"] = {
+                c["name"] for c in after if c["role"] == "label" and "transfer" in c["name"].lower()
+            } != {
+                c["name"] for c in controls if c["role"] == "label" and "transfer" in c["name"].lower()
+            }
+            result["visible_text_changed"] = {
+                (c["role"], c["name"]) for c in after
+            } != {(c["role"], c["name"]) for c in controls}
         else:
             found = any("WB-Office-17" in c["name"] for c in controls)
             for c in controls:

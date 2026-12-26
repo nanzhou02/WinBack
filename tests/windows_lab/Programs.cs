@@ -5,7 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Threading;
+using System.Windows.Automation;
 
 internal static class Programs
 {
@@ -14,6 +14,47 @@ internal static class Programs
     static extern IntPtr CloseDialog(IntPtr h,uint msg,IntPtr w,IntPtr l,uint flags,uint ms,out IntPtr result);
     static string Env(string name) { return Environment.GetEnvironmentVariable(name); }
     static string Quote(string s) { return "\"" + s + "\""; }
+
+    // Only first-run privacy notices for our own fresh Viewer Mode instance.
+    // No account, license, activation, QR, purchase or data-sharing prompts.
+    static void PrivacyNotices(Grant target) {
+        string[] titles={"Microsoft respects your privacy","Getting better together",
+            "Powering your experiences","Your privacy options","Your privacy matters"};
+        string[] allowed={"Next","Don't send optional data","Don't send optional diagnostic data",
+            "Do not send optional data","Don't send","Got it","Done"};
+        var root=new IntPtr(target.Hwnd);
+        for(int step=0;step<5 && !Grant.IsWindowEnabled(root);step++) {
+            var dialogs=target.Related(true);
+            if(dialogs.Length!=1) break;
+            var d=dialogs.Single();
+            var h=new IntPtr(d.Hwnd);
+            if(!d.ValidWindow() || !target.ValidWindow() || d.Pid!=target.Pid ||
+                GetWindow(h,4)!=root || d.ClassName!="NUIDialog") break;
+            string caption=System.Text.RegularExpressions.Regex.IsMatch(d.Title,@"\A[A-Za-z0-9 .,'?!-]{1,62}\z")
+                ? d.Title : "(other)";
+            Console.WriteLine("WINDOW viewer-setup "+caption);
+            if(!titles.Contains(d.Title)) break;
+            var notice=AutomationElement.FromHandle(h);
+            var buttons=notice.FindAll(TreeScope.Descendants,
+                new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.Button));
+            var candidates=buttons.Cast<AutomationElement>().Where(b=>b.Current.IsEnabled &&
+                !b.Current.IsOffscreen && !b.Current.IsPassword &&
+                allowed.Contains(b.Current.Name.Replace('’','\''))).ToArray();
+            Console.WriteLine("WINDOW privacy-buttons "+buttons.Count+" safe="+candidates.Length);
+            if(!d.ValidWindow() || !target.ValidWindow() || GetWindow(h,4)!=root) break;
+            object invoke;
+            if(candidates.Length==1 && candidates[0].TryGetCurrentPattern(InvokePattern.Pattern,out invoke)) {
+                Console.WriteLine("WINDOW notice "+candidates[0].Current.Name);
+                ((InvokePattern)invoke).Invoke();
+            } else {
+                IntPtr answer;
+                var ok=CloseDialog(h,0x10,IntPtr.Zero,IntPtr.Zero,0x23,2500,out answer);
+                Console.WriteLine("WINDOW dismissed "+(ok!=IntPtr.Zero));
+            }
+            Foreground.Pump(2400);
+        }
+        Console.WriteLine("WINDOW viewer-enabled "+Grant.IsWindowEnabled(root));
+    }
 
     static Grant Start(string app) {
         string lab=Path.Combine(Env("RUNNER_TEMP"),"wb-programs");
@@ -86,21 +127,7 @@ internal static class Programs
             Console.WriteLine("WINDOW active-at-start="+(Grant.GetForegroundWindow()==new IntPtr(target.Hwnd)));
             if(viewer && target.Title.ToLowerInvariant().Contains("winback") &&
                 !Grant.IsWindowEnabled(new IntPtr(target.Hwnd))) {
-                // Dismiss only the first-run UI of this throwaway Viewer instance.
-                // No default button, agreement, sign-in or activation action.
-                var dialogs=target.Related(true);
-                if(dialogs.Length==1 && dialogs[0].ClassName=="NUIDialog" &&
-                    dialogs[0].ValidWindow() && target.ValidWindow() && target.Pid==dialogs[0].Pid) {
-                    var d=dialogs[0];
-                    string caption=System.Text.RegularExpressions.Regex.IsMatch(d.Title,@"\A[A-Za-z0-9 .,'?!-]{1,62}\z")
-                        ? d.Title : "(other)";
-                    Console.WriteLine("WINDOW viewer-setup "+caption);
-                    IntPtr answer;
-                    if(GetWindow(new IntPtr(d.Hwnd),4)==new IntPtr(target.Hwnd))
-                        CloseDialog(new IntPtr(d.Hwnd),0x10,IntPtr.Zero,IntPtr.Zero,0x23,2500,out answer);
-                    Thread.Sleep(4500);
-                    Console.WriteLine("WINDOW viewer-enabled "+Grant.IsWindowEnabled(new IntPtr(target.Hwnd)));
-                }
+                PrivacyNotices(target);
             }
             target.CanAct=writable || app=="wechat" || (viewer && target.Title.ToLowerInvariant().Contains("winback"));
             target.FollowTitle=writable || app=="wechat";
@@ -119,7 +146,7 @@ internal static class Programs
             SessionGuard.InitDpi();
             using(var test=new Foreground()) {
                 // Model the user opening the page before leaving it in the background.
-                if(args[0].StartsWith("chrome")) test.Establish();
+                test.Establish();
                 Grant target=Start(args[0]);
                 if(!Grant.SelectSlot("lab-"+Guid.NewGuid().ToString("N"))) return 2;
                 Grant.BeginPanel();

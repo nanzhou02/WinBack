@@ -28,7 +28,7 @@ for f in "$lib"/*.dll; do refs+=("-r:$f"); done
     "-out:$testdir/Runner.dll" "${refs[@]}" tests/Runner.cs tests/Stubs.cs ./WinBack.cs ./NativeEdit.cs ./Router.cs ./Capabilities.cs ./Scope.cs
 printf '{"runtimeOptions":{"tfm":"net8.0","framework":{"name":"Microsoft.NETCore.App","version":"%s"}}}\n' "$version" > "$testdir/Runner.runtimeconfig.json"
 "$dotnet_bin" "$testdir/Runner.dll" | tee "$testdir/results.txt"
-grep -Fxq 'Total: 196, failures: 0' "$testdir/results.txt"
+grep -Fxq 'Total: 201, failures: 0' "$testdir/results.txt"
 "$dotnet_bin" "$csc" -noconfig -nostdlib+ -nologo -langversion:5 -main:WindowApi \
     "-out:$testdir/WindowApi.dll" "${refs[@]}" tests/WindowApi.cs ./Common.cs ./NativeEdit.cs
 "$dotnet_bin" exec --runtimeconfig "$testdir/Runner.runtimeconfig.json" "$testdir/WindowApi.dll" | tee -a "$testdir/results.txt"

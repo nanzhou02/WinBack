@@ -41,6 +41,8 @@ jobs:
         run: >-
           "%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
           /nologo /codepage:65001 /r:windows\bin\WinBack.exe
+          /lib:"%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\WPF"
+          /r:WindowsBase.dll /r:UIAutomationClient.dll /r:UIAutomationTypes.dll
           /r:System.Web.Extensions.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll
           /out:windows\bin\WinBackLab.exe tests\windows_lab\*.cs
       - name: Check published, signed packages
