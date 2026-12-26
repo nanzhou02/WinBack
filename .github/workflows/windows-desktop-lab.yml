@@ -46,7 +46,8 @@ jobs:
           /r:System.Web.Extensions.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll
           /out:windows\bin\WinBackLab.exe tests\windows_lab\*.cs
       - name: Install the local broker's schema validator
-        run: python -m pip install --disable-pip-version-check --only-binary=:all: jsonschema==4.26.0
+        run: >-
+          python -m pip install --disable-pip-version-check --only-binary=:all: jsonschema==4.26.0
       - name: Check published, signed packages
         env:
           WB_LAB: ${{ runner.environment }}
