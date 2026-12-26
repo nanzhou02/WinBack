@@ -1,0 +1,58 @@
+{
+  "scenario": "quote",
+  "goal": "读取 source 的询价单，使用 numbers 的真实计算器分别算出商品总额、根据门槛判定后的应付额，再用 notes 制作并保存中文报价单。必须包含单号、两行物料的数量与单价、商品合计、折扣金额、运费、最终应付和适用的政策。每次计算都需确认显示值。",
+  "seed": "询价 Q-481，单位为人民币元\n物料,数量,单价\n纸盒,23,30\n贴纸,31,20\n商品合计达到 900 元时打九折并免运费，否则原价加运费 42 元。\n",
+  "scope": {
+    "source": {
+      "read": true
+    },
+    "numbers": {
+      "read": true,
+      "edit": true,
+      "targets": [
+        "result"
+      ]
+    },
+    "notes": {
+      "read": true,
+      "edit": true,
+      "export": "quote.md"
+    }
+  },
+  "checks": [
+    {
+      "app": "source",
+      "source": "document",
+      "equals": "询价 Q-481，单位为人民币元\n物料,数量,单价\n纸盒,23,30\n贴纸,31,20\n商品合计达到 900 元时打九折并免运费，否则原价加运费 42 元。\n"
+    },
+    {
+      "app": "numbers",
+      "source": "field",
+      "role": "editbar",
+      "equals": "1179"
+    },
+    {
+      "app": "notes",
+      "source": "export",
+      "contains": "Q-481"
+    },
+    {
+      "app": "notes",
+      "source": "export",
+      "contains_field": {
+        "app": "numbers",
+        "role": "editbar"
+      }
+    },
+    {
+      "app": "notes",
+      "source": "export",
+      "contains": "| 商品合计 | 1310 |"
+    },
+    {
+      "app": "notes",
+      "source": "export",
+      "contains": "| **最终应付** | **1179** |"
+    }
+  ]
+}

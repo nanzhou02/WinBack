@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "moving": true,
+  "start_ns": 12521100304334,
+  "end_ns": 12574810162306,
+  "command_exit": 0,
+  "foreground": {
+    "pid": 41245,
+    "window": 8388611,
+    "display": ":275",
+    "focus": 8388612,
+    "pointer_start": [
+      855,
+      344
+    ],
+    "pointer_end": [
+      750,
+      344
+    ],
+    "planned_moves": 81,
+    "clipboard_paste_exact": true,
+    "samples": 1066,
+    "exact": true,
+    "focus_out": 0,
+    "unexpected_pointer_motion": 0,
+    "active_changes": 0,
+    "elapsed_seconds": 54.035,
+    "max_send_interval_ms": 187.93
+  },
+  "display": ":275",
+  "server_pid": 41207,
+  "concurrent_keys": 1057
+}

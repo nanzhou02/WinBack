@@ -171,6 +171,26 @@ class Goals(unittest.TestCase):
         self.gui.closed = True
         self.assertFalse(self.backend.live.status()["sessions"])
 
+    def test_no_replan_after_dispatch_even_if_observation_rejects(self):
+        s = self.begin()
+        with patch.object(self.service.task, "_changed", side_effect=Replan("view lost")):
+            end = self.advance(s, self.write)
+        self.assertEqual(end["state"], "stopped")
+        self.assertTrue(end["maybe_submitted"])
+        self.assertFalse(end["retry_automatically"])
+        self.assertEqual(self.gui.sent, 1)
+
+    def test_protected_scan_stops_the_save_observer_immediately(self):
+        self.begin()
+        task = self.service.task
+        with (
+            patch.object(task, "_observe", side_effect=Refused("protected window")) as observe,
+            patch("bridge.planner.time.sleep"),
+            self.assertRaisesRegex(Refused, "protected window"),
+        ):
+            task._await_view("editor", lambda view: False, "save")
+        observe.assert_called_once()
+
     def test_no_implicit_goal_permission(self):
         with self.assertRaises(ValueError):
             Linux(self.root, agents=["editor"])
@@ -206,7 +226,9 @@ class Goals(unittest.TestCase):
             self.advance(initial, self.write)
         self.assertEqual(self.gui.sent, 1)
         final = self.advance(updated, self.finish)
-        self.assertEqual(final["state"], "complete")
+        self.assertEqual(final["state"], "needs_review")
+        self.assertEqual(final["verification"]["kind"], "needs_review")
+        self.assertNotIn("verified", final["summary"])
         self.assertIsNone(self.service.task)
         self.assertNotIn("new data", json.dumps(final))
         with self.assertRaises(Refused):
@@ -221,7 +243,13 @@ class Goals(unittest.TestCase):
                 return json.dumps(self.write | {"record": "Original observed"})
             return json.dumps(self.finish)
 
-        done = self.call("winback_goal", self.goal(mode="sampling"), sample)["task"]
+        done = self.call(
+            "winback_goal",
+            self.goal(
+                mode="sampling", checks=[dict(app="editor", source="document", equals="new data")]
+            ),
+            sample,
+        )["task"]
         self.assertEqual(done["state"], "complete")
         self.assertEqual(done["actions"], 1)
         self.assertEqual(prompts[1]["records"], ["Original observed"])
@@ -435,3 +463,241 @@ class Goals(unittest.TestCase):
         self.call("winback_stop", {})
         win["window_ref"] = self.gui.state["window_ref"] = "d" * 32
         self.assertEqual(self.begin()["state"], "stopped")
+
+    def test_source_backed_query_and_permission(self):
+        self.gui.state["controls"] = [control("text", "Report", actions=["read"])]
+        self.gui.text = "库存 17 件"
+        state = self.begin(scope=[dict(session=self.sid, read=True)])
+        row = state["context"]["observations"]["editor"]["items"][0]
+        self.assertNotIn("field", row)
+        self.assertEqual(row["text"], self.gui.text)
+        done = self.advance(
+            state, dict(self.finish, plan=["Check inventory"], summary="库存 71 件")
+        )
+        self.assertEqual((done["state"], done["actions"]), ("complete", 0))
+        self.assertEqual(done["verification"]["sources"][0]["excerpt"], self.gui.text)
+        self.assertNotIn("71", done["summary"])
+        state = self.begin(scope=[dict(session=self.sid)])
+        self.assertNotIn(self.gui.text, json.dumps(state, ensure_ascii=False))
+        stopped = self.advance(state, dict(plan=["Read"], op="observe", field="c0", app="editor"))
+        self.assertEqual(stopped["state"], "stopped")
+        self.assertNotIn(self.gui.text, json.dumps(stopped, ensure_ascii=False))
+        state = self.begin()
+        self.assertEqual(
+            self.advance(state, dict(self.finish, plan=["Write"]))["state"], "needs_review"
+        )
+        self.assertEqual(self.gui.sent, 0)
+
+    def test_task_checks_are_frozen_and_unforgeable(self):
+        expected = dict(app="editor", source="document", equals="17")
+        state = self.begin(checks=[expected])
+        expected["equals"] = "71"
+        state["context"]["checks"][0]["equals"] = "71"
+        state["context"]["allowed"]["editor"]["targets"].append("Unapproved")
+        self.assertNotIn("Unapproved", self.service.task.scope["editor"]["targets"])
+        state = self.advance(state, self.write | dict(text="71"))
+        self.assertEqual(state["context"]["checks"][0]["equals"], "17")
+        with self.assertRaises(Refused):
+            self.advance(state, self.finish | dict(checks=[expected]))
+        state = self.advance(state, self.finish)
+        self.assertIn("acceptance checks failed", state["context"]["rejection"])
+        state = self.advance(state, self.write | dict(text="17"))
+        done = self.advance(state, self.finish)
+        self.assertEqual(done["state"], "complete")
+        self.assertTrue(done["verification"]["results"][0]["passed"])
+        self.assertEqual(self.gui.sent, 2)
+
+    def test_block_wrong_total_before_opening_save_as(self):
+        self.gui.text = "总计 71 件\n"
+        state = self.begin(
+            scope=[self.scope | dict(export="stock.md")],
+            checks=[dict(app="editor", source="export", equals="总计 17 件\n")],
+        )
+        state = self.advance(state, dict(plan=["Export"], app="editor", op="save"))
+        self.assertIn("failed before export", state["context"]["rejection"])
+        self.assertFalse(state["artifacts"])
+        self.assertFalse(self.gui.sent)
+        self.assertIsNone(self.service.pending)
+        self.assertIn("incomplete", self.advance(state, self.finish)["context"]["rejection"])
+
+    def test_paged_noop_is_uncertain_even_if_focus_changed(self):
+        base = self.gui.call
+        offsets = []
+
+        def page(req):
+            result = base(req)
+            if req["command"] == "observe":
+                offset = req.get("offset", 0)
+                offsets.append(offset)
+                result["visible"] = 81
+                result["next_offset"] = None if offset else 80
+                result["controls"] = (
+                    [
+                        control(
+                            "button",
+                            "Go",
+                            actions=["click"],
+                            focused=bool(self.gui.sent),
+                            ref="a" * 32 if self.gui.sent else "e" * 32,
+                        )
+                    ]
+                    if offset
+                    else [control("label", str(i)) for i in range(80)]
+                )
+            return result
+
+        self.gui.call = page
+        state = self.advance(
+            self.begin(), dict(op="observe", offset=80, app="editor", plan=["Page two"])
+        )
+        failed = self.advance(state, dict(op="press", target="Go", app="editor", timeout_ms=100))
+        self.assertEqual(failed["state"], "stopped")
+        self.assertTrue(failed["maybe_submitted"])
+        self.assertFalse(failed["steps"][0]["observed_change"])
+        self.assertEqual(set(offsets[1:]), {80})
+        self.assertEqual(self.gui.sent, 1)
+
+    def test_delay_waits_for_the_specific_condition_without_second_submit(self):
+        base = self.gui.call
+        samples = []
+
+        def response(req):
+            if req["command"] == "observe" and self.gui.sent:
+                samples.append(True)
+                self.gui.text = "Ready" if len(samples) >= 4 else "Loading"
+            return base(req)
+
+        self.gui.call = response
+        until = dict(source="field", field="c0", equals="Ready")
+        with patch("bridge.planner.time.sleep"):
+            state = self.begin(checks=[dict(until, app="editor")])
+            state = self.advance(
+                state, dict(op="press", app="editor", target="Go", plan=["Load"], until=until)
+            )
+            self.assertEqual(len(samples), 4)
+            done = self.advance(state, self.finish)
+        self.assertTrue(done["steps"][0]["condition_met"])
+        self.assertEqual((done["state"], self.gui.sent), ("complete", 1))
+
+    def test_wait_only_and_no_assumed_absence_from_a_page(self):
+        present = dict(source="control", name="Go", enabled=True)
+        s = self.begin(checks=[dict(app="editor", **present)])
+        s = self.advance(
+            s, dict(op="wait", app="editor", plan=["Check availability"], until=present)
+        )
+        self.assertEqual(self.advance(s, self.finish)["state"], "complete")
+        self.gui.state["next_offset"] = 80
+        s = self.begin()
+        until = dict(source="control", name="Missing", present=False)
+        s = self.advance(
+            s, dict(op="wait", app="editor", plan=["Check"], timeout_ms=100, until=until)
+        )
+        self.assertIn("timeout", s["context"]["rejection"])
+        self.assertFalse(self.gui.sent)
+
+    def test_bad_checks_and_cross_app_read_scopes(self):
+        for condition in (
+            dict(source="control", enabled=True),
+            dict(source="ocr", equals="X"),
+            dict(source="document", equals="17", contains="7"),
+            dict(source="export", equals="17"),
+            dict(source="document", regex=".*"),
+            dict(source="field", checked=False, name="A"),
+            dict(source="document", equals_field=dict(app="missing", name="Amount")),
+            dict(source="window", contains_field=dict(app="editor", name="Amount")),
+        ):
+            with self.subTest(condition=condition), self.assertRaises(Refused):
+                self.begin(checks=[dict(app="editor", **condition)])
+        with self.assertRaises(Refused):
+            self.begin(
+                scope=[dict(session=self.sid)],
+                checks=[dict(app="editor", source="document", equals="X")],
+            )
+        self.assertFalse(self.gui.sent)
+
+    def test_csv_and_numeric_criteria(self):
+        for doc, op, expected in (
+            ("id,status\n1,ready\n2,blocked\n", dict(csv_rows=2), True),
+            (
+                "id,status\n1,ready\n2,blocked\n",
+                dict(csv_count=dict(column="status", value="ready", count=1)),
+                True,
+            ),
+            (
+                "id,status\n1,ready\n2,blocked\n",
+                dict(csv_count=dict(column="status", value="ready", count=2)),
+                False,
+            ),
+            ("id,id\n1,ready\n", dict(csv_rows=1), False),
+            ("id,status\n1,ready,oops\n", dict(csv_rows=1), False),
+            ("库存117件 −17 17.5", dict(contains="17"), False),
+            ("库存17件", dict(contains="17"), True),
+        ):
+            with self.subTest(doc=doc, op=op):
+                self.gui.text = doc
+                s = self.begin(checks=[dict(app="editor", source="document", **op)])
+                result = self.advance(s, dict(self.finish, plan=["Validate"]))
+                self.assertEqual(result["state"] == "complete", expected)
+                self.call("winback_stop", {})
+
+    def test_same_app_two_roles_and_immutable_grant_alias(self):
+        sid = self.call("winback_open", dict(app="editor", alongside=True))["observation"][
+            "session"
+        ]
+        self.workers[1].text = "17"
+        with self.assertRaises(Refused):
+            self.begin(scope=[self.scope, dict(session=self.sid, alias="original")])
+        with self.assertRaises(Refused):
+            self.begin(scope=[self.scope, dict(session=sid, alias="second")])
+        arg = dict(
+            scope=[self.scope, dict(session=sid, read=True, alias="original")],
+            checks=[
+                dict(app="editor", source="document", equals_field=dict(app="original", field="c0"))
+            ],
+        )
+        s = self.begin(**arg)
+        self.assertEqual(set(s["context"]["observations"]), {"original", "editor"})
+        s = self.advance(s, self.write | dict(text="17"))
+        self.assertEqual(self.advance(s, self.finish)["state"], "complete")
+        self.assertEqual([w.sent for w in self.workers], [1, 0])
+
+    def test_requested_long_field_and_changes_between_pages(self):
+        self.gui.state["controls"] = [
+            control("text", str(i), actions=["read"], ref=str(i) * 32) for i in range(8)
+        ]
+        self.gui.text = "A" * 10000 + "尾"
+        s = self.begin(scope=[dict(session=self.sid, read=True)])
+        fields = s["context"]["observations"]["editor"]["items"]
+        self.assertEqual(len(fields[0]["text"]), 10000)
+        self.assertNotIn("text", fields[7])
+        s = self.advance(s, dict(op="observe", plan=["Read"], field="c7", app="editor"))
+        s = self.advance(s, dict(op="observe", field="c7", text_offset=10000, app="editor"))
+        self.assertEqual(s["context"]["observations"]["editor"]["items"][7]["text"], "尾")
+        self.gui.text = "A" * 10000 + "异"
+        s = self.advance(s, dict(op="observe", field="c7", text_offset=10000, app="editor"))
+        self.assertIn("changed", s["context"]["rejection"])
+
+    def test_progress_and_stop_retain_evidence(self):
+        def sample(prompt, context):
+            progress = self.call("winback_status", {})
+            self.assertTrue(progress["busy"])
+            self.assertNotIn(self.sid, str(progress))
+            self.assertEqual(progress["active_goal"]["actions"], 0)
+            self.call("winback_stop", {})
+            return json.dumps(self.write)
+
+        stopped = self.call("winback_goal", self.goal(mode="sampling"), sample)
+        self.assertEqual(stopped["task"]["state"], "stopped")
+        self.advance(self.begin(), self.write)
+        result = self.call("winback_stop", {})
+        self.assertEqual(result["task"]["actions"], 1)
+        self.assertTrue(result["task"]["steps"][0]["verified"])
+        self.assertIsNone(self.service.pending)
+
+    def test_stop_when_idle_can_be_serialized_more_than_once(self):
+        for _ in range(2):
+            result = response(self.call("winback_stop", {}))
+            self.assertFalse(result.isError)
+            self.assertTrue(result.structuredContent["stop_requested"])
+            self.assertNotIn("task", result.structuredContent)
+        self.assertEqual(self.gui.sent, 0)

@@ -20,6 +20,10 @@ class Refused(Exception):
         super().__init__(reason)
 
 
+class InspectionInterrupted(Refused):
+    """Discard this incomplete read. A new observation may have different refs."""
+
+
 def aliases(items):
     approved = {}
     for item in items:
@@ -178,18 +182,59 @@ class Windows:
     platform = "windows"
     exe = ROOT / "windows" / "bin" / "WinBack.exe"
 
+    def __init__(
+        self,
+        root=None,
+        *,
+        grants=None,
+        visual=(),
+        shortcuts=(),
+        exports=(),
+        limit=4,
+        agents=(),
+        commands=None,
+    ):
+        from .windows_live import Panels
+
+        self.agents = set(agents)
+        self.live = Panels(
+            self,
+            root or Path.home() / "WinBack" / "runs",
+            grants or {},
+            visual,
+            shortcuts,
+            exports,
+            limit,
+            commands or {},
+        )
+        if not self.agents.issubset(self.live.grants):
+            raise ValueError("--agent-app needs a matching --allow-app registration")
+
     def status(self):
+        if self.live.grants:
+            return dict(
+                installed=self.exe.is_file(),
+                scope="locally approved panel slots only; no foreground input",
+                interactive=self.live.status(),
+                agent_apps=sorted(self.agents),
+            )
         return dict(installed=self.exe.is_file(), scope="locally authorized panel target only")
 
     def _native(self, *args):
-        writing = args[0] == "run"
+        scoped = args[:1] == ("--slot",) and args[2:3] == ("scope",)
+        writing = args[0] == "run" or scoped and args[5:6] == ("run",)
         if not self.exe.is_file():
             raise Refused("build the Windows adapter with windows/Start.cmd and authorize a window")
         try:
+            options = dict(stdin=subprocess.DEVNULL)
+            if scoped and writing and args[6:7] == ("set",):
+                # Avoid exposing document contents in the Windows process list.
+                options = dict(input=args[-1].encode("utf-8"))
+                args = (*args[:-1], "--stdin-value")
             p = subprocess.run(
                 [str(self.exe), *args],
                 cwd=self.exe.parent,
-                stdin=subprocess.DEVNULL,
+                **options,
                 capture_output=True,
                 timeout=38,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
@@ -206,7 +251,9 @@ class Windows:
             )
         return reply
 
-    def probe(self, label=None):
+    def probe(self, label=None, app=None):
+        if self.live.grants:
+            return self.live.probe(app, label)
         data = self._native("probe")
         if data.get("strictBackground") is not True or data.get("session") not in ("main", "child"):
             raise Refused("rebuild the strict Windows adapter before use")
@@ -228,13 +275,15 @@ class Windows:
             raise Refused("panel grant or focus policy does not permit an action")
         if session != probe["session"]:
             raise Refused("session changed")
-        if route in ("child-ocr", "child-image"):
+        if route in ("child-ocr", "child-image", "child-drag"):
             if session != "child" or not probe.get("canClick"):
                 raise Refused("coordinate input needs a separately authorized child session")
         elif route not in ("uia", "ocr-uia"):
             raise Refused("unapproved action method")
 
     def prepare(self, job):
+        if self.live.grants:
+            return self.live.prepare(job)
         info = self.probe()
         op, target = job["op"], job["target"]
         if op not in ("click", "set", "select", "toggle", "point") or ("text" in job) != (
@@ -254,6 +303,8 @@ class Windows:
         return plan, (args, plan["route"], plan["session"])
 
     def execute(self, payload):
+        if self.live.grants:
+            return self.live.execute(payload)
         args, route, session = payload
         self._check(self.probe(), route, session)
         result = self._native(*args)

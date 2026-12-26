@@ -2,20 +2,24 @@
 
 让 AI 在后台操作桌面软件，同时保留用户的前台输入。Windows 和 Linux 使用同一个本机 MCP 服务。支持窗口控件操作和独立显示会话，无需虚拟机。
 
+**跨软件任务**　两端都支持多会话、多窗口、受限弹窗、逐步规划、等待和验收条件。可在开始时指定必须读到的数字、文档内容或 CSV 状态。没有验收依据的写入会标为 `needs_review`。先看 [Windows 面板配置](windows/TASKS.md)、[Linux 会话配置](INTERACTIVE.md)和[本轮测试结果](tests/P0.md)。
+
+在本轮八次 Linux 隔离桌面测试中，MCP 客户端运行期间共记录 10,125 次前台按键，前台两款编辑器还完成 30 次计划切换和中文粘贴。逐字节核对一致，未观察到意外失焦或移鼠。Windows 的前台干扰和应用兼容性仍需真机验证。
+
 | 我想做什么 | 入口 | 目前的验证范围 |
 | --- | --- | --- |
-| 让 AI 在多个应用和窗口间完成任务 | [任务规划与弹窗授权](TASKS.md) · [四轮 AI 实测](tests/TASKS.md) | Linux 上完成两种报价、库存纠错与发货清单、跨窗口编写指南。五款 GUI、50 个动作，前台 7,061 次并发按键均与预期一致 |
+| 让 AI 在多个应用和窗口间完成任务 | [规划、弹窗和验收](TASKS.md) · [本轮回归](tests/P0.md) · [初版四轮 AI 实测](tests/TASKS.md) | Linux 上完成报价、库存纠错与发货清单、跨窗口编写指南。增加延迟结果、错误数量、只读查询和往返切换回归 |
 | 让 AI 连续操作新软件 | [Linux 通用会话](INTERACTIVE.md) · [五款软件联测](tests/GENERAL.md) | 实时探测控件，自动选择 AT-SPI、控件位置或 OCR，支持私有画面点击和拖动 |
 | 让 AI 调用 WinBack | [MCP 安装、配置与工具说明](MCP.md) · [端到端联测](tests/README.md) | 官方 SDK 客户端与本机 stdio 服务在 Linux 实测，Codex CLI 在临时配置中验证注册 |
-| 授权并操作 Windows 桌面窗口 | [Windows 使用说明](windows/README.md) · [本机 AI 接入](windows/LOCAL_AI.md) | C# 交叉编译、153 项模拟逻辑检查和 8 项 OCR 匹配检查。需继续验证 Windows 真机 |
+| 授权并操作 Windows 桌面窗口 | [Windows 使用说明](windows/README.md) · [多应用任务](windows/TASKS.md) · [单窗口命令](windows/LOCAL_AI.md) | .NET Framework 4.8 交叉编译、模拟 Win32 和 UIA、Python 与 C# 联测。Windows 10/11 真机验收仍待进行 |
 | 在 Linux 上自动编辑、计算、管理文件、绘图 | [Linux 使用说明](linux/README.md) · [JSON 示例](linux/examples) | 已在 Debian 13 和 4 个真实应用中执行预设任务 |
 | 查看后台操作期间的前台输入 | [实测记录](linux/evidence) · [离线报告](linux/report.html) | 3 轮并发和 2 轮空闲对照。下载仓库后在浏览器打开 HTML 即可 |
 | 对比已有方案 | [同类项目和适用范围](RELATED.md) | 包括已打开的窗口、隔离桌面和已登录的 Chrome |
 
 ## 后台操作流程
 
-1. **探测**　Linux 用 `winback_open` 打开已登记的应用，用 `winback_windows` 查窗口归属，用 `winback_observe` 查看当前控件。旧任务和只读诊断可用 `winback_probe`。Windows 只检查面板授权的目标。
-2. **规划**　单步操作用 `winback_plan` 取得一次性票据。Linux 还可以授权 `winback_goal`，由 MCP 客户端的模型根据每一步的新观察选择下一步。支持 MCP Sampling 和客户端逐轮决策。
+1. **探测**　`winback_open` 在 Linux 新开私有实例，在 Windows 绑定已经由用户授权的面板。用 `winback_windows` 查窗口归属，`winback_observe` 查看当前控件，`winback_probe` 检查能力。
+2. **规划**　单步操作用 `winback_plan` 取得一次性票据。多步任务用 `winback_goal` 指定应用、目标和验收条件，由 MCP 客户端的模型根据最新观察选择下一步。支持 MCP Sampling 和客户端逐轮决策。
 3. **执行与核验**　`winback_execute` 提交前复核目标。自动任务同样逐步计划、执行、读回，遇到未知弹窗或结果不明时停止。`winback_cancel` 可丢弃单步票据，`winback_stop` 可停止后续规划。
 
 实测用真实应用和独立的前台 Mousepad 模拟持续打字、移动指针及粘贴。可查看[报价单](tests/evidence/agent-quote/jobs/quote.md)、[小额报价单](tests/evidence/agent-quote-small/jobs/quote.md)、[纠正后的库存表](tests/evidence/agent-dispatch/jobs/corrected.csv)、[发货清单](tests/evidence/agent-dispatch/jobs/dispatch.md)和[设置指南](tests/evidence/agent-guide/jobs/guide.md)。数据均为测试样例。

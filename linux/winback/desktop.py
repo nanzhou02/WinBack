@@ -17,6 +17,10 @@ class Stop(RuntimeError):
     """A target or precondition is not safe to use."""
 
 
+class FocusChanged(Stop):
+    """The current X client lost focus while a window transition was in progress."""
+
+
 def require(condition, message):
     if not condition:
         raise Stop(message)
@@ -237,8 +241,8 @@ class Window:
             and self.w.get_attributes().map_state == X.IsViewable,
             "window no longer authorized or mapped",
         )
-        if foreground:
-            require(self.is_active(), "another window owns focus, refusing XTEST")
+        if foreground and not self.is_active():
+            raise FocusChanged("another window owns focus, refusing XTEST")
 
     def input_guard(self):
         require(not self.desk.read_only, "probe cannot send input")

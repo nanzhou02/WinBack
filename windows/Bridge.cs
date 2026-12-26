@@ -43,9 +43,21 @@ internal static class Bridge
         public Guid main { get; set; }
         public bool act { get; set; }
         public bool see { get; set; }
+        public bool dialogs { get; set; }
+        public bool titles { get; set; }
+        public bool windows { get; set; }
         public Request() {}
     }
     static bool Allowed(string[] args) {
+        if(args!=null && args.Length>=4 && args.Length<=8 && args[0]=="scope") {
+            for(int i=0;i<args.Length;i++)
+                if(args[i]==null || args[i].Length>(i==7 && args[3]=="run" && args[4]=="set" ? 10000 : 1024))
+                    return false;
+            switch(args[3]) {
+                case "windows": case "scan": case "read": case "image": case "auto": case "run":return true;
+                default:return false;
+            }
+        }
         if (args==null || args.Length<1 || args.Length>5) return false;
         foreach(string s in args) if(s==null || s.Length>1024) return false;
         switch(args[0]) {
@@ -65,7 +77,8 @@ internal static class Bridge
             Verify(GetNamedPipeServerProcessId(pipe.SafePipeHandle,out peer) &&
                 SessionGuard.SameExecutable(peer,child,"Panel.exe"),"子面板身份不匹配，已停止。");
             var req=new Request { args=args,program=SessionGuard.ProgramPath(parent.Pid),
-                main=parent.Id,act=parent.CanAct,see=parent.CanSee };
+                main=parent.Id,act=parent.CanAct,see=parent.CanSee,
+                windows=parent.FollowWindows,dialogs=parent.FollowDialogs,titles=parent.FollowTitle };
             Write(pipe,new JavaScriptSerializer().Serialize(req));
             while (true) {
                 string msg=Read(pipe,MaxBody);
@@ -121,7 +134,7 @@ internal static class Bridge
                         lock (executeLock) {
                             var codec=new JavaScriptSerializer();
                             try {
-                                var req=codec.Deserialize<Request>(Read(pipe,24576));
+                                var req=codec.Deserialize<Request>(Read(pipe,81920));
                                 var target=Grant.Current();
                                 Verify(Valid(id) && target!=null && target.Id==id && req!=null && Allowed(req.args) &&
                                     req.main!=Guid.Empty && String.Equals(req.program,SessionGuard.ProgramPath(target.Pid),

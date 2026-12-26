@@ -25,6 +25,7 @@ def string(limit):
 
 def tools(backend):
     linux = backend.platform == "linux"
+    live = bool(backend.live.grants)
     ticket = obj({"ticket": {"type": "string", "pattern": "^[A-Za-z0-9_-]{32}$"}}, ["ticket"])
     fields = {"label": string(160)}
     if linux:
@@ -57,6 +58,13 @@ def tools(backend):
             "multiply + a,b (MATE), folder + name (Thunar), rectangle + end (Inkscape). "
             "Execution reopens a new private instance and checks the live controls."
         )
+    elif live:
+        fields["app"] = {"type": "string", "enum": sorted(backend.live.grants)}
+        plan = obj(
+            dict(op=dict(type="string", enum=[]), text=dict(type="string", maxLength=10000)),
+            ["session", "op"],
+        )
+        plan_doc = "Only authorized Windows UI Automation controls and locally enabled routes."
     else:
         plan = obj(
             {
@@ -81,7 +89,7 @@ def tools(backend):
         "winback_probe": (
             "Inspect a new private application instance on Linux or the locally authorized window on Windows. "
             "Optional exact label. Returns actual capabilities and constraints. No clicks or typing.",
-            obj(fields, ["app"] if linux else []),
+            obj(fields, ["app"] if linux or live else []),
         ),
         "winback_plan": (plan_doc + " Replaces any pending plan. No target action yet.", plan),
         "winback_execute": (
@@ -94,7 +102,7 @@ def tools(backend):
             ticket,
         ),
     }
-    if not linux:
+    if not linux and not live:
         specs["winback_observe"] = (
             "Read authorized Windows controls or one value (read requires key). "
             "vision performs local OCR; preview saves a local PNG. Use only with permission.",
@@ -106,7 +114,7 @@ def tools(backend):
                 ["view"],
             ),
         )
-    elif backend.live.grants:
+    elif live:
         if backend.agents:
             from .planner import TOOLS
 
@@ -119,13 +127,18 @@ def tools(backend):
             "alongside": {"type": "boolean"},
         }
         specs["winback_open"] = (
-            "Launch one locally approved GUI in a new private desktop. Returns observation "
+            (
+                "Launch one locally approved GUI in a new private desktop. "
+                if linux
+                else "Bind a locally selected Windows panel slot without starting or activating the software. "
+            )
+            + "Returns observation "
             "and session for a multi-step task. Set alongside=true to keep other sessions open.",
             obj(apps, ["app"]),
         )
         specs["winback_windows"] = (
             "List same-process windows, owner relationships, active_ref and blocking dialogs "
-            "on this session's private desktop. Window references cannot be shared across sessions.",
+            "in this session. Window references cannot be shared across sessions.",
             obj(session, ["session"]),
         )
         specs["winback_observe"] = (
@@ -143,7 +156,11 @@ def tools(backend):
             ),
         )
         specs["winback_close"] = (
-            "Discard the private session and any pending plan. Unsaved work will be lost.",
+            (
+                "Discard the private session and any pending plan. Unsaved work will be lost."
+                if linux
+                else "Unbind this session and discard its plan. The user's application stays open."
+            ),
             obj(session, ["session"]),
         )
         props = plan["properties"]
@@ -151,10 +168,11 @@ def tools(backend):
         props["op"]["enum"].extend(["click", "set", "toggle", "select", "switch"])
         props.update(**session, ref=token, target=string(160), window_ref=token, destination=token)
         if backend.live.shortcuts:
-            props["op"]["enum"].extend(["command", "type"])
+            props["op"]["enum"].extend(["command", "type"] if linux else ["command"])
             props["command"] = {
                 "type": "string",
-                "enum": ["save_as", "new_window", "find", "replace", "cancel"],
+                "enum": (["save_as"] if linux else [])
+                + ["new_window", "find", "replace", "cancel"],
             }
         if backend.live.exports:
             props["op"]["enum"].append("collect")
@@ -184,6 +202,14 @@ def tools(backend):
             "Review, then execute once. For legacy recipes omit session. " + plan_doc,
             plan,
         )
+        if not linux:
+            specs["winback_plan"] = (
+                "One approved session action. Use window_ref, op and ref or exact target (label or "
+                "#AutomationId). Only set takes text. Switch selects a logical destination without "
+                "activation. Commands use locally mapped UIA buttons. Collect copies a verified "
+                "document to a new file. Point and drag require a current child preview. No foreground keys.",
+                plan,
+            )
     return specs
 
 
@@ -207,6 +233,16 @@ class Service:
         if stopping and current:
             current.cancelled.set()
         if not self.lock.acquire(blocking=False):
+            if name == "winback_status" and arguments == {} and current:
+                # Do not run probes or touch the worker while a model or a UI provider
+                # is blocking. Return only scalar progress from the in-flight task.
+                return dict(
+                    platform=self.backend.platform,
+                    active_goal=self._progress(current),
+                    busy=True,
+                    policy="strict_background",
+                    foreground_fallback=False,
+                )
             if stopping and current:
                 return dict(
                     stop_requested=True, policy="strict_background", foreground_fallback=False
@@ -240,9 +276,11 @@ class Service:
         from .planner import Task
 
         if name == "winback_stop":
-            self.task = None
+            current, self.task = self.task, None
             self.pending = None
-            return dict(stop_requested=True)
+            if current is None:
+                return dict(stop_requested=True)
+            return dict(stop_requested=True, task=current.stop("planning cancelled"))
         if name == "winback_goal":
             if self.task:
                 raise Refused("a task is already active")
@@ -273,16 +311,22 @@ class Service:
                 self.task = None
         return dict(task=state)
 
+    @staticmethod
+    def _progress(task):
+        return dict(
+            mode=task.mode,
+            state=task.state,
+            turns=len(task.choices),
+            actions=len(task.events),
+            maybe_submitted=task.uncertain,
+            remaining_seconds=max(0, int(task.deadline - time.monotonic())),
+        )
+
     def _dispatch(self, name, args):
         if name == "winback_status":
             status = dict(platform=self.backend.platform, **self.backend.status())
             if self.task:
-                status["active_goal"] = dict(
-                    mode=self.task.mode,
-                    state=self.task.state,
-                    turns=len(self.task.choices),
-                    actions=len(self.task.events),
-                )
+                status["active_goal"] = self._progress(self.task)
             return status
         if name == "winback_probe":
             return {"probe": self.backend.probe(**args)}
@@ -295,7 +339,7 @@ class Service:
             self.pending = None
             return closed
         if name == "winback_observe":
-            if self.backend.platform == "linux":
+            if self.backend.platform == "linux" or self.backend.live.grants:
                 return {"observation": self.backend.live.observe(**args)}
             return {"observation": self.backend.observe(**args)}
         if name == "winback_plan":

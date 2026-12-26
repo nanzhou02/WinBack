@@ -12,7 +12,7 @@ from Xlib import X, error
 from Xlib.protocol.event import ClientMessage
 
 from . import controls
-from .desktop import Stop, Window, require, wait_for, xid
+from .desktop import FocusChanged, Stop, Window, require, wait_for, xid
 from .live import Live, matching
 
 # These accelerators are local owner opt-ins, never arbitrary input sequences.
@@ -27,8 +27,8 @@ DOCUMENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}\.(?:txt|csv|tsv|md|json)"
 MAX_DOCUMENT = 256 * 1024
 
 
-def collect(out, filename, expected):
-    """Preserve a newly saved document only if it matches the caller's expected bytes."""
+def saved_document(filename, expected):
+    """Read only. A missing or not-yet-complete document is not a verified export."""
     require(
         DOCUMENT.fullmatch(filename) and re.fullmatch(r"[0-9a-f]{64}", expected),
         "invalid export name or digest",
@@ -41,15 +41,25 @@ def collect(out, filename, expected):
                 stat.S_ISREG(info.st_mode)
                 and info.st_nlink == 1
                 and info.st_uid == os.getuid()
-                and 0 < info.st_size <= MAX_DOCUMENT,
+                and info.st_size <= MAX_DOCUMENT,
                 "expected a new private text file",
             )
             body = f.read(MAX_DOCUMENT + 1)
-        require(
-            len(body) == info.st_size and hashlib.sha256(body).hexdigest() == expected,
-            "saved file differs from expected UTF-8 text",
-        )
+        if not body or len(body) != info.st_size or hashlib.sha256(body).hexdigest() != expected:
+            return None
         body.decode("utf-8")
+        return body
+    except FileNotFoundError:
+        return None
+    except (OSError, UnicodeError) as exc:
+        raise Stop("unable to verify saved document") from exc
+
+
+def collect(out, filename, expected):
+    """Preserve a newly saved document only if it matches the caller's expected bytes."""
+    body = saved_document(filename, expected)
+    require(body is not None, "saved file differs from expected UTF-8 text")
+    try:
         with (out / filename).open("xb") as dest:
             dest.write(body)
     except (OSError, UnicodeError) as exc:
@@ -292,6 +302,15 @@ class Windows:
         current = info["active_ref"]
         if command == "windows":
             return info
+        if command == "saved":
+            require(
+                request.get("export") is True
+                and current == request.get("window_ref")
+                and not records[active]["dialog"],
+                "unexpected window during export verification",
+            )
+            body = saved_document(request.get("filename", ""), request.get("sha256", ""))
+            return dict(ready=body is not None)
         if command == "destination":
             name = request.get("filename", "")
             require(
@@ -353,9 +372,28 @@ class Windows:
             else:
                 result = self._delegate(request)
             return dict(result, window_ref=current)
-        result = self._delegate(request)
         if command == "observe":
-            result.update(info)
+            # An editor may publish an owned modal between enumeration and
+            # AT-SPI traversal. Only a fresh scan can follow this transition.
+            # Never retry a read by old control ref, a plan, or a submission.
+            for _ in range(3):
+                try:
+                    result = self._delegate(request)
+                except (FocusChanged, error.BadWindow, error.BadDrawable):
+                    result = None
+                except controls.InspectionInterrupted:
+                    # A rebuilding GTK tree can invalidate a node during traversal.
+                    # Don't let a provider disappearing turn into visual access.
+                    self.bridge_seen = self.current.seen_bridge = True
+                    time.sleep(0.09)
+                    result = None
+                fresh, _, _ = self._refresh(True)
+                if result is not None and info == fresh:
+                    return dict(result, **info, window_ref=info["active_ref"])
+                info = fresh
+            raise Stop("window did not settle during observation")
+        result = self._delegate(request)
+        if command == "read":
             result["window_ref"] = current
         return result
 

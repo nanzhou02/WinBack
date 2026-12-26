@@ -104,7 +104,7 @@ internal static partial class WinBack
     }
     sealed class Plan {
         public string route,op,target,state,signature,key,method;
-        public int x,y,w,h;
+        public int x,y,w,h,endX,endY;
         public Row row;
     }
     static Plan FromUI(Row r,string op,string target,string method,string source) {
@@ -114,14 +114,21 @@ internal static partial class WinBack
     }
     static Plan FindPlan(string operation,string label) {
         Check(label.Length<=160 && !String.IsNullOrWhiteSpace(label),"需要长度为 1 至 160 的目标。");
-        Check(operation=="click" || operation=="set" || operation=="select" || operation=="toggle" ||
+        bool drag=operation=="drag" && scoped!=null;
+        Check(operation=="click" || operation=="set" || operation=="select" || operation=="toggle" || drag ||
               operation=="find" || operation=="point","支持 click、set、select、toggle、find、point。");
         string method=operation=="click"?"invoke":operation;
-        bool point=operation=="point", byId=label.StartsWith("#",StringComparison.Ordinal);
+        bool point=operation=="point" || drag, byId=label.StartsWith("#",StringComparison.Ordinal);
+        Check(scoped==null || !scoped.modal || !point,"弹窗不得按坐标操作。");
         if (point) Check(child && g.CanClick,"图像坐标点击仅限显式授权的子会话，请先绑定子窗口。");
         var inv=Scan();
+        Check(scoped==null || (!inv.partial && !inv.password),"含密码或不完整的窗口不得自动操作。");
         Check(!inv.partial || point || operation=="find","控件列表不完整，停止按名称或识别文字操作。");
         if(!point) {
+            if (scoped!=null && label.StartsWith("@",StringComparison.Ordinal)) {
+                var direct=Unique(inv,label.Substring(1));
+                return FromUI(direct,operation,label,method,"uia");
+            }
             var named=inv.rows.Where(r=>byId ? r.id==label.Substring(1) :
                         (r.name.Length<120 && Norm(r.name)==Norm(label))).ToList();
             Check(!byId || label.Length>1,"需要完整的 AutomationId。");
@@ -136,15 +143,20 @@ internal static partial class WinBack
             Check(!byId,"指定 ID 不存在或不支持所需动作。请尝试界面上实际可见的文字。");
             Check(!named.Any(r=>!r.enabled || r.offscreen),"目标已禁用或在可视区外，停止操作。");
         }
+        Check(scoped==null || !scoped.modal,"不在弹窗中使用图像推断。");
         Check(g.CanSee && !inv.password, "控件未命中。需要窗口识别授权，且目标不能含密码控件。");
         using(var image=Capture()) {
-            int x=0,y=0;
+            int x=0,y=0,endX=0,endY=0;
             if(point) {
                 string[] parts=label.Split(',', '@');
-                Check(parts.Length==3 && Int32.TryParse(parts[0],NumberStyles.None,CultureInfo.InvariantCulture,out x)
+                Check(parts.Length==(drag?5:3) && Int32.TryParse(parts[0],NumberStyles.None,CultureInfo.InvariantCulture,out x)
                      && Int32.TryParse(parts[1],NumberStyles.None,CultureInfo.InvariantCulture,out y)
-                     && x>=0 && y>=0 && x<image.Width && y<image.Height && parts[2]==Hash(Encode(image)),
+                     && x>=0 && y>=0 && x<image.Width && y<image.Height && parts[parts.Length-1]==Hash(Encode(image)),
                      "坐标或图像版本不符，请重新 preview，按原图使用 x,y@frame。");
+                if(drag) Check(Int32.TryParse(parts[2],NumberStyles.None,CultureInfo.InvariantCulture,out endX)
+                     && Int32.TryParse(parts[3],NumberStyles.None,CultureInfo.InvariantCulture,out endY)
+                     && endX>=0 && endY>=0 && endX<image.Width && endY<image.Height && (x!=endX || y!=endY),
+                     "拖动终点无效。");
             } else {
                 var found=Matches(Vision.Read(image),label);
                 Check(found.Length==1,found.Length>1?"文字匹配不唯一，已停止。":"未识别到完整目标文字。可按需申请 preview 后人工核对。");
@@ -165,13 +177,20 @@ internal static partial class WinBack
             Check(child && g.CanClick && g.CanSee && g.AllowChild,
                 "需要绑定子会话并单独允许子会话点击。不会在主桌面按坐标点击。");
             Check(Grant.GetForegroundWindow()==new IntPtr(g.Hwnd),"请在子桌面内将目标窗口放在前台。");
-            return new Plan {route=point?"child-image":"child-ocr",op=operation,target=label,
-                x=x,y=y,w=image.Width,h=image.Height,signature=Stamp(image,x,y)};
+            return new Plan {route=drag?"child-drag":point?"child-image":"child-ocr",op=operation,target=label,
+                x=x,y=y,endX=endX,endY=endY,w=image.Width,h=image.Height,signature=point?Hash(Encode(image)):Stamp(image,x,y)};
         }
     }
     static string Ticket(Plan p,long until) {
+        string message=null;
+        if(scoped!=null && scoped.modal) {
+            var dialog=Scan();
+            Check(!dialog.partial && !dialog.password,"弹窗内容无法核实。");
+            message=HashText(dialog.rows.Select(r=>new {r.key,r.enabled,r.offscreen,r.state}).ToArray());
+        }
         return until.ToString(CultureInfo.InvariantCulture)+"-"+HashText(until,g.Id,parentId,Location(),
-            p.route,p.op,p.target,p.key,p.state,p.signature,p.x,p.y,p.w,p.h);
+            p.route,p.op,p.target,p.key,p.state,p.signature,p.x,p.y,p.w,p.h,scoped==null?null:scoped.pin,message,
+            scoped!=null && p.op=="set" && p.row!=null ? Read(p.row) : null);
     }
     static object DemoLayers() {
         DemoOnly();
@@ -212,7 +231,7 @@ internal static partial class WinBack
         if(!go) {
             string ticket=g.CanAct && p.op!="find"?Ticket(p,DateTime.UtcNow.AddSeconds(60).Ticks):null;
             return new {ok=true,session=Location(),app=g.App,title=Clip(g.Title),route=p.route,
-                operation=p.op,target=p.target,control=p.row,x=p.x,y=p.y,width=p.w,height=p.h,
+                operation=p.op,target=p.target,control=p.row,x=p.x,y=p.y,endX=p.endX,endY=p.endY,width=p.w,height=p.h,
                 ticket=ticket,note="仅定位，未执行。操作前请核对账号、窗口和目标。凭据 60 秒有效。"};
         }
         long until;
@@ -224,11 +243,13 @@ internal static partial class WinBack
         } else {
             Check(child && g.CanClick && g.CanSee && g.AllowChild,"只允许子会话内的已授权点击。");
             using(var image=Capture()) {
-                Check(p.w==image.Width && p.h==image.Height && Stamp(image,p.x,p.y)==p.signature,
+                Check(p.w==image.Width && p.h==image.Height &&
+                       (p.route=="child-ocr"?Stamp(image,p.x,p.y):Hash(Encode(image)))==p.signature,
                        "目标图像已变化，已停止。");
             }
             SubmitGuarded(delegate(Action confirm) {
-                ChildClick.Click(g,p.x,p.y,p.w,p.h,confirm);
+                if(p.op=="drag") ChildClick.Drag(g,p.x,p.y,p.endX,p.endY,p.w,p.h,confirm);
+                else ChildClick.Click(g,p.x,p.y,p.w,p.h,confirm);
             });
         }
         return new {ok=true,session=Location(),submitted=true,route=p.route,

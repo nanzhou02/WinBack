@@ -1,0 +1,2297 @@
+[
+  {
+    "request_ns": 12684596906075,
+    "answer_ns": 12684597517922,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*(Untitled)",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*(Untitled)"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "询价 Q-481，单位为人民币元\n物料,数量,单价\n纸盒,16,30\n贴纸,13,20\n商品合计达到 900 元时打九折并免运费，否则原价加运费 42 元。\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": ""
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "set",
+      "app": "numbers",
+      "field": "c36",
+      "text": "16*30+13*20",
+      "plan": [
+        "按询价 Q-481 的物料数量和单价在计算器中核算总额",
+        "核对是否达到 900 元，按相应规则计算实付金额",
+        "生成含折扣和运费的报价单并回读已保存的文件"
+      ]
+    }
+  },
+  {
+    "request_ns": 12686664905116,
+    "answer_ns": 12686665764910,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*(Untitled)",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*(Untitled)"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "询价 Q-481，单位为人民币元\n物料,数量,单价\n纸盒,16,30\n贴纸,13,20\n商品合计达到 900 元时打九折并免运费，否则原价加运费 42 元。\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": "16*30+13*20"
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "press",
+      "app": "numbers",
+      "target": "result"
+    }
+  },
+  {
+    "request_ns": 12690387370791,
+    "answer_ns": 12690388094323,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*(Untitled)",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*(Untitled)"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "询价 Q-481，单位为人民币元\n物料,数量,单价\n纸盒,16,30\n贴纸,13,20\n商品合计达到 900 元时打九折并免运费，否则原价加运费 42 元。\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": "740"
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "set",
+      "app": "numbers",
+      "field": "c36",
+      "text": "740+42",
+      "record": "计算器显示商品合计 740 元，低于 900 元门槛。按原价结算，运费 42 元。",
+      "plan": [
+        "已核实商品合计 740 元，折扣金额为零",
+        "把 42 元运费加入原价，核对最终应付",
+        "在 Mousepad 写入并保存报价单"
+      ]
+    }
+  },
+  {
+    "request_ns": 12693209166126,
+    "answer_ns": 12693211565161,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*(Untitled)",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*(Untitled)"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "询价 Q-481，单位为人民币元\n物料,数量,单价\n纸盒,16,30\n贴纸,13,20\n商品合计达到 900 元时打九折并免运费，否则原价加运费 42 元。\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": "740+42"
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "press",
+      "app": "numbers",
+      "target": "result"
+    }
+  },
+  {
+    "request_ns": 12697037936781,
+    "answer_ns": 12697038588317,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*(Untitled)",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*(Untitled)"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "询价 Q-481，单位为人民币元\n物料,数量,单价\n纸盒,16,30\n贴纸,13,20\n商品合计达到 900 元时打九折并免运费，否则原价加运费 42 元。\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": "782"
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "set",
+      "app": "notes",
+      "field": "c14",
+      "record": "计算器第二次显示应付金额 782 元。",
+      "text": "# 报价单 Q-481\n\n**本单应付人民币 782 元，已含运费 42 元。**\n\n| 物料 | 数量 | 单价（元） | 小计（元） |\n| --- | ---: | ---: | ---: |\n| 纸盒 | 16 | 30 | 480 |\n| 贴纸 | 13 | 20 | 260 |\n\n商品合计 740 元，未达到九折免运费的 900 元门槛，本单按原价结算并另计运费。\n\n| 结算项目 | 金额（元） |\n| --- | ---: |\n| 商品合计 | 740 |\n| 折扣金额 | 0 |\n| 运费 | 42 |\n| **最终应付** | **782** |\n"
+    }
+  },
+  {
+    "request_ns": 12701568920058,
+    "answer_ns": 12701569590491,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*(Untitled)",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*(Untitled)"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "询价 Q-481，单位为人民币元\n物料,数量,单价\n纸盒,16,30\n贴纸,13,20\n商品合计达到 900 元时打九折并免运费，否则原价加运费 42 元。\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": "782"
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": "# 报价单 Q-481\n\n**本单应付人民币 782 元，已含运费 42 元。**\n\n| 物料 | 数量 | 单价（元） | 小计（元） |\n| --- | ---: | ---: | ---: |\n| 纸盒 | 16 | 30 | 480 |\n| 贴纸 | 13 | 20 | 260 |\n\n商品合计 740 元，未达到九折免运费的 900 元门槛，本单按原价结算并另计运费。\n\n| 结算项目 | 金额（元） |\n| --- | ---: |\n| 商品合计 | 740 |\n| 折扣金额 | 0 |\n| 运费 | 42 |\n| **最终应付** | **782** |\n"
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "save",
+      "app": "notes"
+    }
+  },
+  {
+    "request_ns": 12711853995900,
+    "answer_ns": 12711854858628,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*(Untitled)",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*(Untitled)"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "询价 Q-481，单位为人民币元\n物料,数量,单价\n纸盒,16,30\n贴纸,13,20\n商品合计达到 900 元时打九折并免运费，否则原价加运费 42 元。\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": "782"
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "~/quote.md - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "~/quote.md - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": "# 报价单 Q-481\n\n**本单应付人民币 782 元，已含运费 42 元。**\n\n| 物料 | 数量 | 单价（元） | 小计（元） |\n| --- | ---: | ---: | ---: |\n| 纸盒 | 16 | 30 | 480 |\n| 贴纸 | 13 | 20 | 260 |\n\n商品合计 740 元，未达到九折免运费的 900 元门槛，本单按原价结算并另计运费。\n\n| 结算项目 | 金额（元） |\n| --- | ---: |\n| 商品合计 | 740 |\n| 折扣金额 | 0 |\n| 运费 | 42 |\n| **最终应付** | **782** |\n"
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "finish",
+      "summary": "已保存并复核报价单。纸盒与贴纸合计 740 元，未达到 900 元门槛，本单无折扣，另收 42 元运费，应付 782 元。"
+    }
+  }
+]

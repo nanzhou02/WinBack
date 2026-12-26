@@ -99,6 +99,48 @@ def scenario(kind, small_order=False):
     return dict(scenario=kind, goal=goal, seed=seed, scope=scope)
 
 
+def checks_for(spec):
+    """The caller supplies outcome criteria from its own synthetic source.
+    These travel with the goal, outside all model decisions.
+    """
+    draft = dict(app="notes", source="export")
+    if spec["scenario"] == "quote":
+        rows = [row.split(",") for row in spec["seed"].splitlines()[2:4]]
+        subtotal = sum(int(n) * int(price) for _, n, price in rows)
+        total = subtotal * 9 // 10 if subtotal >= 900 else subtotal + 42
+        return [
+            dict(app="source", source="document", equals=spec["seed"]),
+            dict(app="numbers", source="field", role="editbar", equals=str(total)),
+            dict(**draft, contains="Q-481"),
+            dict(**draft, contains_field=dict(app="numbers", role="editbar")),
+            dict(**draft, contains=f"| 商品合计 | {subtotal} |"),
+            dict(**draft, contains=f"| **最终应付** | **{total}** |"),
+        ]
+    if spec["scenario"] == "dispatch":
+        csv = dict(app="source", source="export")
+        correct = spec["seed"].replace(",raedy\n", ",ready\n")
+        units = sum(
+            int(line.split(",")[2]) for line in correct.splitlines() if line.endswith(",ready")
+        )
+        return [
+            dict(**csv, equals=correct),
+            dict(**csv, csv_rows=4),
+            dict(**csv, csv_count=dict(column="status", value="ready", count=3)),
+            dict(app="numbers", source="field", role="editbar", equals=f"{units / 8:g}"),
+            dict(**draft, contains=f"可发货 {units} 件"),
+            dict(**draft, contains=f"最少需要 {(units + 7) // 8} 箱"),
+        ]
+    return [
+        dict(**draft, contains=s)
+        for s in (
+            "OPTION_DND_TEXT",
+            "Allow dragging Text",
+            "Use sticky keys",
+            "Use mouse emulation",
+        )
+    ]
+
+
 def store(path, data):
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
@@ -185,6 +227,7 @@ async def exercise(args):
         )
     else:
         spec = scenario(args.scenario, args.small_order)
+    spec["checks"] = checks_for(spec)
     store(out / "scenario.json", spec)
     host = SamplingHost(out, replay, spec)
     env = {
@@ -284,7 +327,16 @@ async def exercise(args):
         print("ready", list(ids), flush=True)
         scope = [dict(session=ids[k], **v) for k, v in spec["scope"].items()]
         task = (
-            await call("goal", dict(goal=spec["goal"], scope=scope, mode=args.mode, max_turns=28))
+            await call(
+                "goal",
+                dict(
+                    goal=spec["goal"],
+                    scope=scope,
+                    mode=args.mode,
+                    max_turns=28,
+                    checks=spec["checks"],
+                ),
+            )
         )["task"]
         if args.mode == "client":
             while task["state"] == "waiting":
@@ -303,6 +355,24 @@ async def exercise(args):
             item["file"] = path.name
         store(out / "client.json", results)
         print(task["state"], task["summary"], task["actions"], flush=True)
+        if task["state"] != "complete":
+            # Read-only diagnostics only, even after a timeout. Never retry a submission.
+            for alias, sid in ids.items():
+                try:
+                    windows = (await call("windows", dict(session=sid)))["inventory"]["windows"]
+                    print(
+                        alias,
+                        [
+                            {k: w[k] for k in ("title", "active", "dialog", "modal")}
+                            for w in windows
+                        ],
+                        flush=True,
+                    )
+                    if spec["scope"][alias].get("export"):
+                        page = (await call("observe", dict(session=sid)))["observation"]
+                        print(alias, "observed", page["title"], page["visible"], flush=True)
+                except RuntimeError as exc:
+                    print(str(exc)[:240], flush=True)
         check(task["state"] == "complete" and not task["maybe_submitted"], "incomplete task")
         for alias, sid in ids.items():
             snap = (await call("observe", dict(session=sid, visual=True), alias + ".png"))[

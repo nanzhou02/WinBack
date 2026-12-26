@@ -29,13 +29,18 @@ internal static partial class WinBack
     static void Check(bool condition, string message) {
         if (!condition) throw new InvalidOperationException(message);
     }
-    static void CheckGrant(bool write) {
+    static void CheckGrant(bool write,bool after=false) {
         Grant live = Grant.Current();
         Check(live != null && live.Id == g.Id, "窗口、标题或授权已变化。请在面板中重新选择，再扫描。");
         if (child) Check(SessionGuard.IsChild() && live.AllowChild,"子会话已断开或未授权。");
         else Check(SessionGuard.Here>0 && SessionGuard.Here==SessionGuard.ConsoleId &&
             SessionGuard.Active(SessionGuard.Here),"主桌面会话不可用，已停止。");
         Check(!write || (g.CanAct && live.CanAct), "当前仅有读取权限。操作需要在面板中单独授权。");
+        if (scoped!=null) {
+            CheckScope(live,after);
+            if(write) RequireWriteFocus();
+            return;
+        }
         IntPtr h = new IntPtr(g.Hwnd);
         Check(!Grant.IsIconic(h), "请将目标窗口从最小化恢复，再切回其他应用。");
         Check(Grant.IsWindowEnabled(h), "目标窗口不可用，可能存在弹窗。请手动检查。");
@@ -52,7 +57,7 @@ internal static partial class WinBack
     sealed class Row
     {
         public string key, type, id, name;
-        public bool enabled, offscreen;
+        public bool enabled, offscreen, multiline;
         public List<string> actions = new List<string>();
         public string state;
         [ScriptIgnore] public AutomationElement element;
@@ -70,10 +75,14 @@ internal static partial class WinBack
         var row = new Row {key=aggregate ? null : MakeKey(g.Id,element.GetRuntimeId(),type,id,name), name=Clip(name),
             id=Clip(id), type=type, element=element, enabled=c.IsEnabled, offscreen=c.IsOffscreen};
         if (type=="Edit" || type=="ComboBox" || type=="Document") {
+            row.multiline=type=="Document" || (scoped!=null && type=="Edit" &&
+                Grant.Multiline(c.NativeWindowHandle));
             var value = Pattern<ValuePattern>(element,ValuePattern.Pattern);
             if (value != null) {
                 row.actions.Add("read");
-                if (type!="Document" && !value.Current.IsReadOnly) row.actions.Add("set");
+                if ((type!="Document" || scoped!=null) && !value.Current.IsReadOnly) row.actions.Add("set");
+            } else if (scoped!=null && Pattern<TextPattern>(element,TextPattern.Pattern)!=null) {
+                row.actions.Add("read");
             }
         }
         if (type=="Button" || type=="Hyperlink" || type=="MenuItem" || type=="SplitButton") {
@@ -96,10 +105,11 @@ internal static partial class WinBack
         public bool partial, password;
         readonly TreeWalker walker = TreeWalker.ControlViewWalker;
         public void Walk(AutomationElement parent, int depth, bool aggregate) {
-            if (depth > 22 || visited>=MaxNodes) { partial=true; return; }
+            int limit=scoped==null ? MaxNodes : 4096;
+            if (depth > 22 || visited>=limit) { partial=true; return; }
             var node=walker.GetFirstChild(parent);
             while (node!=null) {
-                if (visited>=MaxNodes) { partial=true; return; }
+                if (visited>=limit) { partial=true; return; }
                 visited++;
                 try {
                     if(node.Current.IsPassword) { password=true; skipped++; }
@@ -138,9 +148,19 @@ internal static partial class WinBack
         CheckGrant(false);
         Check(r.actions.Contains("read"),"该控件不支持值读取，请查看 scan 中的 name。");
         var p = Pattern<ValuePattern>(r.element,ValuePattern.Pattern);
-        Check(p!=null && !r.element.Current.IsPassword,"无法读取。");
-        string value = p.Current.Value ?? "";
+        Check(!r.element.Current.IsPassword,"无法读取。");
+        string value;
+        if (p!=null) value=p.Current.Value ?? "";
+        else {
+            var text=Pattern<TextPattern>(r.element,TextPattern.Pattern);
+            Check(scoped!=null && text!=null,"无法读取。");
+            value=text.DocumentRange.GetText(65537);
+        }
         CheckGrant(false);
+        if(scoped!=null) {
+            Check(value!=null && value.Length<=65536,"文本过长，无法完整核对。");
+            return value.Replace("\r\n","\n");
+        }
         return value.Length<=1024 ? value : value.Substring(0,Char.IsHighSurrogate(value[1023]) ? 1023 : 1024)+"…";
     }
     static void Act(Row source,string op,string text) {
@@ -152,14 +172,17 @@ internal static partial class WinBack
         Action send;
         switch(op) {
             case "set":
-                Check(text!=null && text.Length<=1024 && !text.Contains("\n") && !text.Contains("\r"), "仅支持不超过 1024 个字符的单行非敏感文本。");
+                if(scoped!=null)
+                    Check(text!=null && text.Length<=10000 && !text.Contains("\r") && !text.Contains("\0") &&
+                        !text.Any(ch=>Char.IsControl(ch) && ch!='\n' && ch!='\t'),"只支持有限长度的非敏感文本。");
+                else Check(text!=null && text.Length<=1024 && !text.Contains("\n") && !text.Contains("\r"), "仅支持不超过 1024 个字符的单行非敏感文本。");
                 var v = Pattern<ValuePattern>(e,ValuePattern.Pattern);
                 Check(v!=null && !v.Current.IsReadOnly && !e.Current.IsPassword,"不可写入。");
-                send=delegate { v.SetValue(text); }; break;
+                send=delegate { v.SetValue(scoped==null ? text : text.Replace("\n","\r\n")); }; break;
             case "invoke":
                 var button=Pattern<InvokePattern>(e,InvokePattern.Pattern);
                 Check(button!=null,"按钮不可用。");
-                send=button.Invoke; break;
+                send=delegate {InvokeOwned(button);}; break;
             case "select":
                 var item=Pattern<SelectionItemPattern>(e,SelectionItemPattern.Pattern);
                 Check(item!=null && !item.Current.IsSelected,"选项不可用或已经选中。");
@@ -212,6 +235,8 @@ internal static partial class WinBack
                 return response;
             }
         }
+        if(op=="scope") return ScopedCommand(args);
+        Check(!g.FollowTitle && !g.FollowWindows && !g.FollowDialogs,"扩展窗口授权需通过 MCP 窗口会话使用。");
         if (op=="probe" && args.Length==1) return Probe();
         if (op=="test-layers" && args.Length==1) return DemoLayers();
         if (op=="auto" || op=="run" || op=="vision" || op=="preview") return Route(args);
@@ -241,11 +266,14 @@ internal static partial class WinBack
             g=target;
             g.CanSee &= req.see;
             g.CanAct &= req.act;
+            g.FollowDialogs &= req.dialogs;
+            g.FollowTitle &= req.titles;
+            g.FollowWindows &= req.windows;
             parentId=req.main;
             verifyParent=verify;
-            CheckGrant(false);
+            if(req.args[0]!="scope") CheckGrant(false);
             var answer=Run(req.args);
-            CheckGrant(false);
+            if(req.args[0]!="scope") CheckGrant(false);
             return json.Serialize(answer);
         } catch (Exception ex) {
             if (submitted) Grant.Revoke(target.Id);
@@ -261,9 +289,30 @@ internal static partial class WinBack
             Console.SetOut(new StreamWriter(Console.OpenStandardOutput(),utf8) { AutoFlush=true });
         else Console.OutputEncoding=utf8;
     }
+    internal static string[] Arguments(string[] args) {
+        if (args.Length>0 && args[0]=="--slot") {
+            if (args.Length<3 || !Grant.SelectSlot(args[1])) {
+                throw new InvalidDataException("invalid panel slot");
+            }
+            args=args.Skip(2).ToArray();
+        }
+        if(args.Length==8 && args[0]=="scope" && args[3]=="run" && args[4]=="set" && args[7]=="--stdin-value") {
+            using(var input=new StreamReader(Console.OpenStandardInput(),new UTF8Encoding(false,true),false)) {
+                char[] buffer=new char[10001];
+                int count=input.ReadBlock(buffer,0,buffer.Length);
+                if(count>10000) throw new InvalidDataException();
+                args[7]=new String(buffer,0,count);
+            }
+        }
+        return args;
+    }
     static int Main(string[] args) {
         SessionGuard.InitDpi();
         ConfigureOutput();
+        try {args=Arguments(args);}
+        catch {
+            Console.WriteLine("{\"ok\":false,\"error\":\"invalid panel slot or UTF-8 value\"}"); return 1;
+        }
         if (args.Length==1 && args[0]=="doctor") { CheckPc.Report(); return 0; }
         using (var mutex=new Mutex(false,@"Local\WinBackOneActionV2")) {
             bool acquired;

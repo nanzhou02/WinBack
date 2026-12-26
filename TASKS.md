@@ -1,8 +1,8 @@
-# 让 AI 在 Linux 上跨软件完成任务
+# 让 AI 在 Windows 和 Linux 上跨软件完成任务
 
 用同一个 MCP 连接打开几个本机应用，给出目标和每个应用的权限。客户端的模型拆解目标，每次根据控件、读数和可选的窗口截图选择一个动作。WinBack 复查窗口和权限，选择合适的后台方式，执行后再向模型提供界面变化。模型可以根据新结果修改计划。
 
-[四轮测试及产物](tests/TASKS.md)涵盖不同计价规则、批量纠错、信息提示、同一进程里的两个文档窗口和文本文件导出。应用名称、业务规则和步骤没有写入服务端。Windows 目前沿用[原有面板流程](windows/README.md)。
+Linux 使用新的私有应用实例。Windows 绑定已打开的获授权窗口，详见 [Windows 面板和后台任务](windows/TASKS.md)。两端共用相同的目标、决策、等待、验收及停止接口。真实应用联测见[分项回归](tests/P0.md)和[初版四轮测试及产物](tests/TASKS.md)。
 
 ## 1. 连接应用
 
@@ -36,7 +36,7 @@ codex mcp add winback-tasks -- "$PWD/.venv/bin/python" "$PWD/winback_mcp.py" \
 1. 调用 `winback_status({})` 确认 `interactive.allowed` 与 `agent_apps`。
 2. 调用 `winback_open({"app":"numbers"})`，记下 `observation.session`，对应下文的 `S1`。
 3. 调用 `winback_open({"app":"notes","alongside":true})`，记下第二个会话 `S2`。每个实例有独立的 Xvfb、D-Bus 和临时 HOME，键盘焦点彼此独立。通过模型读回和传递数据，无需系统剪贴板。
-4. 用真会话 ID 替换下面的占位符，向 `winback_goal` 提交一次请求。每个任务里一个别名最多对应一个会话。
+4. 用真会话 ID 替换下面的占位符，向 `winback_goal` 提交一次请求。每个任务角色绑定一个独立会话。同一别名的多个实例可以在 `scope` 中分别指定 `"alias":"original"` 和 `"alias":"copy"`，不能冒用其他已登记的别名。决策和验收都使用任务内角色。
 
 ```json
 {
@@ -46,6 +46,13 @@ codex mcp add winback-tasks -- "$PWD/.venv/bin/python" "$PWD/winback_mcp.py" \
   "scope": [
     {"session":"S1","read":true,"edit":true,"targets":["result"]},
     {"session":"S2","read":true,"edit":true,"export":"quote.md"}
+  ],
+  "checks": [
+    {"app":"numbers","source":"field","role":"editbar","equals":"812"},
+    {"app":"notes","source":"export","contains":"商品合计 770 元"},
+    {"app":"notes","source":"export","contains":"运费 42 元"},
+    {"app":"notes","source":"export","contains":"应付 812 元"},
+    {"app":"notes","source":"export","contains_field":{"app":"numbers","role":"editbar"}}
   ]
 }
 ```
@@ -71,17 +78,47 @@ codex mcp add winback-tasks -- "$PWD/.venv/bin/python" "$PWD/winback_mcp.py" \
 
 | 决策 | 权限与行为 |
 | --- | --- |
-| `observe` | 用 `app` 指定应用，普通窗口可加 `offset` 翻页。`read:true` 才读可编辑字段正文，每页最多读 6 个字段，每个最多 10,000 字符。标题、标签和控件名也可能带有私密内容 |
+| `observe` | 普通窗口用 `offset` 翻页。`read:true` 才读支持的只读和可编辑字段正文，每页自动读取前 6 个。传 `field` 可额外读取当前页指定字段。可按 `next_text_offset` 传 `text_offset` 分段读取，每段最多 10,000 字符，底层读取上限 65,536。标题和控件名仍可能含隐私 |
+| `wait` | 在当前页只读轮询 `until`。默认 5 秒，`timeout_ms` 可指定 100 至 15,000 毫秒。单次底层读取有独立超时 |
 | `observe` 加 `image:true` | 需要 `visual:true, preview:true` 和本机视觉授权。仅将稳定的当前普通窗口作为这一轮额外的图片交给客户端。`image_app` 标明所属应用 |
-| `set` | `edit:true`，传当前 `field` 与整个 `text`，按 AT-SPI 可编辑控件写入后回读 |
-| `type` | 还需本机快捷键授权。只允许向有焦点的空白单行框输入 1 至 64 个小写英文字母、数字、空格或连字符。逐字核对，适用于需要按键事件的查找框 |
-| `press` | `target` 必须是 `targets` 中的精确名称。优先用 AT-SPI，依控件选择选中、切换或点击。授权 `visual:true` 才允许私有指针动作。无无障碍桥时可选当前画面唯一的高置信度 OCR 单词 |
-| `command` | 本机快捷键授权和 `commands` 同时允许。命令限定为 `new_window`、`find`、`replace`，对应 Ctrl+Shift+N、Ctrl+F、Ctrl+H。应用必须支持该键位 |
-| `switch` | `switch:true`，`destination` 取自该应用当前窗口列表中的 `w0`、`w1` 等局部 ID。只切换同一私有实例的普通窗口 |
-| `save` | 只传 `app`。需要 `read:true`、`export` 文件名和本机快捷键、导出授权。每个应用在一个任务中至多成功导出一次 |
-| `finish`、`stop` | 提供 `summary`。完成前重新核对应用，检查规定文件均已导出且没有待处理弹窗。模型仍需核对业务结果 |
+| `set` | `edit:true`，传当前 `field` 与整个 `text`，使用 AT-SPI 或 UIA 写入后回读 |
+| `type` | 仅 Linux 私有会话。还需本机快捷键授权。只允许向有焦点的空白单行框输入 1 至 64 个小写英文字母、数字、空格或连字符，逐字核对 |
+| `press` | `target` 必须是 `targets` 中的精确名称。优先按控件能力选择选中、切换或点击。视觉路由还需要 `visual:true` 和本机许可 |
+| `command` | 本机授权和 `commands` 同时允许。`new_window`、`find`、`replace` 在 Linux 对应 Ctrl+Shift+N、Ctrl+F、Ctrl+H，在 Windows 对应所有者映射的 UIA 控件 |
+| `switch` | `switch:true`，`destination` 取自该应用当前窗口列表中的 `w0`、`w1` 等局部 ID。允许在已核实的窗口间往返。Windows 仅切换服务端选择 |
+| `save` | 只传 `app`。需要 `read:true`、`export` 文件名和本机导出授权。Linux 另需快捷键权限。每个任务角色至多成功导出一次 |
+| `finish`、`stop` | 提供 `summary`。完成前重新读取结果。单独的模型声明不能通过业务验收 |
 
-按键和指针始终发往服务自己创建的显示会话。自动决策不能传任意快捷键、桌面坐标、进程 ID、程序路径或输出路径。不同应用对同一个快捷键的解释可能不同，先用无敏感数据的测试实例确认。
+自动决策不能传任意快捷键、桌面坐标、进程 ID、程序路径或输出路径。不同应用对同一个快捷键的解释可能不同，先用无敏感数据的测试实例确认。
+
+### 等待和验收
+
+在 `press`、`set`、`type`、`switch` 或 `command` 上加 `until` 可以等待某个具体结果。若结果已经存在，服务会要求重新评估，避免多发一次。未确认的动作只重新观察同一页；发生窗口切换时重新核对弹窗归属。结果不明时停止，绝不重发动作。单独的 `wait` 不发出动作，可以等待已经触发的变化。
+
+```json
+{"op":"press","app":"panel","target":"Refresh","until":{"source":"field","name":"Result","equals":"Loaded 17 / 1"},"timeout_ms":8000}
+```
+
+`checks` 由调用方在 `winback_goal` 中一次声明，最多 32 项，后续决策无权修改。每项指定 `app`、`source` 和一个判断。`until` 使用当前应用和相同的界面条件，不支持文件或跨应用比较。
+
+| 来源 | 判断 |
+| --- | --- |
+| `field` | 用 `field`、`name`、`role` 任意组合定位当前页唯一字段。`equals` 或 `contains` 核对授权读回的完整值 |
+| `document` | 当前页必须覆盖全部控件，且恰有一个可读多行字段。支持文本与 CSV 判断 |
+| `export` | 计划保存前按完整原文预检，完成前按导出文件字节、摘要和正文复核。支持 `equals`、`contains`、`csv_rows` 和 `csv_count` |
+| `control` | 用 `name` 或 `role` 定位，核对 `enabled`、`checked`、`selected` 或 `present`。仅在完整可访问的控件页上判定缺失 |
+| `window`、`ocr` | 核对活动标题是否相同或包含指定内容，或要求 OCR 中某个单词精确且唯一 |
+
+`field`、`document`、`export` 还支持 `equals_field` 或 `contains_field`，从指定任务角色的唯一字段读取比较值。纯数字匹配区分 `17`、`117`、`−17` 和 `17.5`。CSV 首行为唯一的非空列名，`csv_rows` 不计表头。下面两项核对总行数及满足条件的行数。
+
+```json
+[
+  {"app":"source","source":"export","csv_rows":4},
+  {"app":"source","source":"export","csv_count":{"column":"status","value":"ready","count":3}}
+]
+```
+
+验收项只证明写明的条件。`contains` 不排除文档里还出现相反数字，关键数值应尽量使用精确字段、完整内容或独立复算。缺少验收条件的写入和未覆盖的导出返回 `needs_review`。限定只读的查询可以零动作完成，`verification.sources` 提供来源、摘要和节选。`summary` 报告服务实际核实的范围，`model_summary` 仅作模型原话参考。
 
 ## 4. 管理多个窗口与弹窗
 
@@ -91,7 +128,7 @@ codex mcp add winback-tasks -- "$PWD/.venv/bin/python" "$PWD/winback_mcp.py" \
 {"session":"S","op":"switch","window_ref":"当前窗口引用","destination":"另一普通窗口引用"}
 ```
 
-切换后重新观察，不能沿用旧控件引用。服务检查进程、活动焦点、父窗口链和模态状态。模态窗口阻塞底层操作，跨进程弹窗、孤立弹窗、歧义目标或意外提示会使自动任务停止。人工核实后，单步客户端可在已授权的弹窗上使用 `command:"cancel"` 发送 Escape。
+切换后重新观察，不能沿用旧控件引用。服务检查进程、焦点策略、父窗口链和模态状态。弹窗阻塞底层操作，跨进程弹窗、孤立弹窗、歧义目标或意外提示会使自动任务停止。人工核实后，单步客户端可在已授权的弹窗上使用 `command:"cancel"`。Linux 在私有显示发送 Escape，Windows 仅可调用面板所有者映射的明确控件。Windows 的弹窗授权还需要面板勾选“允许所属模态弹窗”，父窗口已禁用，且可见文本提示和任务声明一致。
 
 下例是给 L3afpad 的单次任务授权。只有属于该实例的 `Replace` 和内容吻合的 `Information` 才能执行对应操作。正文不符时不会点 OK。实际轮次可见[发货记录](tests/evidence/agent-dispatch/jobs/decisions.json)。
 
@@ -110,11 +147,14 @@ codex mcp add winback-tasks -- "$PWD/.venv/bin/python" "$PWD/winback_mcp.py" \
 
 ## 5. 保存、停止与复查
 
-自动保存要求一份可读的多行文档，非空且以换行结尾。服务在保存前复查各应用内容，向私有编辑器发送 Ctrl+Shift+S，核对英文 GTK `Save As` 的父窗口、文件选择器、唯一文件名框和可用保存按钮。保存到临时 HOME 后确认已返回原文档，按预期 UTF-8 字节计算 SHA-256，匹配才留存。覆盖提示、符号链接、硬链接、编码变化和正文差异都会阻止成功导出。
+自动保存要求一份可读的多行文档，非空且以换行结尾。保存前复查各应用内容及声明的正文与文件验收项。导出只创建新文件，完成前重新读取并比较大小、SHA-256 和所需业务条件。
 
-允许的文件名由至多 64 个英文字母、数字、下划线和连字符组成，以字母或数字开头，另加小写扩展名 `.txt`、`.md`、`.csv`、`.tsv` 或 `.json`。不得含目录。文件最大 256 KiB，自动任务的字段另受字符数限制。手动模式可在获准的会话使用 `command:"save_as"`，保存到临时 HOME 后以 `op:"collect"`、`filename` 和 `sha256` 申请同样的内容校验。
+- **Linux**　向私有编辑器发送 Ctrl+Shift+S，核对英文 GTK `Save As` 的父窗口、文件选择器、唯一文件名框和可用保存按钮。连续两次核对字段、路径和按钮后只点一次。等待返回原文档且临时 HOME 中出现完全一致的 UTF-8 文件，匹配才留存。覆盖提示、符号链接、硬链接、编码变化和正文差异都会阻止成功导出。
+- **Windows**　再次读取同一 UIA 文档，统一 CRLF 为 LF，在输出根目录下创建新的 UTF-8 文本副本。不会触发编辑器的原生保存，也不处理 Office 专有文件格式。原应用中的改动仍可能处于未保存状态。
+
+允许的文件名由至多 64 个英文字母、数字、下划线和连字符组成，以字母或数字开头，另加小写扩展名 `.txt`、`.md`、`.csv`、`.tsv` 或 `.json`。不得含目录。文件最大 256 KiB，自动任务的字段另受字符数限制。单步模式传 `op:"collect"`、`filename` 和 `sha256` 申请同样的内容校验。Linux 需先在获准的会话使用 `command:"save_as"` 保存到临时 HOME。
 
 - 查看 `task.state`、`summary`、`steps` 和 `artifacts`。每份成功导出的文件都有路径、字节数和摘要。`verified:false` 的普通点击只证明提交，应以随后的界面变化、读数和文件内容核对业务结果。
-- 服务每次处理一个任务，默认 20 轮，最多 32 轮、96 次底层操作和 10 分钟。连续 3 次无效决策会停止。每个实例连续空闲 300 秒会独立结束。客户端等待下一步时可用 `winback_status` 查看 `active_goal`。
-- 需要中止时调用 `winback_stop({})`。停止信号在下一步前生效，无法撤销已提交动作。发生超时、断线或 `maybe_submitted:true` 时先检查当前状态，不要自动重试。确认成果已留存后对每个会话调用 `winback_close`，关闭会丢弃临时 HOME 和未保存的工作。
+- 服务每次处理一个任务，默认 20 轮，最多 32 轮、96 次底层操作和 10 分钟。连续 3 次无效决策会停止。Linux 每个实例空闲 300 秒会独立结束。Windows 面板授权最多 30 分钟。用 `winback_status` 查看 `active_goal`，模型采样过程中也可以读取简要进度。
+- 需要中止时调用 `winback_stop({})`。停止信号在下一步前生效，无法撤销已提交动作。采样期间先返回停止请求确认，最终报告随原调用返回。发生超时、断线或 `maybe_submitted:true` 时先检查当前状态，不要自动重试。确认成果已留存后对每个会话调用 `winback_close`。Linux 会丢弃临时 HOME 和未保存的工作，Windows 只解除服务绑定，本机授权需在面板另行停止。
 - 私有显示隔离窗口和输入。应用仍以本机用户权限运行，能消耗 CPU、读写文件、使用网络或联系其他实例。不要登记终端、命令解释器或会转发给主桌面的程序。避免把账号、敏感文本和截图交给模型。

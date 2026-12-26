@@ -112,8 +112,83 @@ public static class Runner {
    Call("childerror",new[]{"run","click","x","old"},false,"child-stopped","forward:run click x old");
    Check(Submitted,"child uncertainty retained by parent");
  }
- public static int Main(){
+ static void ScopeTests() {
+    var windows=new[]{"scope","root","-","windows"};
+    var group=Call("group",windows,true);
+    var rows=group.GetProperty("windows").EnumerateArray().ToArray();
+    Check(rows.Length==2 && group.GetProperty("current").GetString()==rows[0].GetProperty("key").GetString(),"two authorized windows, logical root");
+    string second=rows[1].GetProperty("key").GetString();
+    string pin=group.GetProperty("pin").GetString();
+    Call("group",new[]{"scope","root","-","scan"},false,"变化");
+    Call("group",new[]{"scope","arbitrary","-","windows"},false,"变化");
+    Call("group",new[]{"scope",second,pin,"scan"},false,"变化");
+    var other=Call("group",new[]{"scope",second,"-","windows"},true);
+    Check(other.GetProperty("current").GetString()==second && !Submitted,"selecting another window does not send input");
+    Call("group-title",new[]{"scope","root",pin,"scan"},false,"变化");
+    Call("group",new[]{"scope","root",pin,"run","click","@stale","bad"},false,"控件");
+    var scan=Call("group",new[]{"scope","root",pin,"scan"},true).GetProperty("result");
+    var edit=scan.GetProperty("controls")[0];
+    string key=edit.GetProperty("key").GetString();
+    var value=Call("group",new[]{"scope","root",pin,"read",key},true);
+    Check(value.GetProperty("result").GetProperty("text").GetString()=="测试","scoped read");
+    var plan=Call("group",new[]{"scope","root",pin,"auto","set","@"+key},true).GetProperty("result");
+    string ticket=plan.GetProperty("ticket").GetString();
+    var exec=new[]{"scope","root",pin,"run","set","@"+key,ticket,"第一行\n第二行\n"};
+    Call("group",exec,true,"","set:第一行\r\n第二行\r\n");
+    Call("group-title",exec,false,"变化");
+    Call("group-drift",exec,false,"变化");
+    var nested=Call("group-popup",windows,true);
+    var modal=nested.GetProperty("windows")[1];
+    Check(modal.GetProperty("modal").GetBoolean() && nested.GetProperty("current").GetString()==modal.GetProperty("key").GetString()
+       && modal.GetProperty("parent").GetString()==nested.GetProperty("selected").GetString(),"disabled parent with one owned modal");
+    Call("group-popup",new[]{"scope","root",pin,"scan"},false,"变化");
+    Call("group-popup",new[]{"scope","root",nested.GetProperty("pin").GetString(),"image"},false,"弹窗");
+    string popupPin=nested.GetProperty("pin").GetString();
+    string popupTicket=Call("group-popup",new[]{"scope","root",popupPin,"auto","click","#Search"},true)
+        .GetProperty("result").GetProperty("ticket").GetString();
+    Call("group-popup-other",new[]{"scope","root",popupPin,"run","click","#Search",popupTicket},false,"变化");
+    Call("group-foreign",windows,false,"归属");
+    Call("group-ambiguous",windows,false,"不唯一");
+    Call("group-nongrant",windows,false,"未授权");
+    Call("group-nonmodal",windows,false,"非模态");
+    Call("group-cycle",windows,false,"归属");
+    Call("group",new[]{"scan"},false,"MCP");
+    var child=Child("childvisionclick",windows,true);
+    Check(child.GetProperty("canClick").GetBoolean() && child.GetProperty("session").GetString()=="child","scoped child inventory");
+    string childPin=child.GetProperty("pin").GetString();
+    var screen=Child("childvisionclick",new[]{"scope","root",childPin,"image"},true).GetProperty("result");
+    string frame=screen.GetProperty("frame").GetString();
+    string target="12,15,33,45@"+frame;
+    var preview=Child("childvisionclick",new[]{"scope","root",childPin,"auto","drag",target},true).GetProperty("result");
+    Check(preview.GetProperty("route").GetString()=="child-drag","child drag only with pinned full frame");
+    string dragTicket=preview.GetProperty("ticket").GetString();
+    Child("childvisionclick",new[]{"scope","root",childPin,"run","drag",target,dragTicket},true,"drag:12,15-33,45");
+    Child("childvisionclick",new[]{"scope","root",childPin,"run","drag","12,15,34,45@"+frame,dragTicket},false);
+    Child("childvisionclick",new[]{"scope","root",childPin,"auto","drag","12,15,300,350@"+frame},false);
+    Child("childvisionclick",new[]{"scope","root",childPin,"auto","drag","12,15,12,15@"+frame},false);
+    Child("childvisionclickchanged",new[]{"scope","root",childPin,"run","drag",target,dragTicket},false);
+    Call("group",new[]{"scope","root",pin,"auto","drag",target},false,"仅限显式授权");
+ }
+ static int Contract(string[] args) {
+    // Test-only UI provider. One process per native request, persisted value
+    // for an independent UIA readback by the production Python broker.
+    if(args.Length<6 || args[0]!="--slot" || args[1]!="fixture" || args[2]!="scope") return 2;
+    string path=System.IO.Path.Combine(AppContext.BaseDirectory,"test-document.txt");
+    Grant.mode="group";
+    if(System.IO.File.Exists(path)) Grant.value=System.IO.File.ReadAllText(path);
+    try {
+       var result=T.GetMethod("Run",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{WinBack.Arguments(args)});
+       if(Submitted && (Grant.action??"").StartsWith("set:")) System.IO.File.WriteAllText(path,Grant.action.Substring(4));
+       Console.WriteLine(new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(result));
+       return 0;
+    } catch(Exception ex) {
+       Console.WriteLine(JsonSerializer.Serialize(new {ok=false,error=ex.GetBaseException().Message,maybeSubmitted=Submitted}));
+       return 1;
+    }
+ }
+ public static int Main(string[] args){
     WinBack.ConfigureOutput();
+    if(args.Length>0) return Contract(args);
     if (Console.IsOutputRedirected && (Console.Out.Encoding.CodePage!=65001 || Console.Out.Encoding.GetPreamble().Length!=0))
         throw new InvalidOperationException("Redirected output requires UTF-8 without a BOM");
     var rows=Call("base",new[]{"scan"},true).GetProperty("controls").EnumerateArray().ToDictionary(x=>x.GetProperty("id").GetString());
@@ -138,6 +213,10 @@ public static class Runner {
     Call("modal",new[]{"scan"},false,"存在弹窗");
     Call("offscreen",new[]{"invoke",b},false,"不在可见区域");
     Call("normal",new[]{"set",k,"x\ny"},false,"单行非敏感文本");
+    Call("user-switch",new[]{"invoke",b},true,"","invoke");
+    Check(Submitted && !Grant.revoked,"unrelated foreground changes do not revoke a background target");
+    Call("peer-takeover",new[]{"invoke",b},false,"前台窗口变化","invoke",true);
+    Call("unknown-after",new[]{"invoke",b},false,"前台窗口变化","invoke",true);
     Call("stolen",new[]{"invoke",b},false,"前台窗口变化","invoke",true);
     Call("allowchild",new[]{"scan"},true,"","forward:scan");
     Child("child",new[]{"scan"},true);
@@ -225,12 +304,28 @@ public static class Runner {
     Child("childvisionclickchanged",new[]{"run","point",label,it},false);
     Child("childvisionclicklate",new[]{"run","point",label,it},false);
     Check(Vision.captures==2, "frame changed after second input check");
+    ScopeTests();
     Console.WriteLine("Total: {0}, failures: {1}",n,failed);return failed;
  }
 }
 public class Grant {
  public static string mode,action;
+ public static string value="测试";
  public static bool revoked; public static int ct; public static int reads; public static volatile bool borrowed;
+ public static bool SelectSlot(string name)=>true;
+ public static bool Multiline(int handle)=>mode.StartsWith("group");
+ public bool FollowWindows=mode.StartsWith("group"), FollowDialogs=mode.StartsWith("group") && mode!="group-nongrant",FollowTitle=mode.StartsWith("group");
+ public Grant[] Related(bool owned) {
+    if (!owned) {
+       if(mode=="group-title") Title="Updated";
+       return FollowWindows ? new[]{this,new Grant{Hwnd=888,Title="Other",Id=Id}} : new[]{this};
+    }
+    if(Hwnd!=999 || !FollowWindows || IsWindowEnabled(new IntPtr(Hwnd)) && mode!="group-nonmodal") return new Grant[0];
+    var modal=new Grant{Hwnd=777,Title="Dialog",Id=Id};
+    if(mode=="group-foreign") modal.Pid=42;
+    if(mode=="group-cycle") return new[]{this};
+    return mode=="group-ambiguous" ? new[]{modal,modal} : new[]{modal};
+ }
  public Guid Id = mode=="changedgrant"?Guid.NewGuid():Guid.Empty;
 
  public string App="mock",Title="demo"; public int Pid=1; public long Hwnd=999;
@@ -247,15 +342,19 @@ public class Grant {
    return current;
  }
  public static bool IsIconic(IntPtr h)=>mode=="minimized";
- public static bool IsWindowEnabled(IntPtr h)=>mode!="modal";
+ public static bool IsWindowEnabled(IntPtr h)=>mode!="modal" && (h.ToInt64()!=999 ||
+    !new[]{"group-popup","group-popup-other","group-foreign","group-ambiguous","group-cycle","group-nongrant"}.Contains(mode));
  public static IntPtr GetForegroundWindow() {
     if (mode=="noactive") return IntPtr.Zero;
+    if (mode=="unknown-after" && Runner.Submitted) return IntPtr.Zero;
+    if ((mode=="user-switch" || mode=="peer-takeover") && Runner.Submitted) return new IntPtr(654);
     if (mode=="latefocus" && ct>=6 || mode=="stolen" && Runner.Submitted || borrowed) return new IntPtr(999);
     if (mode=="foreground" || mode=="visionforeground" || mode.StartsWith("child") && mode!="childnofg" &&
         !(mode=="childvisionclickstolen" && Runner.Submitted)) return new IntPtr(999);
     return new IntPtr(321);
  }
- public static int Owner(IntPtr h)=>mode=="noowner"?0:h.ToInt64()==999 || mode=="sameprocess"?1:3;
+ public static int Owner(IntPtr h)=>h.ToInt64()==654?(mode=="peer-takeover"?1:4):
+    mode=="noowner"?0:h.ToInt64()==999 || mode=="sameprocess"?1:3;
  public static void Revoke(Guid g){revoked=true;}
 }
 namespace System.Web.Script.Serialization {
@@ -289,9 +388,11 @@ namespace System.Windows.Automation {
          try { System.Threading.Thread.Sleep(300); } finally { Grant.borrowed=false; }
      }
  }}
- public class ValuePattern {public ValuePattern Current=>this; public string Value {get {Grant.reads++; return "测试";}} public bool IsReadOnly=false;public static AutomationPattern Pattern=new AutomationPattern();public void SetValue(string s){Grant.action="set:"+s;}}
+ public class TextPattern { public static AutomationPattern Pattern=new AutomationPattern(); public TextPattern DocumentRange=>this; public string GetText(int n)=>"Read Only"; }
+ public class ValuePattern {public ValuePattern Current=>this; public string Value {get {Grant.reads++; return Grant.mode=="group-drift"?"外部修改":Grant.value;}} public bool IsReadOnly=false;public static AutomationPattern Pattern=new AutomationPattern();public void SetValue(string s){Grant.action="set:"+s;}}
  public class AutomationElement {
    public AutomationElement Current=>this;
+   public int NativeWindowHandle=19;
    public static object IsPasswordProperty=new object();
    public AutomationElement FindFirst(TreeScope t,PropertyCondition c)=>Grant.mode=="visionsecret"?this:null;
    public System.Drawing.Rectangle BoundingRectangle=>Grant.mode.Contains("bound") && (AutomationId=="Search" || Grant.mode.Contains("overlap")) ? new System.Drawing.Rectangle(150,77,30,20) : new System.Drawing.Rectangle(10,15,200,18);
@@ -308,6 +409,7 @@ namespace System.Windows.Automation {
     var top=new AutomationElement("Window","top");
     var list=new []{new AutomationElement("Edit","Query"),search,new AutomationElement("CheckBox","Opt"),new AutomationElement("ListItem","Item"),new AutomationElement("Edit","secret"){IsPassword=true},new AutomationElement("Button","proxy"){ProcessId=2},new AutomationElement("Window","nested"){First=new AutomationElement("Button","blocked")}};
     if(Grant.mode!="base" && Grant.mode!="visionsecret")list=list.Take(4).ToArray();
+    if(Grant.mode=="group-popup-other") list[0].Name="Different prompt";
     top.First=list[0];for(int i=0;i<list.Length-1;i++)list[i].Next=list[i+1];
     if(Grant.mode=="incomplete") {
        AutomationElement n=list.Last();

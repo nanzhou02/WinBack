@@ -22,9 +22,10 @@ CALL_TIMEOUT = 30
 
 
 class WorkerError(RuntimeError):
-    def __init__(self, reason, uncertain=False):
+    def __init__(self, reason, uncertain=False, *, inspection_interrupted=False):
         self.reason = reason
         self.uncertain = bool(uncertain)
+        self.inspection_interrupted = inspection_interrupted
         super().__init__(reason)
 
 
@@ -178,4 +179,10 @@ class Worker:
                 return {**reply["result"], **self._identity}
             if kind != "stop":
                 self.close()
-            raise WorkerError(reply.get("reason") or "invalid live session response", uncertain)
+            raise WorkerError(
+                reply.get("reason") or "invalid live session response",
+                uncertain,
+                inspection_interrupted=kind == "stop"
+                and request.get("command") == "read"
+                and reply.get("inspection_interrupted") is True,
+            )

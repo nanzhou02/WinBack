@@ -1,0 +1,970 @@
+{
+  "client_display": ":275",
+  "cases": {
+    "noop": {
+      "state": "stopped",
+      "turns": 1,
+      "actions": 1,
+      "summary": "expected effect not observed after submission; inspect manually",
+      "verification": {
+        "kind": "pending",
+        "results": []
+      },
+      "maybe_submitted": true,
+      "retry_automatically": false,
+      "start_ns": 12874052736542,
+      "end_ns": 12876101675960,
+      "steps": [
+        {
+          "app": "panel",
+          "op": "click",
+          "action": "click",
+          "route": "AT-SPI",
+          "title": "Inventory",
+          "modal": false,
+          "window": 8388611,
+          "pid": 43973,
+          "display": ":315",
+          "server_pid": 43933,
+          "start_ns": 12874795679854,
+          "execution_ns": 12874904349301,
+          "time_ns": 12875071619379,
+          "end_ns": 12875071991030,
+          "verified": false,
+          "control": {
+            "name": "No effect",
+            "role": "button"
+          },
+          "observed_change": false
+        }
+      ],
+      "offset": 80
+    },
+    "delayed": {
+      "state": "complete",
+      "turns": 3,
+      "actions": 1,
+      "summary": "Verified 1 declared checks against the observed results.",
+      "verification": {
+        "kind": "checks",
+        "results": [
+          {
+            "index": 1,
+            "app": "panel",
+            "source": "field",
+            "test": "equals",
+            "passed": true
+          }
+        ]
+      },
+      "maybe_submitted": false,
+      "retry_automatically": false,
+      "start_ns": 12876111402458,
+      "end_ns": 12879435322970,
+      "steps": [
+        {
+          "app": "panel",
+          "op": "click",
+          "action": "click",
+          "route": "AT-SPI",
+          "title": "Inventory",
+          "modal": false,
+          "window": 8388611,
+          "pid": 43973,
+          "display": ":315",
+          "server_pid": 43933,
+          "start_ns": 12876770468731,
+          "execution_ns": 12876885108349,
+          "time_ns": 12876995899989,
+          "end_ns": 12876996220394,
+          "verified": false,
+          "control": {
+            "name": "Refresh",
+            "role": "button"
+          },
+          "observed_change": true,
+          "condition_met": true
+        }
+      ],
+      "read": {
+        "id": "c94",
+        "role": "text",
+        "name": "Result",
+        "readable": true,
+        "text": "Loaded 17 / 1"
+      },
+      "elapsed_ns": 2538505360,
+      "offset": 80
+    },
+    "read_only": {
+      "state": "complete",
+      "turns": 1,
+      "actions": 0,
+      "summary": "Read authorized fields. See the source excerpts. Model interpretation is unverified.",
+      "verification": {
+        "kind": "readback",
+        "sources": [
+          {
+            "app": "notes",
+            "title": "*Untitled 1 - Mousepad",
+            "field": "c14",
+            "name": "",
+            "role": "text",
+            "length": 8,
+            "sha256": "2eceeffa8bd99e584e3c9850df5bb1cc662d21dbd0eb58bb21cd92588aceefe1",
+            "excerpt": "库存 17 件\n",
+            "text_offset": 0
+          }
+        ]
+      },
+      "maybe_submitted": false,
+      "retry_automatically": false,
+      "start_ns": 12884144401091,
+      "end_ns": 12885529832290,
+      "steps": [],
+      "read": "库存 17 件\n"
+    },
+    "switch": {
+      "state": "complete",
+      "turns": 22,
+      "actions": 21,
+      "summary": "Verified 1 declared checks against the observed results.",
+      "verification": {
+        "kind": "checks",
+        "results": [
+          {
+            "index": 1,
+            "app": "notes",
+            "source": "document",
+            "test": "equals",
+            "passed": true
+          }
+        ]
+      },
+      "maybe_submitted": false,
+      "retry_automatically": false,
+      "start_ns": 12885534026710,
+      "end_ns": 12926014027642,
+      "steps": [
+        {
+          "app": "notes",
+          "op": "command",
+          "action": "command",
+          "route": "XTEST",
+          "title": "*Untitled 1 - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12886915981532,
+          "execution_ns": 12887376466827,
+          "time_ns": 12887793792405,
+          "end_ns": 12887794627717,
+          "verified": false,
+          "command": "new_window",
+          "evidence": {
+            "private_display": ":315",
+            "focused_window": 8388611,
+            "xtest": true
+          },
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "Untitled 2 - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12890464070676,
+          "execution_ns": 12890475879425,
+          "time_ns": 12890552747372,
+          "end_ns": 12890553286571,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "*Untitled 1 - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12892032412715,
+          "execution_ns": 12892037863463,
+          "time_ns": 12892284500339,
+          "end_ns": 12892286043982,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "Untitled 2 - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12894220130651,
+          "execution_ns": 12894224097769,
+          "time_ns": 12894292862904,
+          "end_ns": 12894293307052,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "*Untitled 1 - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12896319504740,
+          "execution_ns": 12896322891469,
+          "time_ns": 12896390690947,
+          "end_ns": 12896391249525,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "Untitled 2 - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12898070588989,
+          "execution_ns": 12898074567344,
+          "time_ns": 12898147210556,
+          "end_ns": 12898147628040,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "*Untitled 1 - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12901171957504,
+          "execution_ns": 12901179298680,
+          "time_ns": 12901249559564,
+          "end_ns": 12901249933423,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "Untitled 2 - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12902852242474,
+          "execution_ns": 12902855922969,
+          "time_ns": 12902940381245,
+          "end_ns": 12902940726857,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "*Untitled 1 - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12904304172259,
+          "execution_ns": 12904310249185,
+          "time_ns": 12904383123785,
+          "end_ns": 12904383387065,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "Untitled 2 - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12906028029774,
+          "execution_ns": 12906032902981,
+          "time_ns": 12906049309753,
+          "end_ns": 12906049599362,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "*Untitled 1 - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12907261674454,
+          "execution_ns": 12907265783323,
+          "time_ns": 12907347988459,
+          "end_ns": 12907348387410,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "Untitled 2 - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12908738714850,
+          "execution_ns": 12908743766637,
+          "time_ns": 12908847055244,
+          "end_ns": 12908847830363,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "*Untitled 1 - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12910465932227,
+          "execution_ns": 12910469966677,
+          "time_ns": 12910543569784,
+          "end_ns": 12910543938155,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "Untitled 2 - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12911700135301,
+          "execution_ns": 12911705982302,
+          "time_ns": 12911784150656,
+          "end_ns": 12911784852125,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "*Untitled 1 - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12913175200789,
+          "execution_ns": 12913179471297,
+          "time_ns": 12913218790293,
+          "end_ns": 12913219345456,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "Untitled 2 - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12915156941481,
+          "execution_ns": 12915161427239,
+          "time_ns": 12915245594234,
+          "end_ns": 12915246322754,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "*Untitled 1 - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12916695040294,
+          "execution_ns": 12916699212937,
+          "time_ns": 12916776133833,
+          "end_ns": 12916776468990,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "Untitled 2 - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12918739590373,
+          "execution_ns": 12918742216885,
+          "time_ns": 12918811733069,
+          "end_ns": 12918812195144,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "*Untitled 1 - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12921014527808,
+          "execution_ns": 12921018842991,
+          "time_ns": 12921133158721,
+          "end_ns": 12921135755359,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "Untitled 2 - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12923231341845,
+          "execution_ns": 12923247235466,
+          "time_ns": 12923352082602,
+          "end_ns": 12923352890068,
+          "verified": true,
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "switch",
+          "action": "switch",
+          "route": "private window manager",
+          "title": "*Untitled 1 - Mousepad",
+          "modal": false,
+          "window": 8388611,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12924789639915,
+          "execution_ns": 12924792045850,
+          "time_ns": 12924808411218,
+          "end_ns": 12924808708518,
+          "verified": true,
+          "observed_change": true
+        }
+      ],
+      "trace": [
+        {
+          "src": "w1",
+          "dst": "w0",
+          "value": "库存 17 件\n"
+        },
+        {
+          "src": "w0",
+          "dst": "w1",
+          "value": ""
+        },
+        {
+          "src": "w1",
+          "dst": "w0",
+          "value": "库存 17 件\n"
+        },
+        {
+          "src": "w0",
+          "dst": "w1",
+          "value": ""
+        },
+        {
+          "src": "w1",
+          "dst": "w0",
+          "value": "库存 17 件\n"
+        },
+        {
+          "src": "w0",
+          "dst": "w1",
+          "value": ""
+        },
+        {
+          "src": "w1",
+          "dst": "w0",
+          "value": "库存 17 件\n"
+        },
+        {
+          "src": "w0",
+          "dst": "w1",
+          "value": ""
+        },
+        {
+          "src": "w1",
+          "dst": "w0",
+          "value": "库存 17 件\n"
+        },
+        {
+          "src": "w0",
+          "dst": "w1",
+          "value": ""
+        },
+        {
+          "src": "w1",
+          "dst": "w0",
+          "value": "库存 17 件\n"
+        },
+        {
+          "src": "w0",
+          "dst": "w1",
+          "value": ""
+        },
+        {
+          "src": "w1",
+          "dst": "w0",
+          "value": "库存 17 件\n"
+        },
+        {
+          "src": "w0",
+          "dst": "w1",
+          "value": ""
+        },
+        {
+          "src": "w1",
+          "dst": "w0",
+          "value": "库存 17 件\n"
+        },
+        {
+          "src": "w0",
+          "dst": "w1",
+          "value": ""
+        },
+        {
+          "src": "w1",
+          "dst": "w0",
+          "value": "库存 17 件\n"
+        },
+        {
+          "src": "w0",
+          "dst": "w1",
+          "value": ""
+        },
+        {
+          "src": "w1",
+          "dst": "w0",
+          "value": "库存 17 件\n"
+        },
+        {
+          "src": "w0",
+          "dst": "w1",
+          "value": ""
+        }
+      ]
+    },
+    "checked_export": {
+      "state": "complete",
+      "turns": 5,
+      "actions": 6,
+      "summary": "Verified 1 declared checks against the observed results.",
+      "verification": {
+        "kind": "checks",
+        "results": [
+          {
+            "index": 1,
+            "app": "notes",
+            "source": "export",
+            "test": "equals",
+            "passed": true
+          }
+        ]
+      },
+      "maybe_submitted": false,
+      "retry_automatically": false,
+      "start_ns": 12926020587953,
+      "end_ns": 12938836349328,
+      "steps": [
+        {
+          "app": "notes",
+          "op": "set",
+          "action": "set",
+          "route": "AT-SPI",
+          "title": "Untitled 2 - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12927672645308,
+          "execution_ns": 12928199352714,
+          "time_ns": 12928609557725,
+          "end_ns": 12928609884369,
+          "verified": true,
+          "control": {
+            "name": "",
+            "role": "text"
+          },
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "set",
+          "action": "set",
+          "route": "AT-SPI",
+          "title": "*Untitled 2 - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12931125373513,
+          "execution_ns": 12931397372709,
+          "time_ns": 12931672887567,
+          "end_ns": 12931673253950,
+          "verified": true,
+          "control": {
+            "name": "",
+            "role": "text"
+          },
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "command",
+          "action": "command",
+          "route": "XTEST",
+          "title": "*Untitled 2 - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12933001053829,
+          "execution_ns": 12933372825023,
+          "time_ns": 12933808485848,
+          "end_ns": 12933809271246,
+          "verified": false,
+          "command": "save_as",
+          "evidence": {
+            "private_display": ":315",
+            "focused_window": 8388665,
+            "xtest": true
+          },
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "set",
+          "action": "set",
+          "route": "AT-SPI",
+          "title": "Save As",
+          "modal": true,
+          "window": 8389423,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12934395380471,
+          "execution_ns": 12934573056837,
+          "time_ns": 12934752335989,
+          "end_ns": 12934754486657,
+          "verified": true,
+          "control": {
+            "name": "",
+            "role": "text"
+          }
+        },
+        {
+          "app": "notes",
+          "op": "click",
+          "action": "click",
+          "route": "AT-SPI",
+          "title": "Save As",
+          "modal": true,
+          "window": 8389423,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12935658597108,
+          "execution_ns": 12935783762301,
+          "time_ns": 12935926558550,
+          "end_ns": 12935927047464,
+          "verified": false,
+          "control": {
+            "name": "Save",
+            "role": "button"
+          },
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "collect",
+          "action": "collect",
+          "route": "verified file",
+          "title": "~/stock.md - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12936863029378,
+          "execution_ns": 12936868867912,
+          "time_ns": 12936875895460,
+          "end_ns": 12936876296805,
+          "verified": true,
+          "sha256": "1c8fbd4914bb9c6ebcd838acfa20574c6e5ea96dacc65f509cc1357769e1ef4e",
+          "bytes": 14
+        }
+      ],
+      "blocked_text": "总计 71 件\n",
+      "rejection": "acceptance check 1 failed before export; review the document",
+      "sha256": "1c8fbd4914bb9c6ebcd838acfa20574c6e5ea96dacc65f509cc1357769e1ef4e"
+    },
+    "unchecked_export": {
+      "state": "needs_review",
+      "turns": 3,
+      "actions": 5,
+      "summary": "Execution recorded. Intended results need human review.",
+      "verification": {
+        "kind": "needs_review",
+        "results": [],
+        "unchecked_exports": [
+          "notes"
+        ]
+      },
+      "maybe_submitted": false,
+      "retry_automatically": false,
+      "start_ns": 12938840853703,
+      "end_ns": 12948816701294,
+      "steps": [
+        {
+          "app": "notes",
+          "op": "set",
+          "action": "set",
+          "route": "AT-SPI",
+          "title": "~/stock.md - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12940471708788,
+          "execution_ns": 12940864559679,
+          "time_ns": 12941343235546,
+          "end_ns": 12941344401045,
+          "verified": true,
+          "control": {
+            "name": "",
+            "role": "text"
+          },
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "command",
+          "action": "command",
+          "route": "XTEST",
+          "title": "*~/stock.md - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12942901929859,
+          "execution_ns": 12943194204261,
+          "time_ns": 12943501651111,
+          "end_ns": 12943501982082,
+          "verified": false,
+          "command": "save_as",
+          "evidence": {
+            "private_display": ":315",
+            "focused_window": 8388665,
+            "xtest": true
+          },
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "set",
+          "action": "set",
+          "route": "AT-SPI",
+          "title": "Save As",
+          "modal": true,
+          "window": 8391553,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12943992369503,
+          "execution_ns": 12944194827522,
+          "time_ns": 12944370369319,
+          "end_ns": 12944371073974,
+          "verified": true,
+          "control": {
+            "name": "",
+            "role": "text"
+          }
+        },
+        {
+          "app": "notes",
+          "op": "click",
+          "action": "click",
+          "route": "AT-SPI",
+          "title": "Save As",
+          "modal": true,
+          "window": 8391553,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12946129838848,
+          "execution_ns": 12946283131772,
+          "time_ns": 12946451639130,
+          "end_ns": 12946452510997,
+          "verified": false,
+          "control": {
+            "name": "Save",
+            "role": "button"
+          },
+          "observed_change": true
+        },
+        {
+          "app": "notes",
+          "op": "collect",
+          "action": "collect",
+          "route": "verified file",
+          "title": "~/unchecked.md - Mousepad",
+          "modal": false,
+          "window": 8388665,
+          "pid": 44102,
+          "display": ":315",
+          "server_pid": 44062,
+          "start_ns": 12947143715937,
+          "execution_ns": 12947145845883,
+          "time_ns": 12947148298262,
+          "end_ns": 12947149205041,
+          "verified": true,
+          "sha256": "b2a55cb76881240521c6bd6f3e7120bd19b530df6a40d4361a1f8c3cb7dddec5",
+          "bytes": 14
+        }
+      ],
+      "actual": "总计 71 件\n",
+      "claim": "已核对，总计 17 件"
+    },
+    "long_text": {
+      "state": "complete",
+      "turns": 2,
+      "actions": 0,
+      "summary": "Read authorized fields. See the source excerpts. Model interpretation is unverified.",
+      "verification": {
+        "kind": "readback",
+        "sources": [
+          {
+            "app": "notes",
+            "title": "*~/unchecked.md - Mousepad",
+            "field": "c14",
+            "name": "",
+            "role": "text",
+            "length": 10001,
+            "sha256": "61e67e4dcb40d0b6dc09065a8217b57220ad9b00a63c57b11250e6d5482ee750",
+            "excerpt": "\n",
+            "text_offset": 10000
+          }
+        ]
+      },
+      "maybe_submitted": false,
+      "retry_automatically": false,
+      "start_ns": 12950098601145,
+      "end_ns": 12952572641215,
+      "steps": [],
+      "chunks": [
+        10000,
+        1
+      ],
+      "sha256": "61e67e4dcb40d0b6dc09065a8217b57220ad9b00a63c57b11250e6d5482ee750"
+    }
+  },
+  "apps": {
+    "panel": {
+      "display": ":315",
+      "pid": 43973,
+      "server_pid": 43933,
+      "title": "Inventory"
+    },
+    "notes": {
+      "display": ":315",
+      "pid": 44102,
+      "server_pid": 44062,
+      "title": "Untitled 1 - Mousepad"
+    }
+  }
+}

@@ -74,6 +74,7 @@ def serve(channel, binary, out):
             )
             os.chdir(Path.home())
             window = desk.launch([str(binary)])
+            from .controls import InspectionInterrupted
             from .windows import Windows
 
             live = Windows(window, out)
@@ -104,6 +105,8 @@ def serve(channel, binary, out):
                     reply = {"kind": "result", "result": result}
                 except desktop.Stop as exc:
                     reply = {"kind": "stop", "reason": str(exc)[:1024]}
+                    if request.get("command") == "read" and isinstance(exc, InspectionInterrupted):
+                        reply["inspection_interrupted"] = True
                 finally:
                     signal.alarm(0)
                 desk.assert_private()
@@ -114,6 +117,31 @@ def serve(channel, binary, out):
 
 def supervise(args):
     return supervise_display([sys.executable, "-m", "winback.live_worker", *args], 315)
+
+
+def direct_children(proc=Path("/proc")):
+    """Some Linux kernels omit the task/children file (CONFIG_PROC_CHILDREN).
+
+    This supervisor is single-threaded and never reaps a child between taking
+    the snapshot and signalling it. Do not include siblings or grandchildren.
+    """
+    me = os.getpid()
+    try:
+        raw = (proc / "self" / "task" / str(me) / "children").read_text()
+        return [int(value) for value in raw.split() if value.isdecimal() and int(value) > 1]
+    except OSError:
+        children = []
+        for path in proc.iterdir():
+            if not path.name.isdecimal() or int(path.name) <= 1:
+                continue
+            try:
+                record = (path / "stat").read_bytes()
+                parent = int(record.rsplit(b") ", 1)[1].split()[1])
+                if parent == me and record.partition(b" ")[0] == path.name.encode():
+                    children.append(int(path.name))
+            except (OSError, IndexError, ValueError):
+                continue
+        return children
 
 
 def supervise_display(command, number):
@@ -154,10 +182,9 @@ def supervise_display(command, number):
         if time.monotonic() >= deadline:
             # Only our own unreaped children. No other thread calls waitpid,
             # so these process IDs cannot be recycled while we signal them.
-            children = Path("/proc/self/task", str(os.getpid()), "children")
-            for child in children.read_text().split():
+            for child in direct_children():
                 try:
-                    os.kill(int(child), signal.SIGKILL)
+                    os.kill(child, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
         time.sleep(0.02)

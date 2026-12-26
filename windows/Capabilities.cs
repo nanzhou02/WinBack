@@ -16,17 +16,32 @@ internal static partial class WinBack
     }
 
     static Focus Foreground() {
-        IntPtr h=Grant.GetForegroundWindow();
-        int pid=h==IntPtr.Zero ? 0 : Grant.Owner(h);
-        bool target=h==new IntPtr(g.Hwnd);
-        var f=new Focus { hwnd=h, owner=pid, state="unknown",
+        return Foreground(g,child);
+    }
+
+    static Focus Foreground(Grant bound,bool insideChild) {
+        var f=new Focus {state="unknown",
             reason="无法确认前台窗口或进程，已停止操作。不会尝试激活目标。" };
-        if (pid<=0 || Grant.GetForegroundWindow()!=h || (target && pid!=g.Pid)) return f;
-        f.state=target ? "target" : pid==g.Pid ? "same-process" : "other";
-        f.allowed=child ? target : pid!=g.Pid;
-        f.reason=f.allowed ? null : child
-            ? "请只在子桌面内将授权的目标窗口放在前台。不会切换主桌面窗口。"
-            : "目标程序正在使用主桌面前台。请先切换到其他程序，让目标软件留在后台。";
+        IntPtr h=Grant.GetForegroundWindow();
+        // A user can switch between unrelated foreground programs. Check every
+        // sampled HWND (including the one read while the old owner was queried).
+        // Never debounce away a takeover by the target, or an unknown owner.
+        for(int i=0; i<3; i++) {
+            int pid=h==IntPtr.Zero ? 0 : Grant.Owner(h);
+            bool target=h==new IntPtr(bound.Hwnd);
+            if (pid<=0 || (target && pid!=bound.Pid)) return f;
+            IntPtr next=Grant.GetForegroundWindow();
+            bool allowed=insideChild ? target : pid!=bound.Pid;
+            if (allowed && next!=h) { h=next; continue; }
+            if (Grant.Owner(h)!=pid) return f;
+            f.hwnd=h; f.owner=pid;
+            f.state=target ? "target" : pid==bound.Pid ? "same-process" : "other";
+            f.allowed=allowed;
+            f.reason=allowed ? null : insideChild
+                ? "请只在子桌面内将授权的目标窗口放在前台。不会切换主桌面窗口。"
+                : "目标程序正在使用主桌面前台。请先切换到其他程序，让目标软件留在后台。";
+            break;
+        }
         return f;
     }
 
@@ -40,10 +55,12 @@ internal static partial class WinBack
     // the provider runs, not only after it returns. Polling is not an OS lock.
     static void SubmitGuarded(Action<Action> dispatch) {
         CheckGrant(true);
-        Focus before=RequireWriteFocus();
+        RequireWriteFocus();
+        Grant bound=g;
+        bool insideChild=child;
         int changed=0;
         TimerCallback sample=delegate {
-            if (Grant.GetForegroundWindow()!=before.hwnd || Grant.Owner(before.hwnd)!=before.owner)
+            if (!Foreground(bound,insideChild).allowed)
                 Interlocked.Exchange(ref changed,1);
         };
         Action stable=delegate {
@@ -67,7 +84,7 @@ internal static partial class WinBack
                 Check(attempted,"尚未确认此次操作。");
                 stable();
                 for (int i=0;i<10;i++) { Thread.Sleep(45); stable(); }
-                CheckGrant(true);
+                CheckGrant(true,true);
                 stable();
             } catch {
                 if (attempted || submitted) Grant.Revoke(g.Id);

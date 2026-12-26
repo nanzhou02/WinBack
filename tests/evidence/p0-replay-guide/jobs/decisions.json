@@ -1,0 +1,3914 @@
+[
+  {
+    "request_ns": 12599301073699,
+    "answer_ns": 12599301711053,
+    "observations": {
+      "settings": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Accessibility",
+            "active": true,
+            "modal": false,
+            "dialog": true,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Accessibility"
+          },
+          {
+            "id": "c7",
+            "role": "page tab",
+            "name": "Assistive Technologies",
+            "selected": true
+          },
+          {
+            "id": "c8",
+            "role": "page tab",
+            "name": "Keyboard",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "page tab",
+            "name": "Mouse",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "button",
+            "name": "Help"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Close"
+          },
+          {
+            "id": "c13",
+            "role": "panel",
+            "name": "Start With Session"
+          },
+          {
+            "id": "c15",
+            "role": "label",
+            "name": "Start With Session"
+          },
+          {
+            "id": "c16",
+            "role": "label",
+            "name": "When enabled, the session manager will start the required applications for screen readers and magnifiers."
+          },
+          {
+            "id": "c18",
+            "role": "check box",
+            "name": "Enable assistive technologies",
+            "checked": false
+          }
+        ],
+        "next": null
+      },
+      "options": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "FLTK Options",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [],
+        "next": null,
+        "words": [
+          "Keyboard",
+          "Focus",
+          "Options",
+          "Options",
+          "Drag",
+          "And",
+          "Drop",
+          "Options",
+          "Native",
+          "File",
+          "Chooser",
+          "Options",
+          "Print",
+          "dialog",
+          "Options",
+          "Factor",
+          "Options"
+        ]
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "press",
+      "app": "settings",
+      "target": "Keyboard",
+      "plan": [
+        "只读核对键盘页、鼠标页各开关的名称与状态",
+        "检查 FLTK 的文本拖放选项和标识",
+        "创建两份独立文档，分别保留检查记录和建议稿",
+        "切回原始记录核对，在第二窗口完成并保存指南"
+      ]
+    }
+  },
+  {
+    "request_ns": 12599845706990,
+    "answer_ns": 12599847436843,
+    "observations": {
+      "settings": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Accessibility",
+            "active": true,
+            "modal": false,
+            "dialog": true,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Accessibility"
+          },
+          {
+            "id": "c7",
+            "role": "page tab",
+            "name": "Assistive Technologies",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "page tab",
+            "name": "Keyboard",
+            "selected": true
+          },
+          {
+            "id": "c9",
+            "role": "page tab",
+            "name": "Mouse",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "button",
+            "name": "Help"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Close"
+          },
+          {
+            "id": "c16",
+            "role": "panel",
+            "name": "Sticky Keys"
+          },
+          {
+            "id": "c17",
+            "role": "panel",
+            "name": "Slow Keys"
+          },
+          {
+            "id": "c18",
+            "role": "panel",
+            "name": "Bounce Keys"
+          },
+          {
+            "id": "c20",
+            "role": "label",
+            "name": "Sticky Keys"
+          },
+          {
+            "id": "c22",
+            "role": "label",
+            "name": "Slow Keys"
+          },
+          {
+            "id": "c24",
+            "role": "label",
+            "name": "Bounce Keys"
+          },
+          {
+            "id": "c25",
+            "role": "label",
+            "name": "When enabled, modifier keys (such as Control, Alt, and Shift) do not need to be held down (they can be pressed and then released) when multiple keys would norma"
+          },
+          {
+            "id": "c27",
+            "role": "label",
+            "name": "To help prevent accidental keystrokes, slow keys requires that a key is held for a certain minimum amount of time before the keystroke will be accepted."
+          },
+          {
+            "id": "c29",
+            "role": "label",
+            "name": "To help prevent accidental multiple keystrokes, bounce keys imposes a minimum delay between keystrokes."
+          },
+          {
+            "id": "c34",
+            "role": "check box",
+            "name": "Use sticky keys",
+            "checked": false
+          },
+          {
+            "id": "c36",
+            "role": "check box",
+            "name": "Use slow keys",
+            "checked": false
+          },
+          {
+            "id": "c38",
+            "role": "check box",
+            "name": "Use bounce keys",
+            "checked": false
+          },
+          {
+            "id": "c43",
+            "role": "check box",
+            "name": "Lock sticky keys",
+            "disabled": true,
+            "checked": false
+          },
+          {
+            "id": "c44",
+            "role": "check box",
+            "name": "Disable sticky keys if two keys are pressed",
+            "disabled": true,
+            "checked": false
+          },
+          {
+            "id": "c45",
+            "role": "label",
+            "name": "Acceptance delay:",
+            "disabled": true
+          },
+          {
+            "id": "c47",
+            "role": "label",
+            "name": "Keystroke delay:",
+            "disabled": true
+          }
+        ],
+        "next": null
+      },
+      "options": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "FLTK Options",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [],
+        "next": null,
+        "words": [
+          "Keyboard",
+          "Focus",
+          "Options",
+          "Options",
+          "Drag",
+          "And",
+          "Drop",
+          "Options",
+          "Native",
+          "File",
+          "Chooser",
+          "Options",
+          "Print",
+          "dialog",
+          "Options",
+          "Factor",
+          "Options"
+        ]
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "press",
+      "app": "settings",
+      "target": "Mouse",
+      "record": "Keyboard 页的 Use sticky keys、Use slow keys、Use bounce keys 均未勾选。"
+    }
+  },
+  {
+    "request_ns": 12600709773046,
+    "answer_ns": 12600710440135,
+    "observations": {
+      "settings": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Accessibility",
+            "active": true,
+            "modal": false,
+            "dialog": true,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Accessibility"
+          },
+          {
+            "id": "c7",
+            "role": "page tab",
+            "name": "Assistive Technologies",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "page tab",
+            "name": "Keyboard",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "page tab",
+            "name": "Mouse",
+            "selected": true
+          },
+          {
+            "id": "c10",
+            "role": "button",
+            "name": "Help"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Close"
+          },
+          {
+            "id": "c16",
+            "role": "panel",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c17",
+            "role": "panel",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c19",
+            "role": "label",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c21",
+            "role": "label",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c22",
+            "role": "label",
+            "name": "When enabled, the mouse pointer can be controlled using the keyboard number pad."
+          },
+          {
+            "id": "c24",
+            "role": "label",
+            "name": "Bind a keyboard shortcut to xfce4-find-cursor to get visual feedback of the mouse pointer's current location."
+          },
+          {
+            "id": "c27",
+            "role": "check box",
+            "name": "Show location of pointer on keypress",
+            "checked": false
+          },
+          {
+            "id": "c28",
+            "role": "check box",
+            "name": "Use mouse emulation",
+            "checked": false
+          },
+          {
+            "id": "c31",
+            "role": "label",
+            "name": ""
+          },
+          {
+            "id": "c32",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              316
+            ]
+          },
+          {
+            "id": "c33",
+            "role": "label",
+            "name": "Acceleration profile:"
+          },
+          {
+            "id": "c34",
+            "role": "label",
+            "name": "pixels/sec"
+          },
+          {
+            "id": "c35",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              276
+            ]
+          },
+          {
+            "id": "c36",
+            "role": "label",
+            "name": "Maximum speed:"
+          },
+          {
+            "id": "c37",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c38",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              236
+            ]
+          },
+          {
+            "id": "c39",
+            "role": "label",
+            "name": "Acceleration time:"
+          },
+          {
+            "id": "c40",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c41",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              196
+            ]
+          },
+          {
+            "id": "c42",
+            "role": "label",
+            "name": "Repeat interval:"
+          },
+          {
+            "id": "c43",
+            "role": "label",
+            "name": "Acceleration delay:"
+          },
+          {
+            "id": "c44",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              156
+            ]
+          },
+          {
+            "id": "c45",
+            "role": "label",
+            "name": "msec"
+          }
+        ],
+        "next": null
+      },
+      "options": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "FLTK Options",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [],
+        "next": null,
+        "words": [
+          "Keyboard",
+          "Focus",
+          "Options",
+          "Options",
+          "Drag",
+          "And",
+          "Drop",
+          "Options",
+          "Native",
+          "File",
+          "Chooser",
+          "Options",
+          "Print",
+          "dialog",
+          "Options",
+          "Factor",
+          "Options"
+        ]
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "press",
+      "app": "options",
+      "target": "Drag",
+      "record": "Mouse 页的 Show location of pointer on keypress 和 Use mouse emulation 均未勾选。"
+    }
+  },
+  {
+    "request_ns": 12613822476385,
+    "answer_ns": 12613823113229,
+    "observations": {
+      "settings": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Accessibility",
+            "active": true,
+            "modal": false,
+            "dialog": true,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Accessibility"
+          },
+          {
+            "id": "c7",
+            "role": "page tab",
+            "name": "Assistive Technologies",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "page tab",
+            "name": "Keyboard",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "page tab",
+            "name": "Mouse",
+            "selected": true
+          },
+          {
+            "id": "c10",
+            "role": "button",
+            "name": "Help"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Close"
+          },
+          {
+            "id": "c16",
+            "role": "panel",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c17",
+            "role": "panel",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c19",
+            "role": "label",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c21",
+            "role": "label",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c22",
+            "role": "label",
+            "name": "When enabled, the mouse pointer can be controlled using the keyboard number pad."
+          },
+          {
+            "id": "c24",
+            "role": "label",
+            "name": "Bind a keyboard shortcut to xfce4-find-cursor to get visual feedback of the mouse pointer's current location."
+          },
+          {
+            "id": "c27",
+            "role": "check box",
+            "name": "Show location of pointer on keypress",
+            "checked": false
+          },
+          {
+            "id": "c28",
+            "role": "check box",
+            "name": "Use mouse emulation",
+            "checked": false
+          },
+          {
+            "id": "c31",
+            "role": "label",
+            "name": ""
+          },
+          {
+            "id": "c32",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              316
+            ]
+          },
+          {
+            "id": "c33",
+            "role": "label",
+            "name": "Acceleration profile:"
+          },
+          {
+            "id": "c34",
+            "role": "label",
+            "name": "pixels/sec"
+          },
+          {
+            "id": "c35",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              276
+            ]
+          },
+          {
+            "id": "c36",
+            "role": "label",
+            "name": "Maximum speed:"
+          },
+          {
+            "id": "c37",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c38",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              236
+            ]
+          },
+          {
+            "id": "c39",
+            "role": "label",
+            "name": "Acceleration time:"
+          },
+          {
+            "id": "c40",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c41",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              196
+            ]
+          },
+          {
+            "id": "c42",
+            "role": "label",
+            "name": "Repeat interval:"
+          },
+          {
+            "id": "c43",
+            "role": "label",
+            "name": "Acceleration delay:"
+          },
+          {
+            "id": "c44",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              156
+            ]
+          },
+          {
+            "id": "c45",
+            "role": "label",
+            "name": "msec"
+          }
+        ],
+        "next": null
+      },
+      "options": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "FLTK Options",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [],
+        "next": null,
+        "words": [
+          "Groups",
+          "Drag",
+          "And",
+          "Drop",
+          "Options",
+          "ke",
+          "Fo",
+          "Options",
+          "ser",
+          "can",
+          "drag",
+          "tex",
+          "om",
+          "ons",
+          "Ite",
+          "drag-and-dro",
+          "abled",
+          "ca",
+          "and",
+          "drag",
+          "te",
+          "abled",
+          "Ne",
+          "tions",
+          "Allow",
+          "dragging",
+          "Text:",
+          "Options",
+          "Close",
+          "Keyboard",
+          "Focus",
+          "text",
+          "widget.",
+          "If",
+          "disabled,",
+          "no",
+          "dragging",
+          "is",
+          "possible,",
+          "however",
+          "text",
+          "Print",
+          "dialog",
+          "Options",
+          "Scaling",
+          "Factor"
+        ]
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "observe",
+      "app": "options",
+      "image": true,
+      "plan": [
+        "已核对 Xfce 五项开关",
+        "OCR 漏掉了选项标识，直接核对 FLTK 拖放页截图",
+        "把检查记录和指南草稿放在两个独立窗口中",
+        "切换窗口交叉核对，保存中文指南"
+      ]
+    }
+  },
+  {
+    "request_ns": 12618437050407,
+    "answer_ns": 12618437506203,
+    "observations": {
+      "settings": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Accessibility",
+            "active": true,
+            "modal": false,
+            "dialog": true,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Accessibility"
+          },
+          {
+            "id": "c7",
+            "role": "page tab",
+            "name": "Assistive Technologies",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "page tab",
+            "name": "Keyboard",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "page tab",
+            "name": "Mouse",
+            "selected": true
+          },
+          {
+            "id": "c10",
+            "role": "button",
+            "name": "Help"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Close"
+          },
+          {
+            "id": "c16",
+            "role": "panel",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c17",
+            "role": "panel",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c19",
+            "role": "label",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c21",
+            "role": "label",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c22",
+            "role": "label",
+            "name": "When enabled, the mouse pointer can be controlled using the keyboard number pad."
+          },
+          {
+            "id": "c24",
+            "role": "label",
+            "name": "Bind a keyboard shortcut to xfce4-find-cursor to get visual feedback of the mouse pointer's current location."
+          },
+          {
+            "id": "c27",
+            "role": "check box",
+            "name": "Show location of pointer on keypress",
+            "checked": false
+          },
+          {
+            "id": "c28",
+            "role": "check box",
+            "name": "Use mouse emulation",
+            "checked": false
+          },
+          {
+            "id": "c31",
+            "role": "label",
+            "name": ""
+          },
+          {
+            "id": "c32",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              316
+            ]
+          },
+          {
+            "id": "c33",
+            "role": "label",
+            "name": "Acceleration profile:"
+          },
+          {
+            "id": "c34",
+            "role": "label",
+            "name": "pixels/sec"
+          },
+          {
+            "id": "c35",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              276
+            ]
+          },
+          {
+            "id": "c36",
+            "role": "label",
+            "name": "Maximum speed:"
+          },
+          {
+            "id": "c37",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c38",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              236
+            ]
+          },
+          {
+            "id": "c39",
+            "role": "label",
+            "name": "Acceleration time:"
+          },
+          {
+            "id": "c40",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c41",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              196
+            ]
+          },
+          {
+            "id": "c42",
+            "role": "label",
+            "name": "Repeat interval:"
+          },
+          {
+            "id": "c43",
+            "role": "label",
+            "name": "Acceleration delay:"
+          },
+          {
+            "id": "c44",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              156
+            ]
+          },
+          {
+            "id": "c45",
+            "role": "label",
+            "name": "msec"
+          }
+        ],
+        "next": null
+      },
+      "options": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "FLTK Options",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [],
+        "next": null,
+        "words": [
+          "Groups",
+          "Drag",
+          "And",
+          "Drop",
+          "Options",
+          "ke",
+          "Fo",
+          "Options",
+          "ser",
+          "can",
+          "drag",
+          "tex",
+          "om",
+          "ons",
+          "Ite",
+          "drag-and-dro",
+          "abled",
+          "ca",
+          "and",
+          "drag",
+          "te",
+          "abled",
+          "Ne",
+          "tions",
+          "Allow",
+          "dragging",
+          "Text:",
+          "Options",
+          "Close",
+          "Keyboard",
+          "Focus",
+          "text",
+          "widget.",
+          "If",
+          "disabled,",
+          "no",
+          "dragging",
+          "is",
+          "possible,",
+          "however",
+          "text",
+          "Print",
+          "dialog",
+          "Options",
+          "Scaling",
+          "Factor"
+        ]
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "set",
+      "app": "notes",
+      "field": "c14",
+      "record": "FLTK 截图显示 Drag And Drop Options 下的 OPTION_DND_TEXT，对应 Allow dragging Text。System 与 User 均为 default，说明为 Default is on.",
+      "text": "检查记录（仅查看，未改动）\n\nXfce Accessibility / Keyboard\nUse sticky keys — 未勾选\nUse slow keys — 未勾选\nUse bounce keys — 未勾选\n\nXfce Accessibility / Mouse\nUse mouse emulation — 未勾选\nShow location of pointer on keypress — 未勾选\n\nFLTK Options / Drag And Drop Options\nOPTION_DND_TEXT · Allow dragging Text\nSystem = default，User = default。页面说明为 Default is on.\n"
+    }
+  },
+  {
+    "request_ns": 12621607949729,
+    "answer_ns": 12621611134879,
+    "observations": {
+      "settings": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Accessibility",
+            "active": true,
+            "modal": false,
+            "dialog": true,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Accessibility"
+          },
+          {
+            "id": "c7",
+            "role": "page tab",
+            "name": "Assistive Technologies",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "page tab",
+            "name": "Keyboard",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "page tab",
+            "name": "Mouse",
+            "selected": true
+          },
+          {
+            "id": "c10",
+            "role": "button",
+            "name": "Help"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Close"
+          },
+          {
+            "id": "c16",
+            "role": "panel",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c17",
+            "role": "panel",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c19",
+            "role": "label",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c21",
+            "role": "label",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c22",
+            "role": "label",
+            "name": "When enabled, the mouse pointer can be controlled using the keyboard number pad."
+          },
+          {
+            "id": "c24",
+            "role": "label",
+            "name": "Bind a keyboard shortcut to xfce4-find-cursor to get visual feedback of the mouse pointer's current location."
+          },
+          {
+            "id": "c27",
+            "role": "check box",
+            "name": "Show location of pointer on keypress",
+            "checked": false
+          },
+          {
+            "id": "c28",
+            "role": "check box",
+            "name": "Use mouse emulation",
+            "checked": false
+          },
+          {
+            "id": "c31",
+            "role": "label",
+            "name": ""
+          },
+          {
+            "id": "c32",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              316
+            ]
+          },
+          {
+            "id": "c33",
+            "role": "label",
+            "name": "Acceleration profile:"
+          },
+          {
+            "id": "c34",
+            "role": "label",
+            "name": "pixels/sec"
+          },
+          {
+            "id": "c35",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              276
+            ]
+          },
+          {
+            "id": "c36",
+            "role": "label",
+            "name": "Maximum speed:"
+          },
+          {
+            "id": "c37",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c38",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              236
+            ]
+          },
+          {
+            "id": "c39",
+            "role": "label",
+            "name": "Acceleration time:"
+          },
+          {
+            "id": "c40",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c41",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              196
+            ]
+          },
+          {
+            "id": "c42",
+            "role": "label",
+            "name": "Repeat interval:"
+          },
+          {
+            "id": "c43",
+            "role": "label",
+            "name": "Acceleration delay:"
+          },
+          {
+            "id": "c44",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              156
+            ]
+          },
+          {
+            "id": "c45",
+            "role": "label",
+            "name": "msec"
+          }
+        ],
+        "next": null
+      },
+      "options": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "FLTK Options",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [],
+        "next": null,
+        "words": [
+          "Groups",
+          "Drag",
+          "And",
+          "Drop",
+          "Options",
+          "ke",
+          "Fo",
+          "Options",
+          "ser",
+          "can",
+          "drag",
+          "tex",
+          "om",
+          "ons",
+          "Ite",
+          "drag-and-dro",
+          "abled",
+          "ca",
+          "and",
+          "drag",
+          "te",
+          "abled",
+          "Ne",
+          "tions",
+          "Allow",
+          "dragging",
+          "Text:",
+          "Options",
+          "Close",
+          "Keyboard",
+          "Focus",
+          "text",
+          "widget.",
+          "If",
+          "disabled,",
+          "no",
+          "dragging",
+          "is",
+          "possible,",
+          "however",
+          "text",
+          "Print",
+          "dialog",
+          "Options",
+          "Scaling",
+          "Factor"
+        ]
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": "检查记录（仅查看，未改动）\n\nXfce Accessibility / Keyboard\nUse sticky keys — 未勾选\nUse slow keys — 未勾选\nUse bounce keys — 未勾选\n\nXfce Accessibility / Mouse\nUse mouse emulation — 未勾选\nShow location of pointer on keypress — 未勾选\n\nFLTK Options / Drag And Drop Options\nOPTION_DND_TEXT · Allow dragging Text\nSystem = default，User = default。页面说明为 Default is on.\n"
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "command",
+      "app": "notes",
+      "command": "new_window"
+    }
+  },
+  {
+    "request_ns": 12624969774729,
+    "answer_ns": 12624970366156,
+    "observations": {
+      "settings": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Accessibility",
+            "active": true,
+            "modal": false,
+            "dialog": true,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Accessibility"
+          },
+          {
+            "id": "c7",
+            "role": "page tab",
+            "name": "Assistive Technologies",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "page tab",
+            "name": "Keyboard",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "page tab",
+            "name": "Mouse",
+            "selected": true
+          },
+          {
+            "id": "c10",
+            "role": "button",
+            "name": "Help"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Close"
+          },
+          {
+            "id": "c16",
+            "role": "panel",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c17",
+            "role": "panel",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c19",
+            "role": "label",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c21",
+            "role": "label",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c22",
+            "role": "label",
+            "name": "When enabled, the mouse pointer can be controlled using the keyboard number pad."
+          },
+          {
+            "id": "c24",
+            "role": "label",
+            "name": "Bind a keyboard shortcut to xfce4-find-cursor to get visual feedback of the mouse pointer's current location."
+          },
+          {
+            "id": "c27",
+            "role": "check box",
+            "name": "Show location of pointer on keypress",
+            "checked": false
+          },
+          {
+            "id": "c28",
+            "role": "check box",
+            "name": "Use mouse emulation",
+            "checked": false
+          },
+          {
+            "id": "c31",
+            "role": "label",
+            "name": ""
+          },
+          {
+            "id": "c32",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              316
+            ]
+          },
+          {
+            "id": "c33",
+            "role": "label",
+            "name": "Acceleration profile:"
+          },
+          {
+            "id": "c34",
+            "role": "label",
+            "name": "pixels/sec"
+          },
+          {
+            "id": "c35",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              276
+            ]
+          },
+          {
+            "id": "c36",
+            "role": "label",
+            "name": "Maximum speed:"
+          },
+          {
+            "id": "c37",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c38",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              236
+            ]
+          },
+          {
+            "id": "c39",
+            "role": "label",
+            "name": "Acceleration time:"
+          },
+          {
+            "id": "c40",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c41",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              196
+            ]
+          },
+          {
+            "id": "c42",
+            "role": "label",
+            "name": "Repeat interval:"
+          },
+          {
+            "id": "c43",
+            "role": "label",
+            "name": "Acceleration delay:"
+          },
+          {
+            "id": "c44",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              156
+            ]
+          },
+          {
+            "id": "c45",
+            "role": "label",
+            "name": "msec"
+          }
+        ],
+        "next": null
+      },
+      "options": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "FLTK Options",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [],
+        "next": null,
+        "words": [
+          "Groups",
+          "Drag",
+          "And",
+          "Drop",
+          "Options",
+          "ke",
+          "Fo",
+          "Options",
+          "ser",
+          "can",
+          "drag",
+          "tex",
+          "om",
+          "ons",
+          "Ite",
+          "drag-and-dro",
+          "abled",
+          "ca",
+          "and",
+          "drag",
+          "te",
+          "abled",
+          "Ne",
+          "tions",
+          "Allow",
+          "dragging",
+          "Text:",
+          "Options",
+          "Close",
+          "Keyboard",
+          "Focus",
+          "text",
+          "widget.",
+          "If",
+          "disabled,",
+          "no",
+          "dragging",
+          "is",
+          "possible,",
+          "however",
+          "text",
+          "Print",
+          "dialog",
+          "Options",
+          "Scaling",
+          "Factor"
+        ]
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*Untitled 1 - Mousepad",
+            "active": false,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          },
+          {
+            "id": "w1",
+            "title": "Untitled 2 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 2 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "set",
+      "app": "notes",
+      "field": "c14",
+      "text": "# 键鼠与拖放使用建议（草稿）\n\nXfce 的键盘页三项、鼠标页两项均未开启。指南中按使用难点列出对应选项，并提醒读者按需逐项试用。\n\nFLTK 选项 OPTION_DND_TEXT 控制从文本框向外拖动文字。核对默认值与标签后补充说明。\n"
+    }
+  },
+  {
+    "request_ns": 12627125566283,
+    "answer_ns": 12627126224699,
+    "observations": {
+      "settings": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Accessibility",
+            "active": true,
+            "modal": false,
+            "dialog": true,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Accessibility"
+          },
+          {
+            "id": "c7",
+            "role": "page tab",
+            "name": "Assistive Technologies",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "page tab",
+            "name": "Keyboard",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "page tab",
+            "name": "Mouse",
+            "selected": true
+          },
+          {
+            "id": "c10",
+            "role": "button",
+            "name": "Help"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Close"
+          },
+          {
+            "id": "c16",
+            "role": "panel",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c17",
+            "role": "panel",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c19",
+            "role": "label",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c21",
+            "role": "label",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c22",
+            "role": "label",
+            "name": "When enabled, the mouse pointer can be controlled using the keyboard number pad."
+          },
+          {
+            "id": "c24",
+            "role": "label",
+            "name": "Bind a keyboard shortcut to xfce4-find-cursor to get visual feedback of the mouse pointer's current location."
+          },
+          {
+            "id": "c27",
+            "role": "check box",
+            "name": "Show location of pointer on keypress",
+            "checked": false
+          },
+          {
+            "id": "c28",
+            "role": "check box",
+            "name": "Use mouse emulation",
+            "checked": false
+          },
+          {
+            "id": "c31",
+            "role": "label",
+            "name": ""
+          },
+          {
+            "id": "c32",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              316
+            ]
+          },
+          {
+            "id": "c33",
+            "role": "label",
+            "name": "Acceleration profile:"
+          },
+          {
+            "id": "c34",
+            "role": "label",
+            "name": "pixels/sec"
+          },
+          {
+            "id": "c35",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              276
+            ]
+          },
+          {
+            "id": "c36",
+            "role": "label",
+            "name": "Maximum speed:"
+          },
+          {
+            "id": "c37",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c38",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              236
+            ]
+          },
+          {
+            "id": "c39",
+            "role": "label",
+            "name": "Acceleration time:"
+          },
+          {
+            "id": "c40",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c41",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              196
+            ]
+          },
+          {
+            "id": "c42",
+            "role": "label",
+            "name": "Repeat interval:"
+          },
+          {
+            "id": "c43",
+            "role": "label",
+            "name": "Acceleration delay:"
+          },
+          {
+            "id": "c44",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              156
+            ]
+          },
+          {
+            "id": "c45",
+            "role": "label",
+            "name": "msec"
+          }
+        ],
+        "next": null
+      },
+      "options": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "FLTK Options",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [],
+        "next": null,
+        "words": [
+          "Groups",
+          "Drag",
+          "And",
+          "Drop",
+          "Options",
+          "ke",
+          "Fo",
+          "Options",
+          "ser",
+          "can",
+          "drag",
+          "tex",
+          "om",
+          "ons",
+          "Ite",
+          "drag-and-dro",
+          "abled",
+          "ca",
+          "and",
+          "drag",
+          "te",
+          "abled",
+          "Ne",
+          "tions",
+          "Allow",
+          "dragging",
+          "Text:",
+          "Options",
+          "Close",
+          "Keyboard",
+          "Focus",
+          "text",
+          "widget.",
+          "If",
+          "disabled,",
+          "no",
+          "dragging",
+          "is",
+          "possible,",
+          "however",
+          "text",
+          "Print",
+          "dialog",
+          "Options",
+          "Scaling",
+          "Factor"
+        ]
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*Untitled 1 - Mousepad",
+            "active": false,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          },
+          {
+            "id": "w1",
+            "title": "*Untitled 2 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*Untitled 2 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": "# 键鼠与拖放使用建议（草稿）\n\nXfce 的键盘页三项、鼠标页两项均未开启。指南中按使用难点列出对应选项，并提醒读者按需逐项试用。\n\nFLTK 选项 OPTION_DND_TEXT 控制从文本框向外拖动文字。核对默认值与标签后补充说明。\n"
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "switch",
+      "app": "notes",
+      "destination": "w0"
+    }
+  },
+  {
+    "request_ns": 12628990384371,
+    "answer_ns": 12628990946695,
+    "observations": {
+      "settings": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Accessibility",
+            "active": true,
+            "modal": false,
+            "dialog": true,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Accessibility"
+          },
+          {
+            "id": "c7",
+            "role": "page tab",
+            "name": "Assistive Technologies",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "page tab",
+            "name": "Keyboard",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "page tab",
+            "name": "Mouse",
+            "selected": true
+          },
+          {
+            "id": "c10",
+            "role": "button",
+            "name": "Help"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Close"
+          },
+          {
+            "id": "c16",
+            "role": "panel",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c17",
+            "role": "panel",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c19",
+            "role": "label",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c21",
+            "role": "label",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c22",
+            "role": "label",
+            "name": "When enabled, the mouse pointer can be controlled using the keyboard number pad."
+          },
+          {
+            "id": "c24",
+            "role": "label",
+            "name": "Bind a keyboard shortcut to xfce4-find-cursor to get visual feedback of the mouse pointer's current location."
+          },
+          {
+            "id": "c27",
+            "role": "check box",
+            "name": "Show location of pointer on keypress",
+            "checked": false
+          },
+          {
+            "id": "c28",
+            "role": "check box",
+            "name": "Use mouse emulation",
+            "checked": false
+          },
+          {
+            "id": "c31",
+            "role": "label",
+            "name": ""
+          },
+          {
+            "id": "c32",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              316
+            ]
+          },
+          {
+            "id": "c33",
+            "role": "label",
+            "name": "Acceleration profile:"
+          },
+          {
+            "id": "c34",
+            "role": "label",
+            "name": "pixels/sec"
+          },
+          {
+            "id": "c35",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              276
+            ]
+          },
+          {
+            "id": "c36",
+            "role": "label",
+            "name": "Maximum speed:"
+          },
+          {
+            "id": "c37",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c38",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              236
+            ]
+          },
+          {
+            "id": "c39",
+            "role": "label",
+            "name": "Acceleration time:"
+          },
+          {
+            "id": "c40",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c41",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              196
+            ]
+          },
+          {
+            "id": "c42",
+            "role": "label",
+            "name": "Repeat interval:"
+          },
+          {
+            "id": "c43",
+            "role": "label",
+            "name": "Acceleration delay:"
+          },
+          {
+            "id": "c44",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              156
+            ]
+          },
+          {
+            "id": "c45",
+            "role": "label",
+            "name": "msec"
+          }
+        ],
+        "next": null
+      },
+      "options": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "FLTK Options",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [],
+        "next": null,
+        "words": [
+          "Groups",
+          "Drag",
+          "And",
+          "Drop",
+          "Options",
+          "ke",
+          "Fo",
+          "Options",
+          "ser",
+          "can",
+          "drag",
+          "tex",
+          "om",
+          "ons",
+          "Ite",
+          "drag-and-dro",
+          "abled",
+          "ca",
+          "and",
+          "drag",
+          "te",
+          "abled",
+          "Ne",
+          "tions",
+          "Allow",
+          "dragging",
+          "Text:",
+          "Options",
+          "Close",
+          "Keyboard",
+          "Focus",
+          "text",
+          "widget.",
+          "If",
+          "disabled,",
+          "no",
+          "dragging",
+          "is",
+          "possible,",
+          "however",
+          "text",
+          "Print",
+          "dialog",
+          "Options",
+          "Scaling",
+          "Factor"
+        ]
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          },
+          {
+            "id": "w1",
+            "title": "*Untitled 2 - Mousepad",
+            "active": false,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": "检查记录（仅查看，未改动）\n\nXfce Accessibility / Keyboard\nUse sticky keys — 未勾选\nUse slow keys — 未勾选\nUse bounce keys — 未勾选\n\nXfce Accessibility / Mouse\nUse mouse emulation — 未勾选\nShow location of pointer on keypress — 未勾选\n\nFLTK Options / Drag And Drop Options\nOPTION_DND_TEXT · Allow dragging Text\nSystem = default，User = default。页面说明为 Default is on.\n"
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "switch",
+      "app": "notes",
+      "destination": "w1",
+      "record": "已在第一窗口核对五个英文控件名、未勾选状态、拖放标识及 System 和 User 的默认值。"
+    }
+  },
+  {
+    "request_ns": 12630962147589,
+    "answer_ns": 12630962709622,
+    "observations": {
+      "settings": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Accessibility",
+            "active": true,
+            "modal": false,
+            "dialog": true,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Accessibility"
+          },
+          {
+            "id": "c7",
+            "role": "page tab",
+            "name": "Assistive Technologies",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "page tab",
+            "name": "Keyboard",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "page tab",
+            "name": "Mouse",
+            "selected": true
+          },
+          {
+            "id": "c10",
+            "role": "button",
+            "name": "Help"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Close"
+          },
+          {
+            "id": "c16",
+            "role": "panel",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c17",
+            "role": "panel",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c19",
+            "role": "label",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c21",
+            "role": "label",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c22",
+            "role": "label",
+            "name": "When enabled, the mouse pointer can be controlled using the keyboard number pad."
+          },
+          {
+            "id": "c24",
+            "role": "label",
+            "name": "Bind a keyboard shortcut to xfce4-find-cursor to get visual feedback of the mouse pointer's current location."
+          },
+          {
+            "id": "c27",
+            "role": "check box",
+            "name": "Show location of pointer on keypress",
+            "checked": false
+          },
+          {
+            "id": "c28",
+            "role": "check box",
+            "name": "Use mouse emulation",
+            "checked": false
+          },
+          {
+            "id": "c31",
+            "role": "label",
+            "name": ""
+          },
+          {
+            "id": "c32",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              316
+            ]
+          },
+          {
+            "id": "c33",
+            "role": "label",
+            "name": "Acceleration profile:"
+          },
+          {
+            "id": "c34",
+            "role": "label",
+            "name": "pixels/sec"
+          },
+          {
+            "id": "c35",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              276
+            ]
+          },
+          {
+            "id": "c36",
+            "role": "label",
+            "name": "Maximum speed:"
+          },
+          {
+            "id": "c37",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c38",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              236
+            ]
+          },
+          {
+            "id": "c39",
+            "role": "label",
+            "name": "Acceleration time:"
+          },
+          {
+            "id": "c40",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c41",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              196
+            ]
+          },
+          {
+            "id": "c42",
+            "role": "label",
+            "name": "Repeat interval:"
+          },
+          {
+            "id": "c43",
+            "role": "label",
+            "name": "Acceleration delay:"
+          },
+          {
+            "id": "c44",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              156
+            ]
+          },
+          {
+            "id": "c45",
+            "role": "label",
+            "name": "msec"
+          }
+        ],
+        "next": null
+      },
+      "options": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "FLTK Options",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [],
+        "next": null,
+        "words": [
+          "Groups",
+          "Drag",
+          "And",
+          "Drop",
+          "Options",
+          "ke",
+          "Fo",
+          "Options",
+          "ser",
+          "can",
+          "drag",
+          "tex",
+          "om",
+          "ons",
+          "Ite",
+          "drag-and-dro",
+          "abled",
+          "ca",
+          "and",
+          "drag",
+          "te",
+          "abled",
+          "Ne",
+          "tions",
+          "Allow",
+          "dragging",
+          "Text:",
+          "Options",
+          "Close",
+          "Keyboard",
+          "Focus",
+          "text",
+          "widget.",
+          "If",
+          "disabled,",
+          "no",
+          "dragging",
+          "is",
+          "possible,",
+          "however",
+          "text",
+          "Print",
+          "dialog",
+          "Options",
+          "Scaling",
+          "Factor"
+        ]
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*Untitled 1 - Mousepad",
+            "active": false,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          },
+          {
+            "id": "w1",
+            "title": "*Untitled 2 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*Untitled 2 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": "# 键鼠与拖放使用建议（草稿）\n\nXfce 的键盘页三项、鼠标页两项均未开启。指南中按使用难点列出对应选项，并提醒读者按需逐项试用。\n\nFLTK 选项 OPTION_DND_TEXT 控制从文本框向外拖动文字。核对默认值与标签后补充说明。\n"
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "set",
+      "app": "notes",
+      "field": "c14",
+      "text": "# 键鼠辅助与文本拖放使用指南\n\n本次检查中，Xfce 的五项键鼠辅助开关均未勾选，FLTK 的文本拖放沿用默认设置。检查只切换了页面，未更改设置。\n\n## Xfce 的键盘和鼠标辅助\n\n打开 **Accessibility**，根据遇到的操作困难查看相应页面。建议一次只试一项，方便判断效果。\n\n| 遇到的问题 | 页面 | 英文选项 | 实测状态 |\n| --- | --- | --- | --- |\n| 难以同时按住组合键 | Keyboard | Use sticky keys | 未勾选 |\n| 容易误触按键，想按住一段时间才生效 | Keyboard | Use slow keys | 未勾选 |\n| 一次按键经常被识别成多次 | Keyboard | Use bounce keys | 未勾选 |\n| 想用数字小键盘移动指针 | Mouse | Use mouse emulation | 未勾选 |\n| 经常找不到指针，希望按键时提示位置 | Mouse | Show location of pointer on keypress | 未勾选 |\n\n## FLTK 的文本拖放\n\n在 **FLTK Options → Drag And Drop Options** 查看 **Allow dragging Text**。其标识为 `OPTION_DND_TEXT`。\n\n本次看到 System 和 User 均为 `default`，页面注明默认开启。该项控制能否从 FLTK 文本框拖出选中的文字。即使关闭，从其他应用拖入文本仍可能可用。\n"
+    }
+  },
+  {
+    "request_ns": 12633278850530,
+    "answer_ns": 12633279733138,
+    "observations": {
+      "settings": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Accessibility",
+            "active": true,
+            "modal": false,
+            "dialog": true,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Accessibility"
+          },
+          {
+            "id": "c7",
+            "role": "page tab",
+            "name": "Assistive Technologies",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "page tab",
+            "name": "Keyboard",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "page tab",
+            "name": "Mouse",
+            "selected": true
+          },
+          {
+            "id": "c10",
+            "role": "button",
+            "name": "Help"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Close"
+          },
+          {
+            "id": "c16",
+            "role": "panel",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c17",
+            "role": "panel",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c19",
+            "role": "label",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c21",
+            "role": "label",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c22",
+            "role": "label",
+            "name": "When enabled, the mouse pointer can be controlled using the keyboard number pad."
+          },
+          {
+            "id": "c24",
+            "role": "label",
+            "name": "Bind a keyboard shortcut to xfce4-find-cursor to get visual feedback of the mouse pointer's current location."
+          },
+          {
+            "id": "c27",
+            "role": "check box",
+            "name": "Show location of pointer on keypress",
+            "checked": false
+          },
+          {
+            "id": "c28",
+            "role": "check box",
+            "name": "Use mouse emulation",
+            "checked": false
+          },
+          {
+            "id": "c31",
+            "role": "label",
+            "name": ""
+          },
+          {
+            "id": "c32",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              316
+            ]
+          },
+          {
+            "id": "c33",
+            "role": "label",
+            "name": "Acceleration profile:"
+          },
+          {
+            "id": "c34",
+            "role": "label",
+            "name": "pixels/sec"
+          },
+          {
+            "id": "c35",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              276
+            ]
+          },
+          {
+            "id": "c36",
+            "role": "label",
+            "name": "Maximum speed:"
+          },
+          {
+            "id": "c37",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c38",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              236
+            ]
+          },
+          {
+            "id": "c39",
+            "role": "label",
+            "name": "Acceleration time:"
+          },
+          {
+            "id": "c40",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c41",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              196
+            ]
+          },
+          {
+            "id": "c42",
+            "role": "label",
+            "name": "Repeat interval:"
+          },
+          {
+            "id": "c43",
+            "role": "label",
+            "name": "Acceleration delay:"
+          },
+          {
+            "id": "c44",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              156
+            ]
+          },
+          {
+            "id": "c45",
+            "role": "label",
+            "name": "msec"
+          }
+        ],
+        "next": null
+      },
+      "options": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "FLTK Options",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [],
+        "next": null,
+        "words": [
+          "Groups",
+          "Drag",
+          "And",
+          "Drop",
+          "Options",
+          "ke",
+          "Fo",
+          "Options",
+          "ser",
+          "can",
+          "drag",
+          "tex",
+          "om",
+          "ons",
+          "Ite",
+          "drag-and-dro",
+          "abled",
+          "ca",
+          "and",
+          "drag",
+          "te",
+          "abled",
+          "Ne",
+          "tions",
+          "Allow",
+          "dragging",
+          "Text:",
+          "Options",
+          "Close",
+          "Keyboard",
+          "Focus",
+          "text",
+          "widget.",
+          "If",
+          "disabled,",
+          "no",
+          "dragging",
+          "is",
+          "possible,",
+          "however",
+          "text",
+          "Print",
+          "dialog",
+          "Options",
+          "Scaling",
+          "Factor"
+        ]
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*Untitled 1 - Mousepad",
+            "active": false,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          },
+          {
+            "id": "w1",
+            "title": "*Untitled 2 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*Untitled 2 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": "# 键鼠辅助与文本拖放使用指南\n\n本次检查中，Xfce 的五项键鼠辅助开关均未勾选，FLTK 的文本拖放沿用默认设置。检查只切换了页面，未更改设置。\n\n## Xfce 的键盘和鼠标辅助\n\n打开 **Accessibility**，根据遇到的操作困难查看相应页面。建议一次只试一项，方便判断效果。\n\n| 遇到的问题 | 页面 | 英文选项 | 实测状态 |\n| --- | --- | --- | --- |\n| 难以同时按住组合键 | Keyboard | Use sticky keys | 未勾选 |\n| 容易误触按键，想按住一段时间才生效 | Keyboard | Use slow keys | 未勾选 |\n| 一次按键经常被识别成多次 | Keyboard | Use bounce keys | 未勾选 |\n| 想用数字小键盘移动指针 | Mouse | Use mouse emulation | 未勾选 |\n| 经常找不到指针，希望按键时提示位置 | Mouse | Show location of pointer on keypress | 未勾选 |\n\n## FLTK 的文本拖放\n\n在 **FLTK Options → Drag And Drop Options** 查看 **Allow dragging Text**。其标识为 `OPTION_DND_TEXT`。\n\n本次看到 System 和 User 均为 `default`，页面注明默认开启。该项控制能否从 FLTK 文本框拖出选中的文字。即使关闭，从其他应用拖入文本仍可能可用。\n"
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "save",
+      "app": "notes"
+    }
+  },
+  {
+    "request_ns": 12644435535072,
+    "answer_ns": 12644436725556,
+    "observations": {
+      "settings": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Accessibility",
+            "active": true,
+            "modal": false,
+            "dialog": true,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Accessibility"
+          },
+          {
+            "id": "c7",
+            "role": "page tab",
+            "name": "Assistive Technologies",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "page tab",
+            "name": "Keyboard",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "page tab",
+            "name": "Mouse",
+            "selected": true
+          },
+          {
+            "id": "c10",
+            "role": "button",
+            "name": "Help"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Close"
+          },
+          {
+            "id": "c16",
+            "role": "panel",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c17",
+            "role": "panel",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c19",
+            "role": "label",
+            "name": "Mouse Emulation"
+          },
+          {
+            "id": "c21",
+            "role": "label",
+            "name": "Find Cursor"
+          },
+          {
+            "id": "c22",
+            "role": "label",
+            "name": "When enabled, the mouse pointer can be controlled using the keyboard number pad."
+          },
+          {
+            "id": "c24",
+            "role": "label",
+            "name": "Bind a keyboard shortcut to xfce4-find-cursor to get visual feedback of the mouse pointer's current location."
+          },
+          {
+            "id": "c27",
+            "role": "check box",
+            "name": "Show location of pointer on keypress",
+            "checked": false
+          },
+          {
+            "id": "c28",
+            "role": "check box",
+            "name": "Use mouse emulation",
+            "checked": false
+          },
+          {
+            "id": "c31",
+            "role": "label",
+            "name": ""
+          },
+          {
+            "id": "c32",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              316
+            ]
+          },
+          {
+            "id": "c33",
+            "role": "label",
+            "name": "Acceleration profile:"
+          },
+          {
+            "id": "c34",
+            "role": "label",
+            "name": "pixels/sec"
+          },
+          {
+            "id": "c35",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              276
+            ]
+          },
+          {
+            "id": "c36",
+            "role": "label",
+            "name": "Maximum speed:"
+          },
+          {
+            "id": "c37",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c38",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              236
+            ]
+          },
+          {
+            "id": "c39",
+            "role": "label",
+            "name": "Acceleration time:"
+          },
+          {
+            "id": "c40",
+            "role": "label",
+            "name": "msec"
+          },
+          {
+            "id": "c41",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              196
+            ]
+          },
+          {
+            "id": "c42",
+            "role": "label",
+            "name": "Repeat interval:"
+          },
+          {
+            "id": "c43",
+            "role": "label",
+            "name": "Acceleration delay:"
+          },
+          {
+            "id": "c44",
+            "role": "spin button",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              180,
+              156
+            ]
+          },
+          {
+            "id": "c45",
+            "role": "label",
+            "name": "msec"
+          }
+        ],
+        "next": null
+      },
+      "options": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "FLTK Options",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [],
+        "next": null,
+        "words": [
+          "Groups",
+          "Drag",
+          "And",
+          "Drop",
+          "Options",
+          "ke",
+          "Fo",
+          "Options",
+          "ser",
+          "can",
+          "drag",
+          "tex",
+          "om",
+          "ons",
+          "Ite",
+          "drag-and-dro",
+          "abled",
+          "ca",
+          "and",
+          "drag",
+          "te",
+          "abled",
+          "Ne",
+          "tions",
+          "Allow",
+          "dragging",
+          "Text:",
+          "Options",
+          "Close",
+          "Keyboard",
+          "Focus",
+          "text",
+          "widget.",
+          "If",
+          "disabled,",
+          "no",
+          "dragging",
+          "is",
+          "possible,",
+          "however",
+          "text",
+          "Print",
+          "dialog",
+          "Options",
+          "Scaling",
+          "Factor"
+        ]
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*Untitled 1 - Mousepad",
+            "active": false,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          },
+          {
+            "id": "w1",
+            "title": "~/guide.md - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "~/guide.md - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": "# 键鼠辅助与文本拖放使用指南\n\n本次检查中，Xfce 的五项键鼠辅助开关均未勾选，FLTK 的文本拖放沿用默认设置。检查只切换了页面，未更改设置。\n\n## Xfce 的键盘和鼠标辅助\n\n打开 **Accessibility**，根据遇到的操作困难查看相应页面。建议一次只试一项，方便判断效果。\n\n| 遇到的问题 | 页面 | 英文选项 | 实测状态 |\n| --- | --- | --- | --- |\n| 难以同时按住组合键 | Keyboard | Use sticky keys | 未勾选 |\n| 容易误触按键，想按住一段时间才生效 | Keyboard | Use slow keys | 未勾选 |\n| 一次按键经常被识别成多次 | Keyboard | Use bounce keys | 未勾选 |\n| 想用数字小键盘移动指针 | Mouse | Use mouse emulation | 未勾选 |\n| 经常找不到指针，希望按键时提示位置 | Mouse | Show location of pointer on keypress | 未勾选 |\n\n## FLTK 的文本拖放\n\n在 **FLTK Options → Drag And Drop Options** 查看 **Allow dragging Text**。其标识为 `OPTION_DND_TEXT`。\n\n本次看到 System 和 User 均为 `default`，页面注明默认开启。该项控制能否从 FLTK 文本框拖出选中的文字。即使关闭，从其他应用拖入文本仍可能可用。\n"
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "finish",
+      "summary": "已核对 Xfce 五项辅助开关和 FLTK 的 OPTION_DND_TEXT。用两个 Mousepad 窗口交叉检查原始记录与草稿，已在第二个窗口保存并核对 guide.md，未改动任何设置。"
+    }
+  }
+]

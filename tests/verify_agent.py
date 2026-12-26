@@ -43,7 +43,11 @@ def active(view):
 
 
 def field(view):
-    return single([item["text"] for item in view["items"] if "text" in item], "readable field")
+    # A calculator can also expose a read-only secondary status line.
+    return single(
+        [item["text"] for item in view["items"] if "text" in item and item.get("field")],
+        "primary editable field",
+    )
 
 
 def evaluations(turns):
@@ -259,7 +263,7 @@ def check_turns(task, turns, apps, times, gaps):
         task["turns"] == len(turns) == len(task["history"])
         and turns[0]["decision"]["plan"]
         and turns[-1]["decision"]["op"] == "finish"
-        and turns[-1]["decision"]["summary"] == task["summary"],
+        and turns[-1]["decision"]["summary"] == task.get("model_summary", task["summary"]),
         "missing milestones or completion",
     )
     consumed = 0
@@ -333,12 +337,34 @@ def check_turns(task, turns, apps, times, gaps):
 
 def verify(root, export=None):
     jobs, front = root / "jobs", root / "front"
-    files = [front / name for name in FRONT]
+    switching = load(front / "report.json").get("switching") is True
+    if switching:
+        import verify_switching
+
+        names, verify_input = verify_switching.FRONT, verify_switching.verify_front
+    else:
+        names, verify_input = FRONT, verify_front
+    files = [front / name for name in names]
     files.extend(jobs / name for name in ("scenario.json", "client.json", "decisions.json"))
     spec, client, turns = (load(f) for f in files[-3:])
-    report, times, gaps = verify_front(front, client)
+    report, times, gaps = verify_input(front, client)
     kind = spec["scenario"]
     task, apps = client["task"], client["apps"]
+    if "checks" in spec or "verification" in task:
+        validation = task.get("verification", {})
+        check(
+            validation.get("kind") == "checks"
+            and spec.get("checks")
+            and len(validation["results"]) == len(spec["checks"])
+            and all(
+                r["passed"] is True
+                and r["index"] == i
+                and r["app"] == c["app"]
+                and r["source"] == c["source"]
+                for i, (r, c) in enumerate(zip(validation["results"], spec["checks"]), 1)
+            ),
+            "declared checks did not pass",
+        )
     expected = (
         {"settings", "options", "notes"} if kind == "guide" else {"source", "numbers", "notes"}
     )
@@ -439,6 +465,15 @@ def verify(root, export=None):
         concurrent_keys=report["concurrent_keys"],
         task_keys=sum(task["start_ns"] < t < task["end_ns"] for t in times),
         moves=stats["planned_moves"],
+        **(
+            dict(
+                switches=stats["planned_switches"],
+                concurrent_switches=report["concurrent_switches"],
+                pastes=stats["verified_pastes"],
+            )
+            if switching
+            else {}
+        ),
         median_ms=round(statistics.median(gaps), 2),
         maximum_ms=round(max(gaps), 2),
         max_action_gap_ms=round(max(intervals), 2),

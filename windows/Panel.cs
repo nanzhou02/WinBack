@@ -19,6 +19,7 @@ internal sealed class WinBackPanel : Form
     private readonly CheckBox capture = new CheckBox();
     private readonly CheckBox pointer = new CheckBox();
     private readonly CheckBox relay = new CheckBox();
+    private readonly CheckBox peers = new CheckBox(), dialogs = new CheckBox(), titles = new CheckBox();
     private readonly bool child;
     private readonly Timer timer = new Timer { Interval = 500 };
     private readonly ToolTip tips = new ToolTip { AutoPopDelay = 12000 };
@@ -30,7 +31,7 @@ internal sealed class WinBackPanel : Form
     private int attempts;
 
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
         SetProcessDPIAware();
         Application.EnableVisualStyles();
@@ -38,6 +39,10 @@ internal sealed class WinBackPanel : Form
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         try
         {
+            if (args.Length!=0 && (args.Length!=2 || args[0]!="--slot" || !Grant.SelectSlot(args[1])))
+                throw new InvalidOperationException("请使用 --slot 名称。名称由小写英文字母开头，限 40 位字母、数字或短横线。");
+            if (Grant.Slot!="main" && SessionGuard.Here!=SessionGuard.ConsoleId)
+                throw new InvalidOperationException("额外的授权面板仅用于本机主会话。");
             if (SessionGuard.Here!=SessionGuard.ConsoleId && !SessionGuard.IsChild())
                 throw new InvalidOperationException("当前桌面没有通过子会话检测。请先运行本机主面板，确认子会话已连接，几秒后重开此面板。");
             Grant.BeginPanel();
@@ -96,7 +101,7 @@ internal sealed class WinBackPanel : Form
         using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) scale = g.DpiX / 96f;
         Font = new Font("Microsoft YaHei UI", 10.5f);
         child = SessionGuard.IsChild();
-        Text = (child ? "WinBack  ·  子会话" : "WinBack  ·  主会话") + "窗口授权";
+        Text = (child ? "WinBack  ·  子会话" : "WinBack  ·  主会话") + "窗口授权  ·  "+Grant.Slot;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
@@ -104,20 +109,21 @@ internal sealed class WinBackPanel : Form
         ForeColor = Ink;
         AutoScroll = true;
         Rectangle area = Screen.PrimaryScreen.WorkingArea;
-        int height = Math.Min(Px(628), area.Height - Px(60));
-        int width = Math.Min(Px(664) + (height < Px(628) ? SystemInformation.VerticalScrollBarWidth : 0),
+        int bodyHeight=child ? 754 : 804;
+        int height = Math.Min(Px(bodyHeight), area.Height - Px(60));
+        int width = Math.Min(Px(664) + (height < Px(bodyHeight) ? SystemInformation.VerticalScrollBarWidth : 0),
                              area.Width - Px(32));
         ClientSize = new Size(width, height);
-        AutoScrollMinSize = new Size(Px(664), Px(628));
-        Panel body = Place(this, new Panel(), 0, 0, 664, 628);
+        AutoScrollMinSize = new Size(Px(664), Px(bodyHeight));
+        Panel body = Place(this, new Panel(), 0, 0, 664, bodyHeight);
         Note(body, "WinBack", 21, 12, 128, 35, Ink, 18, true);
         Label session = Note(body, child ? "子会话" : "主会话", 155, 16, 78, 28,
                              child ? Color.FromArgb(44, 76, 146) : Teal, 10, true);
         session.BackColor = child ? Color.FromArgb(222, 232, 252) : Color.FromArgb(214, 237, 232);
         session.TextAlign = ContentAlignment.MiddleCenter;
-        Note(body, "授权本机会话中的一个窗口，最长 30 分钟", 22, 48, 381, 25, Muted, 10.5f, false);
+        Note(body, "授权名 "+Grant.Slot+"   ·   最长 30 分钟", 22, 48, 381, 25, Muted, 10.5f, false);
         demo = MakeButton(body, "打开演示", child ? 536 : 407, 21, 106, 38, Teal);
-        if (!child)
+        if (!child && Grant.Slot=="main")
         {
             openChild = MakeButton(body, "打开子会话", 525, 21, 117, 38, Teal);
             openChild.Click += delegate { OpenChild(); };
@@ -133,27 +139,43 @@ internal sealed class WinBackPanel : Form
         reload = MakeButton(box, "刷新", 516, 44, 84, 35, Teal);
         detail = Note(box, "", 18, 81, 584, 26, Muted, 9.5f, false);
 
-        Panel options = Place(body, new Panel { BackColor = Color.White }, 22, 216, 620, 224);
+        Panel options = Place(body, new Panel { BackColor = Color.White }, 22, 216, 620, 350);
         Note(options, "附加权限", 18, 8, 112, 31, Ink, 12, true);
         Note(options, "默认只读。控件信息会返回给 AI，可能含有业务数据。", 136, 8, 464, 31, Muted, 10, false);
         Permission(options, consent, "允许填写和点击", 49, "可修改字段、触发按钮、选项和开关。");
         Permission(options, capture, "允许窗口识别", 91, "可识别文字并获取窗口图片，可能含敏感信息。");
-        Permission(options, pointer, "允许子会话点击", 133,
-                   child ? "先启用上面两项。允许按图中位置实际点击。" : "仅在子会话面板中可用。主桌面不执行坐标点击。");
+        Permission(options, pointer, "允许子会话点击和拖动", 133,
+                   child ? "先启用上面两项。允许在子窗口内点击和拖动。" : "仅在子会话面板中可用。主桌面不执行坐标操作。");
         Permission(options, relay, child ? "允许主会话转发命令" : "绑定子会话中的同一程序", 175,
                    child ? "仅限同一用户。两边须授权同一程序和所需权限。" : "子会话也须授权，双方共同许可的操作才会执行。");
-        for (int y = 44; y <= 170; y += 42)
+        Permission(options, peers, "允许同类窗口", 217, "包含本进程下所有同窗口类的主窗口，含新开的窗口。");
+        Permission(options, dialogs, "允许所属模态弹窗", 259, "仅跟随同进程、父窗口已禁用的唯一模态弹窗。");
+        Permission(options, titles, "允许标题变化", 301, "窗口和进程身份仍须一致。可能切换到其他文档。");
+        for (int y = 44; y <= 296; y += 42)
             Place(options, new Panel { BackColor = BackColor }, 20, y, 580, 1);
 
-        status = Note(body, "未授权", 22, 449, 620, 32, Teal, 12, true);
-        hint = Note(body, "", 22, 482, 620, 28, Muted, 10, false);
-        start = MakeButton(body, "授权只读", 22, 519, 304, 43, Color.White);
+        status = Note(body, "未授权", 22, 575, 620, 32, Teal, 12, true);
+        hint = Note(body, "", 22, 608, 620, 28, Muted, 10, false);
+        start = MakeButton(body, "授权只读", 22, 645, 304, 43, Color.White);
         start.FlatAppearance.BorderSize = 0;
-        stop = MakeButton(body, "停止授权", 338, 519, 304, 43, Alert);
+        stop = MakeButton(body, "停止授权", 338, 645, 304, 43, Alert);
         Note(body, "请勿最小化目标窗口。可切到其他应用，个别程序仍可能抢焦点。",
-             22, 568, 620, 25, Muted, 10, false);
+             22, 694, 620, 25, Muted, 10, false);
         Note(body, "停止授权或关闭面板会阻止后续请求，已经发出的操作无法撤回。",
-             22, 593, 620, 25, Muted, 10, false);
+             22, 719, 620, 25, Muted, 10, false);
+        if (!child) {
+            Note(body,"其他程序的授权名",22,753,168,32,Ink,10,false);
+            var slot=Place(body,new TextBox { Text="app2", MaxLength=40, AccessibleName="新面板授权名" },190,756,242,32);
+            var add=MakeButton(body,"打开其他授权面板",444,750,198,38,Teal);
+            add.Click+=delegate {
+                if (!System.Text.RegularExpressions.Regex.IsMatch(slot.Text,@"\A[a-z][a-z0-9-]{0,39}\z") ||
+                    slot.Text==Grant.Slot) { hint.Text="请输入另一个授权名，如 calc 或 notes。"; return; }
+                try {
+                    using(var process=Process.Start(new ProcessStartInfo(Application.ExecutablePath,
+                        "--slot "+slot.Text){UseShellExecute=false})) {}
+                } catch(Exception ex) { hint.Text=ex.Message; }
+            };
+        }
 
         windows.SelectedIndexChanged += delegate { ResetPermissions(); Sync(); };
         consent.CheckedChanged += delegate { Sync(); };
@@ -169,6 +191,7 @@ internal sealed class WinBackPanel : Form
 
     private void ResetPermissions()
     {
+        peers.Checked=dialogs.Checked=titles.Checked=false;
         consent.Checked = capture.Checked = pointer.Checked = relay.Checked = false;
     }
 
@@ -177,7 +200,8 @@ internal sealed class WinBackPanel : Form
         Grant selected = windows.SelectedItem as Grant;
         bool idle = active == null && launching == null;
         windows.Enabled = reload.Enabled = demo.Enabled = idle;
-        consent.Enabled = capture.Enabled = relay.Enabled = idle && selected != null;
+        consent.Enabled = capture.Enabled = peers.Enabled=dialogs.Enabled=titles.Enabled=idle && selected != null;
+        relay.Enabled = Grant.Slot=="main" && idle && selected!=null;
         bool canPoint = child && consent.Checked && capture.Checked;
         pointer.Enabled = canPoint && idle && selected != null;
         if (!canPoint) pointer.Checked = false;
@@ -270,6 +294,9 @@ internal sealed class WinBackPanel : Form
         g.CanSee = capture.Checked;
         g.CanClick = child && g.CanAct && g.CanSee && pointer.Checked;
         g.AllowChild = relay.Checked;
+        g.FollowWindows=peers.Checked;
+        g.FollowDialogs=dialogs.Checked;
+        g.FollowTitle=titles.Checked;
         Grant.Publish(g);
         active = g;
         Sync();
@@ -304,6 +331,8 @@ internal sealed class WinBackPanel : Form
         if (current == null || (child && !SessionGuard.IsChild()) || current.Id != active.Id || current.Pid != active.Pid || current.Hwnd != active.Hwnd ||
             current.CanAct != active.CanAct || current.CanSee != active.CanSee ||
             current.CanClick != active.CanClick || current.AllowChild != active.AllowChild ||
+            current.FollowWindows!=active.FollowWindows || current.FollowDialogs!=active.FollowDialogs ||
+            current.FollowTitle!=active.FollowTitle ||
             current.UntilTicks <= DateTime.UtcNow.Ticks)
         {
             Revoke("授权已结束，请重新选择窗口");
@@ -312,12 +341,15 @@ internal sealed class WinBackPanel : Form
         TimeSpan left = new TimeSpan(Math.Max(0L, current.UntilTicks - DateTime.UtcNow.Ticks));
         string rights = current.CanAct ? "可操作控件" : "只读控件";
         if (current.CanSee) rights += " · 窗口识别";
-        if (current.CanClick) rights += " · 坐标点击";
+        if (current.CanClick) rights += " · 点击和拖动";
         if (current.AllowChild) rights += " · 已允许转发";
+        if (current.FollowWindows) rights += " · 多窗";
+        if (current.FollowDialogs) rights += " · 弹窗";
+        if (current.FollowTitle) rights += " · 变标题";
         status.Text = string.Format("{0}   ·   剩余 {1:00}:{2:00}", rights, (int)left.TotalMinutes, left.Seconds);
         hint.Text = child && !current.AllowChild ?
             "主会话无法调用此窗口。如需转发，请停止授权，重新选择窗口和权限。" :
-            "保持面板运行，在主会话的 Codex 中指定任务。目标窗口标题变化会结束授权。";
+            "保持面板运行。MCP 授权名为 "+Grant.Slot+"。"+(current.FollowTitle?"标题变化后需重新核对文档。":"标题变化会结束授权。");
     }
 
     protected override void Dispose(bool disposing)

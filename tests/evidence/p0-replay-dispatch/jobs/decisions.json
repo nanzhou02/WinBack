@@ -1,0 +1,4650 @@
+[
+  {
+    "request_ns": 12538131964184,
+    "answer_ns": 12538132906052,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*(Untitled)",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*(Untitled)"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "id,area,units,status\nR21,east,22,raedy\nR22,west,9,blocked\nR23,north,6,ready\nR24,east,25,raedy\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": ""
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "command",
+      "app": "source",
+      "command": "replace",
+      "plan": [
+        "在替换窗口纠正 R21 和 R24 的状态拼写",
+        "核实两处替换，保留暂缓状态并导出库存表",
+        "用计算器合计可发货数量，按每箱 8 件核算用箱数",
+        "按地区和编号列明发货与暂缓项目，保存发货清单"
+      ]
+    }
+  },
+  {
+    "request_ns": 12539477481955,
+    "answer_ns": 12539478983793,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*(Untitled)",
+            "active": false,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          },
+          {
+            "id": "w1",
+            "title": "Replace",
+            "active": true,
+            "modal": true,
+            "dialog": true,
+            "parent": "w0"
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Replace"
+          },
+          {
+            "id": "c4",
+            "role": "check box",
+            "name": "Replace all at once",
+            "checked": false
+          },
+          {
+            "id": "c5",
+            "role": "check box",
+            "name": "Match case",
+            "checked": false
+          },
+          {
+            "id": "c6",
+            "role": "text",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              109,
+              52
+            ],
+            "readable": true,
+            "text": ""
+          },
+          {
+            "id": "c7",
+            "role": "label",
+            "name": "Replace with:"
+          },
+          {
+            "id": "c8",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": false,
+            "field": true,
+            "position": [
+              109,
+              10
+            ],
+            "readable": true,
+            "text": ""
+          },
+          {
+            "id": "c9",
+            "role": "label",
+            "name": "Find what:"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Cancel"
+          },
+          {
+            "id": "c12",
+            "role": "button",
+            "name": "Find and Replace",
+            "disabled": true
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": ""
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "type",
+      "app": "source",
+      "field": "c8",
+      "text": "raedy"
+    }
+  },
+  {
+    "request_ns": 12540442744226,
+    "answer_ns": 12540443204309,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*(Untitled)",
+            "active": false,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          },
+          {
+            "id": "w1",
+            "title": "Replace",
+            "active": true,
+            "modal": true,
+            "dialog": true,
+            "parent": "w0"
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Replace"
+          },
+          {
+            "id": "c4",
+            "role": "check box",
+            "name": "Replace all at once",
+            "checked": false
+          },
+          {
+            "id": "c5",
+            "role": "check box",
+            "name": "Match case",
+            "checked": false
+          },
+          {
+            "id": "c6",
+            "role": "text",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              109,
+              52
+            ],
+            "readable": true,
+            "text": ""
+          },
+          {
+            "id": "c7",
+            "role": "label",
+            "name": "Replace with:"
+          },
+          {
+            "id": "c8",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": false,
+            "field": true,
+            "position": [
+              109,
+              10
+            ],
+            "readable": true,
+            "text": "raedy"
+          },
+          {
+            "id": "c9",
+            "role": "label",
+            "name": "Find what:"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Cancel"
+          },
+          {
+            "id": "c12",
+            "role": "button",
+            "name": "Find and Replace"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": ""
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "set",
+      "app": "source",
+      "field": "c6",
+      "text": "ready"
+    }
+  },
+  {
+    "request_ns": 12540967910232,
+    "answer_ns": 12540968731509,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*(Untitled)",
+            "active": false,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          },
+          {
+            "id": "w1",
+            "title": "Replace",
+            "active": true,
+            "modal": true,
+            "dialog": true,
+            "parent": "w0"
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Replace"
+          },
+          {
+            "id": "c4",
+            "role": "check box",
+            "name": "Replace all at once",
+            "checked": false
+          },
+          {
+            "id": "c5",
+            "role": "check box",
+            "name": "Match case",
+            "checked": false
+          },
+          {
+            "id": "c6",
+            "role": "text",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              109,
+              52
+            ],
+            "readable": true,
+            "text": "ready"
+          },
+          {
+            "id": "c7",
+            "role": "label",
+            "name": "Replace with:"
+          },
+          {
+            "id": "c8",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": false,
+            "field": true,
+            "position": [
+              109,
+              10
+            ],
+            "readable": true,
+            "text": "raedy"
+          },
+          {
+            "id": "c9",
+            "role": "label",
+            "name": "Find what:"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Cancel"
+          },
+          {
+            "id": "c12",
+            "role": "button",
+            "name": "Find and Replace"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": ""
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "press",
+      "app": "source",
+      "target": "Replace all at once"
+    }
+  },
+  {
+    "request_ns": 12541534963980,
+    "answer_ns": 12541535698378,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*(Untitled)",
+            "active": false,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          },
+          {
+            "id": "w1",
+            "title": "Replace",
+            "active": true,
+            "modal": true,
+            "dialog": true,
+            "parent": "w0"
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "dialog",
+            "name": "Replace"
+          },
+          {
+            "id": "c4",
+            "role": "check box",
+            "name": "Replace all at once",
+            "checked": true
+          },
+          {
+            "id": "c5",
+            "role": "check box",
+            "name": "Match case",
+            "checked": false
+          },
+          {
+            "id": "c6",
+            "role": "text",
+            "name": "",
+            "focused": false,
+            "multiline": false,
+            "field": true,
+            "position": [
+              109,
+              52
+            ],
+            "readable": true,
+            "text": "ready"
+          },
+          {
+            "id": "c7",
+            "role": "label",
+            "name": "Replace with:"
+          },
+          {
+            "id": "c8",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": false,
+            "field": true,
+            "position": [
+              109,
+              10
+            ],
+            "readable": true,
+            "text": "raedy"
+          },
+          {
+            "id": "c9",
+            "role": "label",
+            "name": "Find what:"
+          },
+          {
+            "id": "c11",
+            "role": "button",
+            "name": "Cancel"
+          },
+          {
+            "id": "c12",
+            "role": "button",
+            "name": "Find and Replace"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": ""
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "press",
+      "app": "source",
+      "target": "Find and Replace"
+    }
+  },
+  {
+    "request_ns": 12541999123607,
+    "answer_ns": 12542000156218,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*(Untitled)",
+            "active": false,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          },
+          {
+            "id": "w1",
+            "title": "",
+            "active": true,
+            "modal": true,
+            "dialog": true,
+            "parent": "w0"
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "alert",
+            "name": "Information"
+          },
+          {
+            "id": "c6",
+            "role": "label",
+            "name": "2 strings replaced"
+          },
+          {
+            "id": "c7",
+            "role": "button",
+            "name": "OK"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": ""
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "press",
+      "app": "source",
+      "target": "OK"
+    }
+  },
+  {
+    "request_ns": 12542679226557,
+    "answer_ns": 12542679655432,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*(Untitled)",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*(Untitled)"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "id,area,units,status\nR21,east,22,ready\nR22,west,9,blocked\nR23,north,6,ready\nR24,east,25,ready\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": ""
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "save",
+      "app": "source"
+    }
+  },
+  {
+    "request_ns": 12548007879077,
+    "answer_ns": 12548008819362,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "corrected.csv",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "corrected.csv"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "id,area,units,status\nR21,east,22,ready\nR22,west,9,blocked\nR23,north,6,ready\nR24,east,25,ready\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": ""
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "set",
+      "app": "numbers",
+      "field": "c36",
+      "text": "22+6+25",
+      "plan": [
+        "已核实替换两处并导出纠正后的 CSV",
+        "只合计 ready 的 R21、R23、R24 三单",
+        "用合计件数测算最少箱数，在清单单列 R22 暂缓"
+      ]
+    }
+  },
+  {
+    "request_ns": 12550557550591,
+    "answer_ns": 12550558149940,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "corrected.csv",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "corrected.csv"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "id,area,units,status\nR21,east,22,ready\nR22,west,9,blocked\nR23,north,6,ready\nR24,east,25,ready\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": "22+6+25"
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "press",
+      "app": "numbers",
+      "target": "result"
+    }
+  },
+  {
+    "request_ns": 12553347689942,
+    "answer_ns": 12553355408431,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "corrected.csv",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "corrected.csv"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "id,area,units,status\nR21,east,22,ready\nR22,west,9,blocked\nR23,north,6,ready\nR24,east,25,ready\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": "53"
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "set",
+      "app": "numbers",
+      "field": "c36",
+      "text": "53/8"
+    }
+  },
+  {
+    "request_ns": 12555523937356,
+    "answer_ns": 12555525068613,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "corrected.csv",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "corrected.csv"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "id,area,units,status\nR21,east,22,ready\nR22,west,9,blocked\nR23,north,6,ready\nR24,east,25,ready\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": "53/8"
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "press",
+      "app": "numbers",
+      "target": "result"
+    }
+  },
+  {
+    "request_ns": 12557223357646,
+    "answer_ns": 12557223749707,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "corrected.csv",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "corrected.csv"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "id,area,units,status\nR21,east,22,ready\nR22,west,9,blocked\nR23,north,6,ready\nR24,east,25,ready\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": "6.625"
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "set",
+      "app": "notes",
+      "field": "c14",
+      "text": "# 发货清单\n\n**可发货 53 件，按每箱最多 8 件计算，最少需要 7 箱。**\n\n## 可发货\n\n| 编号 | 地区 | 件数 | 状态 |\n| --- | --- | ---: | --- |\n| R21 | east | 22 | ready |\n| R24 | east | 25 | ready |\n| R23 | north | 6 | ready |\n\n53 ÷ 8 = 6.625，向上取整为 7 箱。按地区装箱时，east 的 47 件用 6 箱，north 的 6 件用 1 箱。\n\n## 暂缓发货\n\nR22（west）共 9 件，状态为 blocked，未计入本次发货。\n\n已核对库存表的两处拼写修正。R21 和 R24 的状态均已由 raedy 更正为 ready，修正表见 `corrected.csv`。\n"
+    }
+  },
+  {
+    "request_ns": 12560332432020,
+    "answer_ns": 12560333183534,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "corrected.csv",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "corrected.csv"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "id,area,units,status\nR21,east,22,ready\nR22,west,9,blocked\nR23,north,6,ready\nR24,east,25,ready\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": "6.625"
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "*Untitled 1 - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "*Untitled 1 - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": "# 发货清单\n\n**可发货 53 件，按每箱最多 8 件计算，最少需要 7 箱。**\n\n## 可发货\n\n| 编号 | 地区 | 件数 | 状态 |\n| --- | --- | ---: | --- |\n| R21 | east | 22 | ready |\n| R24 | east | 25 | ready |\n| R23 | north | 6 | ready |\n\n53 ÷ 8 = 6.625，向上取整为 7 箱。按地区装箱时，east 的 47 件用 6 箱，north 的 6 件用 1 箱。\n\n## 暂缓发货\n\nR22（west）共 9 件，状态为 blocked，未计入本次发货。\n\n已核对库存表的两处拼写修正。R21 和 R24 的状态均已由 raedy 更正为 ready，修正表见 `corrected.csv`。\n"
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "save",
+      "app": "notes"
+    }
+  },
+  {
+    "request_ns": 12568468925852,
+    "answer_ns": 12568469386674,
+    "observations": {
+      "source": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "corrected.csv",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "corrected.csv"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Options",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              28
+            ],
+            "readable": true,
+            "text": "id,area,units,status\nR21,east,22,ready\nR22,west,9,blocked\nR23,north,6,ready\nR24,east,25,ready\n"
+          }
+        ],
+        "next": null
+      },
+      "numbers": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "Calculator",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "Calculator"
+          },
+          {
+            "id": "c4",
+            "role": "menu",
+            "name": "Calculator",
+            "selected": false
+          },
+          {
+            "id": "c5",
+            "role": "menu",
+            "name": "Mode",
+            "selected": false
+          },
+          {
+            "id": "c6",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c13",
+            "role": "button",
+            "name": "0"
+          },
+          {
+            "id": "c14",
+            "role": "button",
+            "name": "1"
+          },
+          {
+            "id": "c15",
+            "role": "button",
+            "name": "x_squared"
+          },
+          {
+            "id": "c16",
+            "role": "button",
+            "name": "7"
+          },
+          {
+            "id": "c17",
+            "role": "button",
+            "name": "undo"
+          },
+          {
+            "id": "c18",
+            "role": "button",
+            "name": "square_root"
+          },
+          {
+            "id": "c19",
+            "role": "button",
+            "name": "clear"
+          },
+          {
+            "id": "c20",
+            "role": "button",
+            "name": "end_group"
+          },
+          {
+            "id": "c21",
+            "role": "button",
+            "name": "start_group"
+          },
+          {
+            "id": "c22",
+            "role": "button",
+            "name": "result"
+          },
+          {
+            "id": "c23",
+            "role": "button",
+            "name": "add"
+          },
+          {
+            "id": "c24",
+            "role": "button",
+            "name": "subtract"
+          },
+          {
+            "id": "c25",
+            "role": "button",
+            "name": "multiply"
+          },
+          {
+            "id": "c26",
+            "role": "button",
+            "name": "3"
+          },
+          {
+            "id": "c27",
+            "role": "button",
+            "name": "percentage"
+          },
+          {
+            "id": "c28",
+            "role": "button",
+            "name": "numeric_point"
+          },
+          {
+            "id": "c29",
+            "role": "button",
+            "name": "2"
+          },
+          {
+            "id": "c30",
+            "role": "button",
+            "name": "divide"
+          },
+          {
+            "id": "c31",
+            "role": "button",
+            "name": "6"
+          },
+          {
+            "id": "c32",
+            "role": "button",
+            "name": "5"
+          },
+          {
+            "id": "c33",
+            "role": "button",
+            "name": "9"
+          },
+          {
+            "id": "c34",
+            "role": "button",
+            "name": "8"
+          },
+          {
+            "id": "c35",
+            "role": "button",
+            "name": "4"
+          },
+          {
+            "id": "c36",
+            "role": "editbar",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              7,
+              34
+            ],
+            "readable": true,
+            "text": "6.625"
+          },
+          {
+            "id": "c38",
+            "role": "text",
+            "name": "",
+            "readable": true,
+            "text": ""
+          }
+        ],
+        "next": null
+      },
+      "notes": {
+        "windows": [
+          {
+            "id": "w0",
+            "title": "~/dispatch.md - Mousepad",
+            "active": true,
+            "modal": false,
+            "dialog": false,
+            "parent": null
+          }
+        ],
+        "items": [
+          {
+            "id": "c0",
+            "role": "frame",
+            "name": "~/dispatch.md - Mousepad"
+          },
+          {
+            "id": "c7",
+            "role": "menu",
+            "name": "File",
+            "selected": false
+          },
+          {
+            "id": "c8",
+            "role": "menu",
+            "name": "Edit",
+            "selected": false
+          },
+          {
+            "id": "c9",
+            "role": "menu",
+            "name": "Search",
+            "selected": false
+          },
+          {
+            "id": "c10",
+            "role": "menu",
+            "name": "View",
+            "selected": false
+          },
+          {
+            "id": "c11",
+            "role": "menu",
+            "name": "Document",
+            "selected": false
+          },
+          {
+            "id": "c12",
+            "role": "menu",
+            "name": "Help",
+            "selected": false
+          },
+          {
+            "id": "c14",
+            "role": "text",
+            "name": "",
+            "focused": true,
+            "multiline": true,
+            "field": true,
+            "position": [
+              1,
+              30
+            ],
+            "readable": true,
+            "text": "# 发货清单\n\n**可发货 53 件，按每箱最多 8 件计算，最少需要 7 箱。**\n\n## 可发货\n\n| 编号 | 地区 | 件数 | 状态 |\n| --- | --- | ---: | --- |\n| R21 | east | 22 | ready |\n| R24 | east | 25 | ready |\n| R23 | north | 6 | ready |\n\n53 ÷ 8 = 6.625，向上取整为 7 箱。按地区装箱时，east 的 47 件用 6 箱，north 的 6 件用 1 箱。\n\n## 暂缓发货\n\nR22（west）共 9 件，状态为 blocked，未计入本次发货。\n\n已核对库存表的两处拼写修正。R21 和 R24 的状态均已由 raedy 更正为 ready，修正表见 `corrected.csv`。\n"
+          }
+        ],
+        "next": null
+      }
+    },
+    "rejection": "",
+    "decision": {
+      "op": "finish",
+      "summary": "替换提示和 CSV 复核一致，共纠正两处。已保存 corrected.csv 和 dispatch.md。三单共 53 件，至少装 7 箱。R22 的 9 件暂缓发货。"
+    }
+  }
+]

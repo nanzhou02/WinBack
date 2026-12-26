@@ -19,21 +19,31 @@ if [[ -z "$csc" ]]; then
 fi
 [[ -f "$csc" && -d "$lib" ]] || { echo '无法定位 .NET 8 编译器或运行库。' >&2; exit 2; }
 testdir=$(mktemp -d)
-trap 'rm -f -- "$testdir"/{Runner.dll,Runner.runtimeconfig.json,libuser32.dll.so,results.txt,Test.dll,words.tsv,ocr.txt}; rmdir "$testdir"' EXIT
+trap 'rm -f -- "$testdir"/{Runner.dll,Runner.runtimeconfig.json,libuser32.dll.so,results.txt,Test.dll,words.tsv,ocr.txt,adapter,test-document.txt,WindowApi.dll}; rmdir "$testdir"' EXIT
 printf 'Linux .NET runtime %s, mocked native interfaces\n' "$version"
-gcc -shared -fPIC -Werror -Wall tests/screen.c -o "$testdir/libuser32.dll.so"
+gcc -shared -fPIC -Werror -Wall tests/screen.c tests/window_api.c -o "$testdir/libuser32.dll.so"
 refs=()
 for f in "$lib"/*.dll; do refs+=("-r:$f"); done
 "$dotnet_bin" "$csc" -noconfig -nostdlib+ -nologo -langversion:12 -main:Runner \
-    "-out:$testdir/Runner.dll" "${refs[@]}" tests/Runner.cs tests/Stubs.cs ./WinBack.cs ./Router.cs ./Capabilities.cs
+    "-out:$testdir/Runner.dll" "${refs[@]}" tests/Runner.cs tests/Stubs.cs ./WinBack.cs ./Router.cs ./Capabilities.cs ./Scope.cs
 printf '{"runtimeOptions":{"tfm":"net8.0","framework":{"name":"Microsoft.NETCore.App","version":"%s"}}}\n' "$version" > "$testdir/Runner.runtimeconfig.json"
 "$dotnet_bin" "$testdir/Runner.dll" | tee "$testdir/results.txt"
-grep -Fxq 'Total: 153, failures: 0' "$testdir/results.txt"
+grep -Fxq 'Total: 196, failures: 0' "$testdir/results.txt"
+"$dotnet_bin" "$csc" -noconfig -nostdlib+ -nologo -langversion:5 -main:WindowApi \
+    "-out:$testdir/WindowApi.dll" "${refs[@]}" tests/WindowApi.cs ./Common.cs
+"$dotnet_bin" exec --runtimeconfig "$testdir/Runner.runtimeconfig.json" "$testdir/WindowApi.dll" | tee -a "$testdir/results.txt"
+grep -Fxq 'Window API: 20, failures: 0' "$testdir/results.txt"
+if [[ -n "${WB_BROKER_PYTHON:-}" ]]; then
+    export WB_DOTNET="$dotnet_bin" WB_RUNNER="$testdir/Runner.dll"
+    printf '%s\n' '#!/usr/bin/env bash' 'exec "$WB_DOTNET" "$WB_RUNNER" "$@"' >"$testdir/adapter"
+    chmod +x "$testdir/adapter"
+    "$WB_BROKER_PYTHON" -B ../tests/windows_contract.py "$testdir/adapter"
+fi
 if [[ "${1:-}" == --no-ocr ]]; then exit 0; fi
 command -v tesseract >/dev/null || { echo '另需安装 Tesseract 和英语数据，或使用 --no-ocr。' >&2; exit 2; }
 echo 'Tesseract English recognition + original WinBack.Matches'
 tesseract tests/synthetic.png stdout -l eng --psm 6 tsv > "$testdir/words.tsv"
 "$dotnet_bin" "$csc" -noconfig -nostdlib+ -nologo -langversion:12 -main:Test \
-  "-out:$testdir/Test.dll" "${refs[@]}" tests/Test.cs tests/Runner.cs tests/Stubs.cs ./WinBack.cs ./Router.cs ./Capabilities.cs
+  "-out:$testdir/Test.dll" "${refs[@]}" tests/Test.cs tests/Runner.cs tests/Stubs.cs ./WinBack.cs ./Router.cs ./Capabilities.cs ./Scope.cs
 "$dotnet_bin" exec --runtimeconfig "$testdir/Runner.runtimeconfig.json" "$testdir/Test.dll" "$testdir/words.tsv" | tee "$testdir/ocr.txt"
 grep -Fxq 'Checks: 8, failures: 0' "$testdir/ocr.txt"

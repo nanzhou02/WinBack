@@ -55,4 +55,4 @@ python3 tests/verify_live.py "$run"
 bash windows/test-linux.sh
 ```
 
-本轮通过 18 项 MCP 适配与票据测试、16 项 Linux 测试。Windows 脚本另需 [.NET 与 OCR 工具链](../windows/README.md)，本轮在 Linux 上完成交叉编译、153 项模拟逻辑检查和 8 项 OCR 检查。
+初版联测通过 18 项 MCP 适配与票据测试、16 项 Linux 测试、153 项 Windows 模拟逻辑检查和 8 项 OCR 检查。Windows 脚本另需 [.NET 与 OCR 工具链](../windows/README.md)。最新结果见[多平台回归](P0.md)。

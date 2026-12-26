@@ -8,6 +8,9 @@ internal static class Bridge {
         public Guid main {get;set;}
         public bool act {get;set;}
         public bool see {get;set;}
+        public bool dialogs {get;set;}
+        public bool titles {get;set;}
+        public bool windows {get;set;}
     }
     public static string Forward(Grant parent,string[] args) {
         Grant.action="forward:"+String.Join(" ",args);
@@ -47,6 +50,7 @@ namespace System.Drawing.Imaging {
  public sealed class ImageFormat { public static ImageFormat Png=new ImageFormat(); }
 }
 static class ChildClick {
+ public static void Drag(Grant g,int x,int y,int endX,int endY,int w,int h,Action callback) {callback();Grant.action="drag:"+x+","+y+"-"+endX+","+endY;}
  public static void Click(Grant g,int x,int y,int w,int h,Action callback) {callback();Grant.action="point:"+x+","+y;}
 }
 namespace System.Windows.Automation {

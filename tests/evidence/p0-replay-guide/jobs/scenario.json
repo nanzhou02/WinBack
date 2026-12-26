@@ -1,0 +1,52 @@
+{
+  "scenario": "guide",
+  "goal": "不改设置，检查 settings 中键盘辅助选项和鼠标辅助选项，核对 options 里拖放分类的实际选项名。在 notes 的第一个文档记录这几个检查项，另开一个独立窗口草拟中文建议，再切回第一窗口交叉核对。最后回到草稿窗口写成中文使用指南并保存，包含实测的开关状态、原始英文控件名称和拖放选项标识。",
+  "seed": null,
+  "scope": {
+    "settings": {
+      "primary_dialog": "Accessibility",
+      "targets": [
+        "Keyboard",
+        "Mouse"
+      ]
+    },
+    "options": {
+      "visual": true,
+      "preview": true,
+      "targets": [
+        "Drag"
+      ]
+    },
+    "notes": {
+      "read": true,
+      "edit": true,
+      "switch": true,
+      "commands": [
+        "new_window"
+      ],
+      "export": "guide.md"
+    }
+  },
+  "checks": [
+    {
+      "app": "notes",
+      "source": "export",
+      "contains": "OPTION_DND_TEXT"
+    },
+    {
+      "app": "notes",
+      "source": "export",
+      "contains": "Allow dragging Text"
+    },
+    {
+      "app": "notes",
+      "source": "export",
+      "contains": "Use sticky keys"
+    },
+    {
+      "app": "notes",
+      "source": "export",
+      "contains": "Use mouse emulation"
+    }
+  ]
+}

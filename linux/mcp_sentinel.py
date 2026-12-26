@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Monitor a private surrogate foreground during a trusted local MCP client run.
 
-Usage: python3 linux/mcp_sentinel.py --out EMPTY_DIRECTORY [--moving] -- COMMAND ...
+Usage: python3 linux/mcp_sentinel.py --out EMPTY_DIRECTORY [--moving|--switching] -- COMMAND ...
 The command inherits a disposable X display and bus. This tests desktop isolation,
 not a system security boundary. Use synthetic data; command.log contains client output.
 All timestamps use the host's monotonic nanosecond clock.
@@ -40,11 +40,9 @@ def terminate(proc):
         proc.wait()
 
 
-def monitor(desk, out, moving, command, report, timeout):
+def single_editor(desk, out):
     from winback import bench
-    from winback.desktop import Stop
 
-    report.update(display=desk.name, server_pid=desk.server)
     path = out / "foreground.txt"
     with path.open("xb") as file:
         file.write(bench.MARKER)
@@ -55,11 +53,26 @@ def monitor(desk, out, moving, command, report, timeout):
     for key in ("a", "c", "End"):
         front.chord("Control_L", key)
         time.sleep(0.12)
+    return front
+
+
+def monitor(desk, out, moving, command, report, timeout):
+    from winback.desktop import Stop
+
+    if report.get("switching"):
+        import switch_typist
+
+        front, type_stream = switch_typist.setup(desk, out), switch_typist.type_stream
+    else:
+        from winback import bench
+
+        front, type_stream = single_editor(desk, out), bench.type_stream
+    report.update(display=desk.name, server_pid=desk.server)
 
     started, stop = threading.Event(), threading.Event()
     with ThreadPoolExecutor(max_workers=1) as pool:
         writer = pool.submit(
-            bench.type_stream, front, out, started, stop, moving, deadline_seconds=timeout + 20
+            type_stream, front, out, started, stop, moving, deadline_seconds=timeout + 20
         )
         try:
             if not started.wait(5):
@@ -106,6 +119,8 @@ def worker():
     report = dict(
         ok=False, moving=moving, start_ns=None, end_ns=None, command_exit=None, foreground=None
     )
+    if sys.argv[3] == "switching":
+        report["switching"] = True
     try:
         with session() as desk:
             monitor(desk, out, moving, sys.argv[5:], report, timeout)
@@ -127,8 +142,14 @@ def main():
     parser.add_argument(
         "--timeout", type=int, default=150, help="trusted client runtime in seconds, from 10 to 900"
     )
-    parser.add_argument(
+    motion = parser.add_mutually_exclusive_group()
+    motion.add_argument(
         "--moving", action="store_true", help="alternate foreground pointer positions"
+    )
+    motion.add_argument(
+        "--switching",
+        action="store_true",
+        help="switch test editors and paste synthetic Chinese text",
     )
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
@@ -155,7 +176,7 @@ def main():
             "import mcp_sentinel; mcp_sentinel.worker()",
             str(out),
             str(result),
-            "moving" if args.moving else "stationary",
+            "moving" if args.moving else "switching" if args.switching else "stationary",
             str(args.timeout),
             *args.command[1:],
         ]
@@ -170,8 +191,12 @@ def main():
                 stderr=subprocess.STDOUT,
             )
             try:
-                if proc.wait(timeout=args.timeout + 45) == 0 and result.is_file():
+                code = proc.wait(timeout=args.timeout + 45)
+                if result.is_file():
                     report = json.loads(result.read_text())
+                    if code:
+                        report.update(ok=False, supervisor_exit=code)
+                        report.setdefault("error", "display supervisor failed; see sentinel.log")
             except subprocess.TimeoutExpired:
                 report["error"] = "sentinel exceeded its deadline"
             finally:

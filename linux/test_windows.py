@@ -3,6 +3,7 @@
 import hashlib
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -104,6 +105,28 @@ class Ownership(unittest.TestCase):
             router.handle(request)
         router._delegate.assert_called_once()
 
+    def test_observation_can_follow_focus_transition_but_never_resend(self):
+        router = windows.Windows.__new__(windows.Windows)
+        first = ({"active_ref": "one"}, {1: row(active=True)}, 1)
+        next_view = ({"active_ref": "two"}, {1: row(), 2: row(1, True, True)}, 2)
+        router._refresh = Mock(side_effect=[first, next_view, next_view])
+        router._delegate = Mock(
+            side_effect=[windows.FocusChanged("changed"), dict(title="Replace")]
+        )
+        self.assertEqual(router.handle(dict(command="observe"))["window_ref"], "two")
+        self.assertEqual(router._delegate.call_count, 2)
+        router._refresh = Mock(return_value=first)
+        router._delegate = Mock(side_effect=windows.FocusChanged("changed"))
+        router.pending = ("nonce", time.monotonic() + 10, None)
+        with self.assertRaises(Stop):
+            router.handle(dict(command="execute", nonce="nonce"))
+        router._delegate.assert_called_once()
+        self.assertIsNone(router.pending)
+        router._delegate = Mock(side_effect=Stop("protected window"))
+        with self.assertRaises(Stop):
+            router.handle(dict(command="observe"))
+        router._delegate.assert_called_once()
+
     def test_unmapped_handles_are_retired(self):
         router = windows.Windows.__new__(windows.Windows)
         router.refs = {1: "old", 2: "keep", 3: "old3"}
@@ -116,6 +139,21 @@ class Ownership(unittest.TestCase):
         ]
         router._event_guard()
         self.assertEqual(router.refs, {2: "keep"})
+
+    def test_provider_interruption_discards_scan_but_never_reuses_a_ref(self):
+        router = windows.Windows.__new__(windows.Windows)
+        router.current = Mock()
+        router._refresh = Mock(return_value=({"active_ref": "one"}, {1: row(active=True)}, 1))
+        exc = controls.InspectionInterrupted("unstable provider")
+        router._delegate = Mock(side_effect=[exc, dict(title="Ready")])
+        with patch.object(windows.time, "sleep"):
+            self.assertEqual(router.handle(dict(command="observe"))["title"], "Ready")
+        self.assertTrue(router.bridge_seen and router.current.seen_bridge)
+        self.assertEqual(router._delegate.call_count, 2)
+        router._delegate = Mock(side_effect=exc)
+        with self.assertRaises(controls.InspectionInterrupted):
+            router.handle(dict(command="read", ref="old"))
+        router._delegate.assert_called_once()
 
 
 class Collection(unittest.TestCase):
@@ -156,6 +194,15 @@ class Collection(unittest.TestCase):
             with self.assertRaises(Stop):
                 windows.collect(self.out, self.file.name, hashlib.sha256(data).hexdigest())
         self.assertFalse((self.out / self.file.name).exists())
+
+    def test_poll_only_until_exact_bytes_are_present(self):
+        self.assertIsNone(windows.saved_document("pending.md", self.digest))
+        for data in (b"", self.data[:2], b"wrong\n"):
+            self.file.write_bytes(data)
+            self.assertIsNone(windows.saved_document(self.file.name, self.digest))
+        self.file.write_bytes(self.data)
+        self.assertEqual(windows.saved_document(self.file.name, self.digest), self.data)
+        self.assertEqual(list(self.out.iterdir()), [])
 
     def test_no_symlinks_hardlinks_or_special_files(self):
         link = self.file.with_name("link.md")

@@ -6,6 +6,7 @@ using System.IO.MemoryMappedFiles;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 // A grant is a short-lived selection in this user's interactive session.
@@ -21,9 +22,16 @@ public sealed class Grant
     public long Started;
     public long UntilTicks;
     public bool CanAct, CanSee, CanClick, AllowChild;
+    public bool FollowWindows, FollowDialogs, FollowTitle;
     public Guid Id;
     private static MemoryMappedFile holder;
-    private static readonly string Map = @"Local\WinBack-v2-" + WindowsIdentity.GetCurrent().User.Value;
+    public static string Slot = "main";
+    public static bool SelectSlot(string name) {
+        if (holder!=null || name==null || !Regex.IsMatch(name,@"\A[a-z][a-z0-9-]{0,39}\z")) return false;
+        Slot=name;
+        return true;
+    }
+    private static string Map {get {return @"Local\WinBack-v3-" + WindowsIdentity.GetCurrent().User.Value+"-"+Slot;}}
     private const int Capacity = 32768;
 
     public override string ToString() {
@@ -38,6 +46,14 @@ public sealed class Grant
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr h);
+    [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr h, uint relation);
+    [DllImport("user32.dll", EntryPoint="GetWindowLongW")] private static extern int GetWindowLong(IntPtr h,int index);
+    public static bool Multiline(int handle) {
+        IntPtr h=new IntPtr(handle);
+        string cls=Text(h,false);
+        return (cls.Equals("Edit",StringComparison.OrdinalIgnoreCase) ||
+            cls.StartsWith("RichEdit",StringComparison.OrdinalIgnoreCase)) && (GetWindowLong(h,-16)&4)!=0;
+    }
 
     public static int Owner(IntPtr h) {
         int pid = 0;
@@ -76,20 +92,62 @@ public sealed class Grant
         try {
             IntPtr h = new IntPtr(Hwnd);
             if (Owner(h) != Pid || !IsWindowVisible(h) || ClassName != Text(h,false)
-                || Title != Text(h,true)) return false;
+                || (!FollowTitle && Title != Text(h,true))) return false;
             using (Process p = Process.GetProcessById(Pid)) {
                 return p.StartTime.ToUniversalTime().Ticks == Started && p.ProcessName == App;
             }
         } catch (Exception) { return false; }
     }
+    // This process has already been selected by HWND, executable and start time.
+    // Other regular top levels require the additional same-class panel grant.
+    // Only a visible, direct owner edge can extend a disabled window to a modal.
+    public Grant[] Related(bool owned) {
+        var result=new List<Grant>();
+        IntPtr anchor=new IntPtr(Hwnd);
+        bool safe=true;
+        if (!EnumWindows(delegate(IntPtr h,IntPtr ignored) {
+            try {
+                if (!IsWindowVisible(h)) return true;
+                IntPtr parent=GetWindow(h,4); // GW_OWNER
+                // A preselected owned top level must not bypass the dialog
+                // grant by being presented as an independent main window.
+                if (!owned && h==anchor && parent!=IntPtr.Zero) {safe=false; return false;}
+                if (owned ? parent!=anchor : (h!=anchor && (parent!=IntPtr.Zero || !FollowWindows))) return true;
+                if (Owner(h)!=Pid) {
+                    if(owned || h==anchor) safe=false;
+                    return true;
+                }
+                string cls=Text(h,false);
+                if(!owned && cls!=ClassName) return true;
+                if(cls.Length==0 || cls.Length>=1023 || cls=="#32768") {safe=false; return true;}
+                var item=(Grant)MemberwiseClone();
+                item.Hwnd=h.ToInt64();
+                item.ClassName=cls;
+                item.Title=Text(h,true);
+                if(item.Title.Length>=1023 || (!owned && String.IsNullOrWhiteSpace(item.Title))) safe=false;
+                if(h==anchor && !FollowTitle && Title!=item.Title) safe=false;
+                if(!item.ValidWindow() || GetWindow(h,4)!=parent || Text(h,true)!=item.Title) safe=false;
+                result.Add(item);
+            } catch {safe=false;}
+            return safe;
+        },IntPtr.Zero) || !safe)
+            throw new InvalidOperationException("窗口归属、标题或进程无法确认。请人工检查。");
+        result.Sort(delegate(Grant a,Grant b) {
+            if(a.Hwnd==b.Hwnd) return 0;
+            if(a.Hwnd==Hwnd) return -1;
+            if(b.Hwnd==Hwnd) return 1;
+            return a.Hwnd.CompareTo(b.Hwnd);
+        });
+        return result.ToArray();
+    }
     // Only the panel keeps the mapping open. The CLI reopens it for each check.
     public static void BeginPanel() {
         holder = MemoryMappedFile.CreateNew(Map, Capacity);
-        SessionGuard.PanelStarted();
+        if (Slot=="main") SessionGuard.PanelStarted();
     }
     public static void EndPanel() {
         if (holder == null) return;
-        try { Publish(null); } finally { holder.Dispose(); holder = null; SessionGuard.PanelEnded(); }
+        try { Publish(null); } finally { holder.Dispose(); holder = null; if(Slot=="main") SessionGuard.PanelEnded(); }
     }
     private static void Access(bool write, Action<MemoryMappedViewStream> action) {
         using (var mutex = new Mutex(false, Map+"-lock")) {
@@ -114,6 +172,7 @@ public sealed class Grant
             using (var data = new BinaryWriter(view, Encoding.UTF8, true)) {
                 data.Write(grant.Id.ToByteArray()); data.Write(grant.UntilTicks); data.Write(grant.CanAct);
                 data.Write(grant.CanSee); data.Write(grant.CanClick); data.Write(grant.AllowChild);
+                data.Write(grant.FollowWindows); data.Write(grant.FollowDialogs); data.Write(grant.FollowTitle);
                 data.Write(grant.Hwnd); data.Write(grant.Pid); data.Write(grant.Started);
                 data.Write(grant.Title); data.Write(grant.ClassName); data.Write(grant.App); data.Flush();
             }
@@ -129,7 +188,8 @@ public sealed class Grant
                 if (view.ReadByte() != 1) return;
                 using (var data = new BinaryReader(view, Encoding.UTF8, true)) {
                     g = new Grant {Id=new Guid(data.ReadBytes(16)), UntilTicks=data.ReadInt64(),
-                        CanAct=data.ReadBoolean(), CanSee=data.ReadBoolean(), CanClick=data.ReadBoolean(), AllowChild=data.ReadBoolean(), Hwnd=data.ReadInt64(), Pid=data.ReadInt32(),
+                        CanAct=data.ReadBoolean(), CanSee=data.ReadBoolean(), CanClick=data.ReadBoolean(), AllowChild=data.ReadBoolean(),
+                        FollowWindows=data.ReadBoolean(), FollowDialogs=data.ReadBoolean(), FollowTitle=data.ReadBoolean(), Hwnd=data.ReadInt64(), Pid=data.ReadInt32(),
                         Started=data.ReadInt64(), Title=data.ReadString(), ClassName=data.ReadString(),
                         App=data.ReadString()};
                 }

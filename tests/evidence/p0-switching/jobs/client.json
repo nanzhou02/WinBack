@@ -1,0 +1,388 @@
+{
+  "client_display": ":275",
+  "mode": "replay-client",
+  "apps": {
+    "source": {
+      "program": "l3afpad",
+      "pid": 45415,
+      "display": ":315",
+      "server_pid": 45375,
+      "window": 8388611,
+      "title": "(Untitled)",
+      "atspi": true,
+      "final_windows": [
+        {
+          "title": "*(Untitled)",
+          "active": true,
+          "dialog": false,
+          "modal": false
+        }
+      ]
+    },
+    "numbers": {
+      "program": "mate-calc",
+      "pid": 45491,
+      "display": ":316",
+      "server_pid": 45434,
+      "window": 8388611,
+      "title": "Calculator",
+      "atspi": true,
+      "final_windows": [
+        {
+          "title": "Calculator",
+          "active": true,
+          "dialog": false,
+          "modal": false
+        }
+      ]
+    },
+    "notes": {
+      "program": "mousepad",
+      "pid": 45552,
+      "display": ":317",
+      "server_pid": 45512,
+      "window": 8388611,
+      "title": "Untitled 1 - Mousepad",
+      "atspi": true,
+      "final_windows": [
+        {
+          "title": "~/quote.md - Mousepad",
+          "active": true,
+          "dialog": false,
+          "modal": false
+        }
+      ]
+    }
+  },
+  "images": {
+    "source.png": "7fcd2f59fab0897e5feaac6af739fdf2d1f2a71e920cae8aa5ea45a6eee7fc44",
+    "numbers.png": "3bc9ce2cfe923924eaa9fe2c0a64b4a0235d50e74f8ca1f7c1aaa6278e78c988",
+    "notes.png": "28b9c91283974e8a8725b8aeb850b85839ed7f0866bfbe84198832dbe9e99d86"
+  },
+  "protocol": "2025-11-25",
+  "task": {
+    "state": "complete",
+    "plan": [
+      "按照询价单核算两种物料的商品合计",
+      "按满 900 元的规则核对折扣、运费和应付",
+      "编写中文报价单并核对保存结果"
+    ],
+    "turns": 7,
+    "actions": 9,
+    "artifacts": {
+      "notes": {
+        "file": "quote.md",
+        "bytes": 529,
+        "sha256": "633f677d62228f8631365bd83f6fee6e5da5a8ea93b1be0998d76c8f9db5e953"
+      }
+    },
+    "maybe_submitted": false,
+    "retry_automatically": false,
+    "summary": "Verified 6 declared checks against the observed results.",
+    "model_summary": "Q-481 已保存为 quote.md。核对两次计算器显示，商品合计 1190 元，减免 119 元，运费 0 元，最终应付 1071 元。",
+    "verification": {
+      "kind": "checks",
+      "results": [
+        {
+          "index": 1,
+          "app": "source",
+          "source": "document",
+          "test": "equals",
+          "passed": true
+        },
+        {
+          "index": 2,
+          "app": "numbers",
+          "source": "field",
+          "test": "equals",
+          "passed": true
+        },
+        {
+          "index": 3,
+          "app": "notes",
+          "source": "export",
+          "test": "contains",
+          "passed": true
+        },
+        {
+          "index": 4,
+          "app": "notes",
+          "source": "export",
+          "test": "contains_field",
+          "passed": true
+        },
+        {
+          "index": 5,
+          "app": "notes",
+          "source": "export",
+          "test": "contains",
+          "passed": true
+        },
+        {
+          "index": 6,
+          "app": "notes",
+          "source": "export",
+          "test": "contains",
+          "passed": true
+        }
+      ]
+    },
+    "steps": [
+      {
+        "app": "numbers",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Calculator",
+        "modal": false,
+        "window": 8388611,
+        "pid": 45491,
+        "display": ":316",
+        "server_pid": 45434,
+        "start_ns": 13183019922321,
+        "execution_ns": 13183488959730,
+        "time_ns": 13183878842906,
+        "end_ns": 13183879252538,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "editbar"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "numbers",
+        "op": "click",
+        "action": "click",
+        "route": "AT-SPI",
+        "title": "Calculator",
+        "modal": false,
+        "window": 8388611,
+        "pid": 45491,
+        "display": ":316",
+        "server_pid": 45434,
+        "start_ns": 13187032605041,
+        "execution_ns": 13187468710908,
+        "time_ns": 13187677387468,
+        "end_ns": 13187677963301,
+        "verified": false,
+        "control": {
+          "name": "result",
+          "role": "button"
+        },
+        "observed_change": true,
+        "condition_met": true
+      },
+      {
+        "app": "numbers",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Calculator",
+        "modal": false,
+        "window": 8388611,
+        "pid": 45491,
+        "display": ":316",
+        "server_pid": 45434,
+        "start_ns": 13189414834015,
+        "execution_ns": 13189590376222,
+        "time_ns": 13189850521139,
+        "end_ns": 13189850913916,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "editbar"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "numbers",
+        "op": "click",
+        "action": "click",
+        "route": "AT-SPI",
+        "title": "Calculator",
+        "modal": false,
+        "window": 8388611,
+        "pid": 45491,
+        "display": ":316",
+        "server_pid": 45434,
+        "start_ns": 13191700883402,
+        "execution_ns": 13192083783483,
+        "time_ns": 13192379929640,
+        "end_ns": 13192380681714,
+        "verified": false,
+        "control": {
+          "name": "result",
+          "role": "button"
+        },
+        "observed_change": true,
+        "condition_met": true
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Untitled 1 - Mousepad",
+        "modal": false,
+        "window": 8388611,
+        "pid": 45552,
+        "display": ":317",
+        "server_pid": 45512,
+        "start_ns": 13193953448377,
+        "execution_ns": 13194224861716,
+        "time_ns": 13194508963657,
+        "end_ns": 13194509572084,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "text"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "notes",
+        "op": "command",
+        "action": "command",
+        "route": "XTEST",
+        "title": "*Untitled 1 - Mousepad",
+        "modal": false,
+        "window": 8388611,
+        "pid": 45552,
+        "display": ":317",
+        "server_pid": 45512,
+        "start_ns": 13196305773543,
+        "execution_ns": 13196672935874,
+        "time_ns": 13197063019814,
+        "end_ns": 13197064043706,
+        "verified": false,
+        "command": "save_as",
+        "evidence": {
+          "private_display": ":317",
+          "focused_window": 8388611,
+          "xtest": true
+        },
+        "observed_change": true
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "action": "set",
+        "route": "AT-SPI",
+        "title": "Save As",
+        "modal": true,
+        "window": 8388688,
+        "pid": 45552,
+        "display": ":317",
+        "server_pid": 45512,
+        "start_ns": 13197673779051,
+        "execution_ns": 13197806928896,
+        "time_ns": 13197942433322,
+        "end_ns": 13197942751904,
+        "verified": true,
+        "control": {
+          "name": "",
+          "role": "text"
+        }
+      },
+      {
+        "app": "notes",
+        "op": "click",
+        "action": "click",
+        "route": "AT-SPI",
+        "title": "Save As",
+        "modal": true,
+        "window": 8388688,
+        "pid": 45552,
+        "display": ":317",
+        "server_pid": 45512,
+        "start_ns": 13198866496379,
+        "execution_ns": 13199043546018,
+        "time_ns": 13199212828784,
+        "end_ns": 13199213444717,
+        "verified": false,
+        "control": {
+          "name": "Save",
+          "role": "button"
+        },
+        "observed_change": true
+      },
+      {
+        "app": "notes",
+        "op": "collect",
+        "action": "collect",
+        "route": "verified file",
+        "title": "~/quote.md - Mousepad",
+        "modal": false,
+        "window": 8388611,
+        "pid": 45552,
+        "display": ":317",
+        "server_pid": 45512,
+        "start_ns": 13200026221485,
+        "execution_ns": 13200029581854,
+        "time_ns": 13200037215495,
+        "end_ns": 13200037564207,
+        "verified": true,
+        "sha256": "633f677d62228f8631365bd83f6fee6e5da5a8ea93b1be0998d76c8f9db5e953",
+        "bytes": 529
+      }
+    ],
+    "history": [
+      {
+        "app": "numbers",
+        "op": "set",
+        "field": "c36",
+        "record": "Q-481 的纸盒为 19 个，每个 30 元。贴纸为 31 张，每张 20 元。",
+        "plan": [
+          "按照询价单核算两种物料的商品合计",
+          "按满 900 元的规则核对折扣、运费和应付",
+          "编写中文报价单并核对保存结果"
+        ]
+      },
+      {
+        "app": "numbers",
+        "op": "press",
+        "target": "result",
+        "timeout_ms": 8000,
+        "until": {
+          "source": "field",
+          "role": "editbar",
+          "equals": "1190"
+        }
+      },
+      {
+        "app": "numbers",
+        "op": "set",
+        "field": "c36",
+        "record": "计算器显示商品合计 1190 元，达到 900 元门槛，适用九折且免运费。"
+      },
+      {
+        "app": "numbers",
+        "op": "press",
+        "target": "result",
+        "timeout_ms": 8000,
+        "until": {
+          "source": "field",
+          "role": "editbar",
+          "equals": "1071"
+        }
+      },
+      {
+        "app": "notes",
+        "op": "set",
+        "field": "c14",
+        "record": "计算器确认九折应付 1071 元，折扣 119 元，运费 0 元。"
+      },
+      {
+        "app": "notes",
+        "op": "save",
+        "record": "已核对报价单正文，纸盒 570 元、贴纸 620 元，应付金额与计算器读数一致。"
+      },
+      {
+        "op": "finish"
+      }
+    ],
+    "start_ns": 13177767790317,
+    "end_ns": 13202776342722
+  }
+}

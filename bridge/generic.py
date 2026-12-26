@@ -6,7 +6,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from .native import Refused
+from .native import InspectionInterrupted, Refused
 
 
 @dataclass(frozen=True)
@@ -132,6 +132,8 @@ class Applications:
                 dict(command=command, visual_allowed=app in self.visual, **params)
             )
         except WorkerError as exc:
+            if command == "read" and exc.inspection_interrupted and not exc.uncertain:
+                raise InspectionInterrupted(str(exc)) from exc
             raise Refused(str(exc), uncertain=exc.uncertain) from exc
         if (
             data.get("strict_background") is not True

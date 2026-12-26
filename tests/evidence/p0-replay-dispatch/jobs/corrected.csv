@@ -1,0 +1,5 @@
+id,area,units,status
+R21,east,22,ready
+R22,west,9,blocked
+R23,north,6,ready
+R24,east,25,ready

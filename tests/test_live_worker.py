@@ -13,10 +13,32 @@ from unittest.mock import patch
 
 from bridge import live_worker as controller
 from bridge.live_worker import Worker, WorkerError
-from linux.winback.live_worker import MAX_FRAME, receive, send
+from linux.winback.live_worker import MAX_FRAME, direct_children, receive, send
 
 
 class Framing(unittest.TestCase):
+    def test_missing_proc_children_lists_only_direct_unreaped_helpers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            proc = Path(directory)
+            me = os.getpid()
+            for pid, data in (
+                (50, f"50 (helper) S {me} 0"),
+                (52, "52 (nested) S 50 0"),
+                (54, f"54 (name ) with spaces) S {me} 0"),
+                (56, "56 (unrelated) S 1 0"),
+                (57, f"58 (mismatch) S {me} 0"),
+                (59, "no longer readable"),
+            ):
+                path = proc / str(pid)
+                path.mkdir()
+                (path / "stat").write_text(data)
+            (proc / "60").mkdir()
+            self.assertEqual(sorted(direct_children(proc)), [50, 54])
+            child_list = proc / "self" / "task" / str(me) / "children"
+            child_list.parent.mkdir(parents=True)
+            child_list.write_text("54 0 1 ")
+            self.assertEqual(direct_children(proc), [54])
+
     def test_unicode_and_frame_boundaries(self):
         left, right = socket.socketpair()
         with left, right:
@@ -50,11 +72,16 @@ from linux.winback import live_worker as child
 class Stop(RuntimeError):
     pass
 
+class InspectionInterrupted(Stop):
+    pass
+
 class Live:
     def __init__(self, window, out):
         self.out = out
 
     def handle(self, request):
+        if request.get("interrupted"):
+            raise InspectionInterrupted("tree unavailable")
         if request.get("stop"):
             raise Stop("try observing again")
         if request.get("crash"):
@@ -73,6 +100,7 @@ def session():
 
 Windows = Live
 sys.modules["linux.winback.desktop"] = sys.modules["linux.winback.windows"] = sys.modules[__name__]
+sys.modules["linux.winback.controls"] = sys.modules[__name__]
 child.IDLE_SECONDS = float(sys.argv.pop())
 with patch.object(child.subprocess, "run"):
     child.main()
@@ -140,6 +168,17 @@ class Lifecycle(unittest.TestCase):
         self.assertEqual(worker._process.returncode, 0)
         with self.assertRaises(WorkerError):
             worker.call(request)
+
+    def test_only_an_interrupted_inspection_before_read_gets_the_marker(self):
+        worker = self.start()
+        for command in ("read", "observe", "plan", "execute"):
+            with self.assertRaisesRegex(WorkerError, "tree unavailable") as exc:
+                worker.call({"command": command, "interrupted": True})
+            self.assertEqual(exc.exception.inspection_interrupted, command == "read")
+            self.assertEqual(exc.exception.uncertain, command == "execute")
+        with self.assertRaises(WorkerError) as exc:
+            worker.call({"command": "read", "stop": True})
+        self.assertFalse(exc.exception.inspection_interrupted)
 
     def test_disconnect_and_idle_exit(self):
         for disconnected in (True, False):

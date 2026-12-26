@@ -140,24 +140,48 @@ internal static class ChildClick
     }
 
     public static void Click(Grant g,int x,int y,int width,int height,Action verify) {
+        Pointer(g,x,y,x,y,width,height,false,verify);
+    }
+
+    public static void Drag(Grant g,int x,int y,int endX,int endY,int width,int height,Action verify) {
+        Require(endX>=0 && endX<width && endY>=0 && endY<height && (endX!=x || endY!=y),
+            "请在同一预览内选择不同的拖动终点。");
+        Pointer(g,x,y,endX,endY,width,height,true,verify);
+    }
+
+    private static void Pointer(Grant g,int x,int y,int endX,int endY,int width,int height,bool drag,Action verify) {
         Require(verify!=null && width>0 && height>0 && x>=0 && x<width && y>=0 && y<height,
             "请先完成授权校验并提供有效的识别位置。");
         var elapsed=Stopwatch.StartNew();
         CheckAuthorization(g);
-        Point before, after;
-        IntPtr hit=CheckTarget(g,x,y,width,height,out before);
+        int distance=Math.Max(Math.Abs(endX-x),Math.Abs(endY-y));
+        int count=drag ? Math.Min(64,Math.Max(1,(distance+7)/8)) : 0;
         const uint MoveAbsoluteVirtual=0x0001|0x8000|0x4000, LeftDown=0x0002, LeftUp=0x0004;
-        var events=new Input[] {
-            new Input { Mouse=new Mouse { X=before.X, Y=before.Y, Flags=MoveAbsoluteVirtual } },
-            new Input { Mouse=new Mouse { Flags=LeftDown } },
-            new Input { Mouse=new Mouse { Flags=LeftUp } }
-        };
+        var events=new Input[count+3];
+        var path=new Point[count+1];
+        IntPtr hit=IntPtr.Zero;
+        for(int i=0;i<=count;i++) {
+            Point p=new Point{X=x+(endX-x)*i/Math.Max(count,1),Y=y+(endY-y)*i/Math.Max(count,1)};
+            path[i]=p;
+            Point before;
+            IntPtr current=CheckTarget(g,p.X,p.Y,width,height,out before);
+            if(i==0) hit=current;
+            Require(current==hit,"不跨控件或窗口拖动。");
+            events[i==0?0:i+1]=new Input{Mouse=new Mouse{X=before.X,Y=before.Y,
+                Flags=MoveAbsoluteVirtual | (drag ? 0x2000u : 0u)}};
+        }
+        events[1]=new Input{Mouse=new Mouse{Flags=LeftDown}};
+        events[events.Length-1]=new Input{Mouse=new Mouse{Flags=LeftUp}};
         int size=Marshal.SizeOf(typeof(Input));
         verify(); // Parent must confirm. Re-check local state after its response.
         CheckAuthorization(g);
-        Require(CheckTarget(g,x,y,width,height,out after)==hit &&
-            after.X==before.X && after.Y==before.Y && elapsed.ElapsedMilliseconds<1500,
-            "确认超时或点击点已变化，请先查看子桌面。");
+        for(int i=0;i<=count;i++) {
+            Point after;
+            Mouse before=events[i==0?0:i+1].Mouse;
+            Require(CheckTarget(g,path[i].X,path[i].Y,width,height,out after)==hit &&
+                after.X==before.X && after.Y==before.Y && elapsed.ElapsedMilliseconds<1500,
+                "确认超时或路径已变化，请先查看子桌面。");
+        }
         // A single serialized batch, strictly mouse input, no fallback or retry.
         uint inserted=SendInput((uint)events.Length,events,size);
         if (inserted!=events.Length)

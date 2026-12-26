@@ -24,6 +24,10 @@ if hasattr(_ROLE, "SWITCH"):
     _TOGGLE.add(_ROLE.SWITCH)
 
 
+class InspectionInterrupted(Stop):
+    """An AT-SPI provider failed while traversing the tree, before any action."""
+
+
 def _protect(node):
     """Reject a password anywhere in the frame, before exporting metadata."""
     require(node.get_role() != _ROLE.PASSWORD_TEXT, "protected window")
@@ -159,7 +163,7 @@ def inspect(window):
             app._winback_controls = (window, targets)
         return app, rows, complete
     except GLib.Error as exc:
-        raise Stop("AT-SPI inspection failed") from exc
+        raise InspectionInterrupted("AT-SPI inspection failed") from exc
 
 
 def _read(node):
