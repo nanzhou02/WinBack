@@ -25,6 +25,8 @@ def require(ok, message):
 
 def exercise(app, slot, pid, result):
     call = Service(Windows(grants={app: slot}, agents={app})).call
+    if app=="wechat":
+        result["classic_counts"]=Windows()._native("--slot",slot,"probe")["uia"]
     probe = call("winback_probe", dict(app=app))["probe"]
     require(probe["foreground"]["allowed"] and probe["session"] == "main", "wrong desktop")
     result["can_act"] = probe["canAct"]

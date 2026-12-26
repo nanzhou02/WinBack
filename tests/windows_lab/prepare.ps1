@@ -7,7 +7,7 @@ New-Item -Type Directory -Path $work -ErrorAction Stop | Out-Null
 
 function Get-SignedProgram($url, $name, $sha, $vendor) {
     $path = Join-Path $work $name
-    & curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 120 --retry 1 -o $path $url
+    & curl.exe -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 260 --retry 1 -o $path $url
     if ($LASTEXITCODE) { throw "download failed ($LASTEXITCODE)" }
     $actual = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
     $sig = Get-AuthenticodeSignature -FilePath $path
@@ -18,26 +18,19 @@ function Get-SignedProgram($url, $name, $sha, $vendor) {
     return $path
 }
 
-# SHA-256 from microsoft/winget-pkgs, Tencent.WeChat.Universal 4.2.2.13.
-try {
-    $wx = Get-SignedProgram 'https://dldir1v6.qq.com/weixin/Universal/Windows/WeChatWin_4.2.2.exe' 'WeChatWin.exe' `
-        'B844DE4F3A13C3BCA14B5946FAC657C91CC4A2BFAA7F61FA227CFD9E28BB58E3' 'Tencent'
-    $dest = Join-Path $work 'wx'
-    & 7z.exe x -y "-o$dest" $wx | Out-Null
-    if ($LASTEXITCODE) { throw 'NSIS extraction failed' }
-    $archive = @(Get-ChildItem $dest -Recurse -Filter 'install.7z' -File)
-    if ($archive.Count -ne 1) { throw 'Missing the application payload' }
-    & 7z.exe x -y "-o$dest" $archive[0].FullName | Out-Null
-    if ($LASTEXITCODE) { throw 'Payload extraction failed' }
-    $binary = @(Get-ChildItem $dest -Recurse -Filter 'Weixin.exe' -File)
-    if ($binary.Count -ne 1) { throw "found $($binary.Count) Weixin executables" }
-    $sig = Get-AuthenticodeSignature -FilePath $binary[0].FullName
-    if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Tencent') {
-        throw 'Weixin publisher check failed'
-    }
-    Write-Host "LAB-Weixin version=$($binary[0].VersionInfo.FileVersion)"
-    New-Item -Type File -Path (Join-Path $work 'wx-ready') | Out-Null
-} catch { throw "Weixin preparation failed. $($_.Exception.Message)" }
+# SHA-256 from microsoft/winget-pkgs, Tencent.WeChat 3.9.12.57 (classic).
+$wx = Get-SignedProgram 'https://dldir1v6.qq.com/weixin/Windows/WeChatSetup.exe' 'WeChatClassic.exe' `
+    'C29FC05630CFC95EF6483F6B5B52AABFE74265BB260E210E78AE437D305D8990' 'Tencent'
+$dest = Join-Path $work 'wx'
+& 7z.exe x -y "-o$dest" $wx | Out-Null
+if ($LASTEXITCODE) { throw 'NSIS extraction failed' }
+$binary = Get-Item -LiteralPath (Join-Path $dest '[3.9.12.57]\WeChat.exe')
+$sig = Get-AuthenticodeSignature -LiteralPath $binary.FullName
+if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Tencent') {
+    throw 'WeChat publisher check failed'
+}
+Write-Host "LAB-WeChat Classic version=$($binary.VersionInfo.FileVersion)"
+New-Item -Type File -Path (Join-Path $work 'wx-ready') | Out-Null
 
 # SHA-256 from microsoft/winget-pkgs, Microsoft.Office 16.0.20527.20150.
 if ($env:WB_VIEWER -ne 'true') { return }
