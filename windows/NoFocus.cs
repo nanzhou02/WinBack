@@ -123,18 +123,6 @@ internal static class NoFocus
                 var button=Pattern<Button>(target,10000);
                 Need(button!=null);
                 send=legacy.DoDefaultAction;
-                if(g.App=="Weixin" && c.Name=="Network proxy settings" &&
-                    g.ClassName=="Qt51514QWindowIcon" && Environment.GetEnvironmentVariable("WB_LAB")=="github-hosted") {
-                    var label=target.Property(30100) as string;
-                    var framework=target.Property(30024) as string;
-                    var native=target.Property(30012) as string;
-                    var detail=String.Format("qt={0} framework={1} default={2} role={3} state={4} custom={5}",
-                        framework=="Qt",framework=="Win32",!String.IsNullOrEmpty(label),target.Property(30095),
-                        target.Property(30096),!String.IsNullOrEmpty(native));
-                    System.IO.File.WriteAllText(System.IO.Path.Combine(Environment.GetEnvironmentVariable("RUNNER_TEMP"),
-                        "qt-probe.txt"),detail);
-                    send=button.Invoke;
-                }
                 break;
             case "select":
                 var item=Pattern<Item>(target,10010);

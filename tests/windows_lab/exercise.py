@@ -288,9 +288,6 @@ def main():
                 "line": exc.__traceback__.tb_lineno,
             }
         print("LAB-result", json.dumps(row, sort_keys=True), flush=True)
-        trial = work.parent / "qt-probe.txt"
-        if trial.exists():
-            print("LAB-qt InvokePattern pilot only", trial.read_text(), flush=True)
         if app in CORE:
             try:
                 check(row, os.environ["WB_SWITCH"] == "true")
