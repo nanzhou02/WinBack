@@ -4,14 +4,18 @@
 
 **跨软件任务**　两端都支持多会话、多窗口、受限弹窗、逐步规划、等待和验收条件。可在开始时指定必须读到的数字、文档内容或 CSV 状态。没有验收依据的写入会标为 `needs_review`。先看 [Windows 面板配置](windows/TASKS.md)、[Linux 会话配置](INTERACTIVE.md)和[本轮测试结果](tests/P0.md)。
 
-在本轮八次 Linux 隔离桌面测试中，MCP 客户端运行期间共记录 10,125 次前台按键，前台两款编辑器还完成 30 次计划切换和中文粘贴。逐字节核对一致，未观察到意外失焦或移鼠。Windows 的前台干扰和应用兼容性仍需真机验证。
+[Windows 同桌面实测](tests/WINDOWS.md)在临时 Windows Server 2022 上复现并修复了 Chrome 和 WPF 操作抢焦点的问题。六轮复测中，Chrome、经典记事本、WPF 和 Office 查看器完成 28 个后台动作，前台模拟输入与粘贴的 5,399 个字符全部一致，未检测到意外失焦或移鼠。微信只验证了两版登录页的读取，经典版登录窗口强制只读。登录后的操作尚未验证。
+
+**Windows 更新**　关闭旧面板，再运行 `windows\Start.cmd` 重新编译。应用自行弹窗、换版本或使用不同控件都可能改变结果。
+
+在八次 Linux 隔离桌面测试中，MCP 客户端运行期间共记录 10,125 次前台按键，前台两款编辑器还完成 30 次计划切换和中文粘贴。逐字节核对一致，未观察到意外失焦或移鼠。
 
 | 我想做什么 | 入口 | 目前的验证范围 |
 | --- | --- | --- |
 | 让 AI 在多个应用和窗口间完成任务 | [规划、弹窗和验收](TASKS.md) · [本轮回归](tests/P0.md) · [初版四轮 AI 实测](tests/TASKS.md) | Linux 上完成报价、库存纠错与发货清单、跨窗口编写指南。增加延迟结果、错误数量、只读查询和往返切换回归 |
 | 让 AI 连续操作新软件 | [Linux 通用会话](INTERACTIVE.md) · [五款软件联测](tests/GENERAL.md) | 实时探测控件，自动选择 AT-SPI、控件位置或 OCR，支持私有画面点击和拖动 |
 | 让 AI 调用 WinBack | [MCP 安装、配置与工具说明](MCP.md) · [端到端联测](tests/README.md) | 官方 SDK 客户端与本机 stdio 服务在 Linux 实测，Codex CLI 在临时配置中验证注册 |
-| 授权并操作 Windows 桌面窗口 | [Windows 使用说明](windows/README.md) · [多应用任务](windows/TASKS.md) · [单窗口命令](windows/LOCAL_AI.md) | .NET Framework 4.8 交叉编译、模拟 Win32 和 UIA、Python 与 C# 联测。Windows 10/11 真机验收仍待进行 |
+| 授权并操作 Windows 桌面窗口 | [Windows 使用说明](windows/README.md) · [多应用任务](windows/TASKS.md) · [单窗口命令](windows/LOCAL_AI.md) | [Windows Server 2022 实测及限制](tests/WINDOWS.md)。Windows 10/11、本机输入法与子会话需另行验证 |
 | 在 Linux 上自动编辑、计算、管理文件、绘图 | [Linux 使用说明](linux/README.md) · [JSON 示例](linux/examples) | 已在 Debian 13 和 4 个真实应用中执行预设任务 |
 | 查看后台操作期间的前台输入 | [实测记录](linux/evidence) · [离线报告](linux/report.html) | 3 轮并发和 2 轮空闲对照。下载仓库后在浏览器打开 HTML 即可 |
 | 对比已有方案 | [同类项目和适用范围](RELATED.md) | 包括已打开的窗口、隔离桌面和已登录的 Chrome |

@@ -1,0 +1,76 @@
+{
+  "issues": [],
+  "job": {
+    "completed_at": "2026-12-26T17:54:48Z",
+    "conclusion": "success",
+    "head_sha": "226c6d8b2c4ea20be4b9449e25085520c1246948",
+    "html_url": "https://github.com/nanzhou02/WinBack/actions/runs/51985461183/job/160731388454",
+    "id": 160731388454,
+    "run_id": 51985461183,
+    "started_at": "2026-12-26T17:52:01Z",
+    "status": "completed"
+  },
+  "results": [
+    {
+      "actions": {
+        "click": 5
+      },
+      "app": "wechat-classic",
+      "can_act": false,
+      "checks_passed": 3,
+      "controls": 6,
+      "dialog": false,
+      "foreground": {
+        "clean": true,
+        "clipboard_changes": 0,
+        "elapsed_ms": 5233,
+        "exact": true,
+        "foreground_mismatches": 0,
+        "foreign_events": 0,
+        "input_errors": 0,
+        "key_events": 103,
+        "lost_focus": 0,
+        "marker_pastes": 5,
+        "max_gap_ms": 19,
+        "max_key_gap_ms": 95,
+        "pointer_changes": 0,
+        "received": 143,
+        "samples": 334,
+        "sent": 143,
+        "switches": 5,
+        "switching": true,
+        "target_samples": 0,
+        "task_keys": 70,
+        "task_ms": 3501,
+        "task_samples": 223,
+        "task_switches": 4,
+        "unknown": 0
+      },
+      "labels": [
+        "Transfer files only",
+        "Settings",
+        "Close"
+      ],
+      "outcome": "verified-read-only",
+      "roles": {
+        "button": 5,
+        "label": 1
+      },
+      "stage": "verify-available-controls",
+      "submissions": [],
+      "write_blocked": true
+    }
+  ],
+  "setup": [
+    "OS=Microsoft Windows Server 2022 Datacenter session=2 console=2 active=True focus=True",
+    "Google\\Chrome\\Application\\chrome.exe 159.0.8154.59",
+    "Python 3.12.10",
+    "LAB-source 13e12d8166dd6d5c596aa57acae1639faa849cdcf551a0610ea1e1700be8471d",
+    "LAB-package WeChatClassic.exe sha256=C29FC05630CFC95EF6483F6B5B52AABFE74265BB260E210E78AE437D305D8990 signature=Valid",
+    "LAB-WeChat Classic version=3.9.12.57",
+    "LAB-setup wechat-classic VERSION 3.9.12.57",
+    "LAB-setup wechat-classic WINDOW WeChatLoginWndForPC root=True enabled=True fixture=False",
+    "LAB-setup wechat-classic WINDOW active-at-start=True",
+    "LAB-setup wechat-classic WINDOW requested-write=True"
+  ]
+}

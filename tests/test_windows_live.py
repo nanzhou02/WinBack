@@ -465,6 +465,41 @@ class WindowsTasks(unittest.TestCase):
         self.assertEqual(self.native.values["docs", 0], "文档\n第二行")
         self.assertEqual(self.native.sent, [("set", "Report")])
 
+    def test_silent_accessibility_click_is_not_replayed_or_marked_complete(self):
+        def silent(*args):
+            reply = self.native(*args)
+            self.native.popup = False
+            return reply
+
+        scope = [dict(session=self.sid, targets=["Details"])]
+        with patch.object(self.backend, "_native", silent):
+            task = self.call("winback_goal", self.goal(scope=scope))["task"]
+            task = self.advance(
+                task, "press", target="Details", plan=["Inspect the next view"], timeout_ms=100
+            )
+        self.assertEqual(task["state"], "stopped")
+        self.assertTrue(task["maybe_submitted"])
+        self.assertFalse(task["retry_automatically"])
+        self.assertFalse(task["steps"][0]["observed_change"])
+        self.assertEqual(self.native.sent, [("click", "Details")])
+
+    def test_changed_dispatch_provider_spends_the_ticket(self):
+        def mismatch(*args):
+            reply = self.native(*args)
+            if args[5] == "run":
+                reply["result"]["provider"] = "UIAutomation"
+            return reply
+
+        plan = self.call(
+            "winback_plan", dict(session=self.sid, op="set", target="Report", text="x")
+        )
+        with patch.object(self.backend, "_native", mismatch):
+            for first in (True, False):
+                with self.assertRaises(Refused) as caught:
+                    self.call("winback_execute", dict(ticket=plan["ticket"]))
+                self.assertEqual(caught.exception.uncertain, first)
+        self.assertEqual(self.native.sent, [("set", "Report")])
+
     def test_edit_route_cannot_be_substituted_for_uia_or_used_for_clicks(self):
         for native, route, intent in (
             (False, "win32-edit", dict(op="set", target="Report", text="x")),

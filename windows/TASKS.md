@@ -49,7 +49,9 @@ codex mcp add winback-tasks -- "$PWD\.venv\Scripts\python.exe" "$PWD\winback_mcp
 }
 ```
 
-- UIA ValuePattern 支持的字段可写，写入后要从相同控件读回。只实现 TextPattern 的文档可以读取。应用只接受键盘事件时，服务会停下。Windows 不使用 Linux 的 `type`。
+- 主桌面的 `uia` 先检查控件语义和状态，再用同一个控件的 `LegacyIAccessible` 接口提交。只有 ValuePattern 的字段未必能在后台写入。`winback_plan` 会先检查实际接口，返回 `provider`。写入后要从相同控件读回。应用只接受键盘事件时，服务会停下。Windows 不使用 Linux 的 `type`。
+- `win32-edit` 只供已授权的 Windows 会话对明确选中的多行文本执行 `set`。适用于经典记事本一类只提供 TextPattern 的标准 Unicode `Edit` 直接子控件。写入前核验原文和选区，调用可撤销的 `EM_REPLACESEL`，不经过剪贴板。密码、只读、自绘、RichEdit 和弹窗不走此路径。中途停止时，目标自己的选区可能已经改变。
+- 经典微信登录窗口 `WeChat.exe / WeChatLoginWndForPC` 在主桌面强制只读。新版微信登录页只验证了读取。软件返回已提交后，还要核实界面效果。状态不明时停止，禁止自动重试。见[微信测试记录](../tests/WINDOWS.md#如何理解微信结果)。
 - 窗口命令通过所有者指定的 UIA 按钮或菜单项调用。例如启动时追加 `--shortcut-app notes --command-target "notes:find=#Find"`，任务内再授予 `"commands":["find"]`。命令限 `find`、`replace`、`new_window` 及单步 `cancel`。目标项须可见且唯一。打开新窗口还需“允许同类窗口”，只接受恰好多出一个合格的主窗口。应用可能自行激活窗口，此时会触发停止。
 - 自动处理弹窗还需要任务中的 `dialogs` 指定精确标题和操作。Windows 弹窗有文本标签时，必须有唯一且匹配 `message` 的标签。复杂或无法核实的提示请手动处理。操作计划绑定窗口版本和弹窗控件，内容变化要重新检查。
 - `save` 从唯一可读的多行文档回读内容，统一 CRLF 为 LF，在 `--output-root` 下的新子目录独占创建 UTF-8 副本，按字节复核。默认目录为 `%USERPROFILE%\WinBack\runs`。此操作保留源应用的未保存状态，不代替 Office 原生格式保存，也不会覆盖现有文件。
@@ -57,7 +59,7 @@ codex mcp add winback-tasks -- "$PWD\.venv\Scripts\python.exe" "$PWD\winback_mcp
 
 ## Windows 真机验收
 
-本次开发环境为 Linux。C# 交叉编译、模拟 UIA 和协议联测覆盖了路由逻辑。Windows 10、11 桌面输入与真实应用兼容性仍需实机验收。
+已有 [Windows Server 2022 同桌面实测](../tests/WINDOWS.md)，另有 C# 交叉编译、模拟 UIA 和协议联测。Windows 10、11 的具体应用版本、输入法和显示设置仍需本机验收。
 
 在 `main` 面板打开并重置 WinBack Demo，选择它，勾选“允许填写和点击”，授权操作。保留其他附加权限关闭。用新的文件名运行下列命令。脚本核对程序路径、进程、面板和控件，只对本仓库的 WinBack Demo 交替查询两条虚构记录。不会代替用户选择目标或授权。
 
