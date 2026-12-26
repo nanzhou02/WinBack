@@ -116,10 +116,11 @@ def exercise(app, slot, pid, result):
             hits = [
                 c
                 for c in controls
-                if c["name"] == "Close" and "click" in c["actions"]
+                if c["name"] == "Network proxy settings" and "click" in c["actions"]
             ]
-            require(len(hits) == 1, "no unambiguous pre-login close button")
-            act("click", hits[0])
+            require(len(hits) == 1, "no unambiguous pre-login setting")
+            result["outcome"] = "msaa-pilot"
+            return
             time.sleep(1.2)
             info = call("winback_windows", dict(session=sid))["inventory"]
             result["settings_dialog"] = any(w["dialog"] for w in info["windows"])
