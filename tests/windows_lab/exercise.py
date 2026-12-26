@@ -54,7 +54,7 @@ def exercise(app, slot, pid, result):
         require(out["submitted"] and (op == "click" or out["verified"]), "no readback")
         result.setdefault("submissions", []).append(op)
 
-    if app in ("word", "excel", "wechat"):
+    if app in ("word", "excel", "powerpoint", "wechat"):
         # Only return aggregate capabilities, never login text, QR codes or images.
         expected = {
             "Sign in",
@@ -135,6 +135,7 @@ def run(app):
         [str(exe), app],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
         text=True,
         creationflags=subprocess.CREATE_NO_WINDOW,
         encoding="utf-8",
@@ -143,7 +144,10 @@ def run(app):
         for line in host.stdout:
             if line.startswith("READY "):
                 break
-            print("LAB-setup", app, line.strip(), flush=True)
+            if line.startswith(("VERSION ", "WINDOW ", "SETUP ")):
+                print("LAB-setup", app, line.strip(), flush=True)
+            if line.startswith("SETUP "):
+                return result
         else:
             return result
         try:
@@ -171,8 +175,6 @@ def main():
     work.mkdir(exist_ok=True)
     shutil.copyfile(Path(__file__).with_name("winback.html"), work / "winback.html")
     (work / "winback.txt").write_bytes(b"WB-start")
-    (work / "winback.rtf").write_bytes(rb"{\rtf1\ansi WB-Office-17\par}")
-    (work / "winback.csv").write_bytes(b"Marker,Units\r\nWB-Office-17,17\r\n")
     for app in sys.argv[1:]:
         try:
             row = run(app)

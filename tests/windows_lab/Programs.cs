@@ -44,20 +44,25 @@ internal static class Programs
                 break;
             case "word":
                 path=Path.Combine(office,"WINWORD.EXE");
-                args="/q /n "+Quote(Path.Combine(lab,"winback.rtf"));
+                args="/q /n "+Quote(Path.Combine(lab,"winback.docx"));
                 break;
             case "excel":
                 path=Path.Combine(office,"EXCEL.EXE");
-                args="/x "+Quote(Path.Combine(lab,"winback.csv"));
+                args="/x "+Quote(Path.Combine(lab,"winback.xlsx"));
+                break;
+            case "powerpoint":
+                path=Path.Combine(office,"POWERPNT.EXE");
+                args=Quote(Path.Combine(lab,"winback.pptx"));
                 break;
             default: throw new InvalidOperationException("unknown application");
         }
         if(!File.Exists(path)) throw new InvalidOperationException("package absent");
         Console.WriteLine("VERSION "+FileVersionInfo.GetVersionInfo(path).FileVersion);
         DateTime since=DateTime.UtcNow.AddSeconds(-1);
-        var start=new ProcessStartInfo(path,args) {UseShellExecute=false, WorkingDirectory=Path.GetDirectoryName(path)};
+        // A GUI child must not retain the lab's redirected stdin/stdout pipes.
+        var start=new ProcessStartInfo(path,args) {UseShellExecute=true, WorkingDirectory=Path.GetDirectoryName(path)};
         using(var process=Process.Start(start)) {
-            Thread.Sleep(app=="wechat" || app=="excel" || app=="word" ? 9000 : 3500);
+            Thread.Sleep(writable ? 3500 : 9000);
             Grant[] matches=Grant.Windows().Where(w=>w.Started>=since.Ticks &&
                 String.Equals(w.App,Path.GetFileNameWithoutExtension(path),StringComparison.OrdinalIgnoreCase) &&
                 String.Equals(SessionGuard.ProgramPath(w.Pid),path,StringComparison.OrdinalIgnoreCase)).ToArray();
@@ -70,7 +75,7 @@ internal static class Programs
             var target=roots[0];
             target.CanAct=writable;
             target.FollowTitle=writable;
-            target.FollowDialogs=app=="word" || app=="excel";
+            target.FollowDialogs=app=="word" || app=="excel" || app=="powerpoint";
             return target;
         }
     }
@@ -81,6 +86,7 @@ internal static class Programs
             Env("GITHUB_EVENT_NAME")!="workflow_dispatch" || SessionGuard.Here!=SessionGuard.ConsoleId ||
             !SessionGuard.Active(SessionGuard.Here) || !Environment.UserInteractive || args.Length!=1) return 2;
         try {
+            Console.SetOut(new StreamWriter(Console.OpenStandardOutput(),new System.Text.UTF8Encoding(false)) { AutoFlush=true });
             SessionGuard.InitDpi();
             Grant target=Start(args[0]);
             if(!Grant.SelectSlot("lab-"+Guid.NewGuid().ToString("N"))) return 2;
