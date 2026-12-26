@@ -1,0 +1,94 @@
+// Test fixture only. There is no parameter for an executable, PID, HWND,
+// profile, URL, account or free-form text. The desktop dies with the job.
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Threading;
+
+internal static class Programs
+{
+    [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h,uint relation);
+    static string Env(string name) { return Environment.GetEnvironmentVariable(name); }
+    static string Quote(string s) { return "\"" + s + "\""; }
+
+    static Grant Start(string app) {
+        string lab=Path.Combine(Env("RUNNER_TEMP"),"wb-programs");
+        string pf=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        string office=Path.Combine(pf,@"Microsoft Office\root\Office16");
+        string path, args="";
+        bool writable=false;
+        Directory.CreateDirectory(lab);
+        switch(app) {
+            case "chrome":
+            case "chrome-app":
+                path=Path.Combine(pf,@"Google\Chrome\Application\chrome.exe");
+                string url=new Uri(Path.Combine(lab,"winback.html")).AbsoluteUri;
+                args="--no-first-run --no-default-browser-check --disable-sync --force-renderer-accessibility " +
+                    "--user-data-dir="+Quote(Path.Combine(lab,app))+" "+(app=="chrome" ? "" : "--app=")+Quote(url);
+                writable=true;
+                break;
+            case "notepad":
+                path=Path.Combine(Environment.SystemDirectory,"notepad.exe");
+                args=Quote(Path.Combine(lab,"winback.txt"));
+                writable=true;
+                break;
+            case "demo":
+                path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"WinBackDemo.exe");
+                writable=true;
+                break;
+            case "wechat":
+                path=Directory.GetFiles(Path.Combine(lab,"wx"),"Weixin.exe",SearchOption.AllDirectories).Single();
+                break;
+            case "word":
+                path=Path.Combine(office,"WINWORD.EXE");
+                args="/q /n "+Quote(Path.Combine(lab,"winback.rtf"));
+                break;
+            case "excel":
+                path=Path.Combine(office,"EXCEL.EXE");
+                args="/x "+Quote(Path.Combine(lab,"winback.csv"));
+                break;
+            default: throw new InvalidOperationException("unknown application");
+        }
+        if(!File.Exists(path)) throw new InvalidOperationException("package absent");
+        Console.WriteLine("VERSION "+FileVersionInfo.GetVersionInfo(path).FileVersion);
+        DateTime since=DateTime.UtcNow.AddSeconds(-1);
+        var start=new ProcessStartInfo(path,args) {UseShellExecute=false, WorkingDirectory=Path.GetDirectoryName(path)};
+        using(var process=Process.Start(start)) {
+            Thread.Sleep(app=="wechat" || app=="excel" || app=="word" ? 9000 : 3500);
+            Grant[] matches=Grant.Windows().Where(w=>w.Started>=since.Ticks &&
+                String.Equals(w.App,Path.GetFileNameWithoutExtension(path),StringComparison.OrdinalIgnoreCase) &&
+                String.Equals(SessionGuard.ProgramPath(w.Pid),path,StringComparison.OrdinalIgnoreCase)).ToArray();
+            foreach(var win in matches)
+                Console.WriteLine("WINDOW "+win.ClassName+" root="+(GetWindow(new IntPtr(win.Hwnd),4)==IntPtr.Zero)
+                    +" enabled="+Grant.IsWindowEnabled(new IntPtr(win.Hwnd))+" fixture="+win.Title.ToLowerInvariant().Contains("winback"));
+            var roots=matches.Where(w=>GetWindow(new IntPtr(w.Hwnd),4)==IntPtr.Zero &&
+                (!writable || (w.Pid==process.Id && w.Title.ToLowerInvariant().Contains("winback")))).ToArray();
+            if(roots.Length!=1) throw new InvalidOperationException("root count="+roots.Length+" exited="+process.HasExited);
+            var target=roots[0];
+            target.CanAct=writable;
+            target.FollowTitle=writable;
+            target.FollowDialogs=app=="word" || app=="excel";
+            return target;
+        }
+    }
+
+    [STAThread]
+    static int Main(string[] args) {
+        if(Env("WB_LAB")!="github-hosted" || Env("GITHUB_ACTIONS")!="true" ||
+            Env("GITHUB_EVENT_NAME")!="workflow_dispatch" || SessionGuard.Here!=SessionGuard.ConsoleId ||
+            !SessionGuard.Active(SessionGuard.Here) || !Environment.UserInteractive || args.Length!=1) return 2;
+        try {
+            SessionGuard.InitDpi();
+            Grant target=Start(args[0]);
+            if(!Grant.SelectSlot("lab-"+Guid.NewGuid().ToString("N"))) return 2;
+            Grant.BeginPanel();
+            try { using(var test=new Foreground()) return test.Measure(target); }
+            finally { Grant.EndPanel(); }
+        } catch(Exception ex) {
+            Console.WriteLine("SETUP "+ex.GetType().Name+" "+ex.Message);
+            return 2;
+        }
+    }
+}

@@ -1,0 +1,190 @@
+"""Run the production broker in an isolated, logged-in Windows runner."""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from bridge.native import Refused, Windows
+
+
+def require(ok, message):
+    if not ok:
+        raise RuntimeError(message)
+
+
+def inventory(live, view):
+    controls = list(view["controls"])
+    while view["next_offset"] is not None:
+        view = live.observe(view["session"], offset=view["next_offset"])
+        controls.extend(view["controls"])
+    return controls
+
+
+def exercise(app, slot, pid, result):
+    broker = Windows(grants={app: slot})
+    live = broker.live
+    probe = broker.probe(app=app)
+    require(
+        probe["foreground"]["allowed"] and probe["session"] == "main", "wrong desktop"
+    )
+    result["can_act"] = probe["canAct"]
+    view = live.open(app)
+    require(view["pid"] == pid and not view["foreground_fallback"], "wrong target")
+    sid = view["session"]
+    controls = inventory(live, view)
+    result["controls"] = len(controls)
+    result["roles"] = dict(Counter(c["role"] for c in controls))
+    result["actions"] = dict(Counter(a for c in controls for a in c["actions"]))
+    result["dialog"] = any(w["dialog"] for w in view["windows"])
+
+    def act(op, control, **args):
+        plan, binding = broker.prepare(
+            dict(session=sid, op=op, ref=control["ref"], **args)
+        )
+        require(
+            plan["route"] == "uia" and not plan["submitted"], "expected pure UIA plan"
+        )
+        out = broker.execute(binding)
+        require(out["submitted"] and (op == "click" or out["verified"]), "no readback")
+        result.setdefault("submissions", []).append(op)
+
+    if app in ("word", "excel", "wechat"):
+        # Only return aggregate capabilities, never login text, QR codes or images.
+        expected = {
+            "Sign in",
+            "Activate Office",
+            "Accept",
+            "Close",
+            "Get started",
+            "Skip for now",
+            "Scan QR Code",
+            "Log In",
+            "Switch Account",
+            "Settings",
+            "Language",
+            "登录",
+            "设置",
+            "切换账号",
+            "微信",
+            "Weixin",
+            "WeChat",
+        }
+        result["labels"] = sorted({c["name"] for c in controls} & expected)
+        if app != "wechat":
+            found = any("WB-Office-17" in c["name"] for c in controls)
+            for c in controls:
+                if not found and c["role"] == "document" and "read" in c["actions"]:
+                    found = "WB-Office-17" in live.observe(sid, c["ref"])["text"]
+            result["document_marker"] = found
+        result["outcome"] = "observed" if controls else "no-controls"
+        return
+
+    def match(rows, op, name=None, automation_id=None):
+        hits = [
+            c
+            for c in rows
+            if op in c["actions"]
+            and (name is None or c["name"] == name)
+            and (automation_id is None or c["automation_id"] == automation_id)
+        ]
+        require(len(hits) == 1, f"{op} candidates={len(hits)}")
+        return hits[0]
+
+    entry, button, expected = {}, {}, None
+    if app == "demo":
+        entry, button = {"automation_id": "Query"}, {"automation_id": "Search"}
+        content, expected = "WB-001", "已找到 WB-001"
+    elif app.startswith("chrome"):
+        entry, button = {"name": "WB entry"}, {"name": "WB apply"}
+        content, expected = "WB-17-中文", "Confirmed WB-17-中文"
+        result["page"] = {
+            x: sum(c["name"] == x for c in controls)
+            for x in ["WB entry", "WB apply", "Waiting"]
+        }
+    else:
+        content = "WB-17-中文\nline two"
+    field = match(controls, "set", **entry)
+    before = live.observe(sid, field["ref"])["text"]
+    if app != "demo":
+        require(before == "WB-start", "unexpected initial value")
+    act("set", field, text=content)
+    controls = inventory(live, live.observe(sid))
+    field = match(controls, "set", **entry)
+    require(
+        live.observe(sid, field["ref"])["text"] == content, "independent read failed"
+    )
+    result["readback"] = True
+    if button:
+        act("click", match(controls, "click", **button))
+        controls = inventory(live, live.observe(sid))
+        require(any(c["name"] == expected for c in controls), "result label missing")
+        result["response"] = True
+    result["outcome"] = "verified"
+
+
+def run(app):
+    result = {"app": app, "outcome": "incomplete"}
+    exe = ROOT / "windows/bin/WinBackLab.exe"
+    with subprocess.Popen(
+        [str(exe), app],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+        creationflags=subprocess.CREATE_NO_WINDOW,
+        encoding="utf-8",
+        errors="replace",
+    ) as host:
+        for line in host.stdout:
+            if line.startswith("READY "):
+                break
+            print("LAB-setup", app, line.strip(), flush=True)
+        else:
+            return result
+        try:
+            _, slot, pid = line.split()
+            exercise(app, slot, int(pid), result)
+        except (Refused, RuntimeError) as exc:
+            result["issue"] = str(exc)
+            result["uncertain"] = bool(getattr(exc, "uncertain", False))
+        finally:
+            host.stdin.write("stop\n")
+            host.stdin.flush()
+            result["foreground"] = json.loads(host.stdout.readline())
+            host.wait(10)
+    return result
+
+
+def main():
+    require(
+        os.environ.get("WB_LAB") == "github-hosted"
+        and os.environ.get("GITHUB_ACTIONS") == "true"
+        and os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch",
+        "hosted Windows job only",
+    )
+    work = Path(os.environ["RUNNER_TEMP"]) / "wb-programs"
+    work.mkdir(exist_ok=True)
+    shutil.copyfile(Path(__file__).with_name("winback.html"), work / "winback.html")
+    (work / "winback.txt").write_bytes(b"WB-start")
+    (work / "winback.rtf").write_bytes(rb"{\rtf1\ansi WB-Office-17\par}")
+    (work / "winback.csv").write_bytes(b"Marker,Units\r\nWB-Office-17,17\r\n")
+    for app in sys.argv[1:]:
+        try:
+            row = run(app)
+        except Exception as exc:
+            row = dict(
+                app=app,
+                outcome="harness-error",
+                error=type(exc).__name__,
+                line=exc.__traceback__.tb_lineno,
+            )
+        print("LAB-result", json.dumps(row, sort_keys=True), flush=True)
+
+
+if __name__ == "__main__":
+    main()
