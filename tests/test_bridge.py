@@ -23,7 +23,12 @@ class WindowsContract(unittest.TestCase):
             canClick=False,
             foreground=dict(allowed=True),
         )
-        self.plan = dict(session="main", route="uia", ticket="native-ticket")
+        self.plan = dict(
+            session="main",
+            route="uia",
+            provider="LegacyIAccessible.DoDefaultAction",
+            ticket="native-ticket",
+        )
         self.call = Mock()
         self.adapter._native = self.call
 
@@ -35,7 +40,12 @@ class WindowsContract(unittest.TestCase):
             self.probe,
             self.plan,
             self.probe,
-            dict(session="main", route="uia", submitted=True),
+            dict(
+                session="main",
+                route="uia",
+                provider="LegacyIAccessible.DoDefaultAction",
+                submitted=True,
+            ),
         ]
         p = self.prepare()
         self.assertNotIn("native-ticket", str(p))
@@ -49,6 +59,13 @@ class WindowsContract(unittest.TestCase):
         with self.assertRaises(Refused):
             self.prepare()
         self.assertEqual(self.call.call_count, 1)
+
+    def test_old_main_adapter_cannot_run_an_activating_action(self):
+        for provider in (None, "UIAutomation", "LegacyIAccessible.SetValue", "EM_REPLACESEL"):
+            self.call.side_effect = [self.probe, dict(self.plan, provider=provider)]
+            with self.assertRaisesRegex(Refused, "rebuild"):
+                self.prepare()
+        self.assertFalse(any(c.args[0] == "run" for c in self.call.call_args_list))
 
     def test_foreground_or_session_changed(self):
         for changes in (
@@ -83,9 +100,11 @@ class WindowsContract(unittest.TestCase):
     def test_unicode_field_value_passed_as_one_arg_and_not_echoed(self):
         self.call.side_effect = [
             self.probe,
-            self.plan,
+            dict(self.plan, provider="LegacyIAccessible.SetValue"),
             self.probe,
-            dict(session="main", route="uia", submitted=True),
+            dict(
+                session="main", route="uia", provider="LegacyIAccessible.SetValue", submitted=True
+            ),
         ]
         text = '测试 & "query"'
         p = self.service.call("winback_plan", dict(op="set", target="#Query", text=text))

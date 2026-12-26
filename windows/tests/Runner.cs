@@ -7,8 +7,8 @@ using System.Text.Json.Serialization.Metadata;
 using System.Windows.Automation;
 // Test-only provider. The Windows build dispatches via NoFocus.cs instead.
 internal static class NoFocus {
- public static void Initialize() {}
  public static Action Bind(Grant g, AutomationElement e, string op, string text) {
+    if(Grant.mode=="group-noaccess") throw new InvalidOperationException("不提供后台接口");
     object p;
     switch(op) {
       case "set": e.TryGetCurrentPattern(ValuePattern.Pattern,out p); return ()=>((ValuePattern)p).SetValue(text);
@@ -31,7 +31,7 @@ public static class Runner {
  }
  static JsonElement Call(string mode, string[] args, bool success,string err="",string action="",bool revoke=false) {
      T.GetField("submitted", BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,false);
-     Grant.mode=mode;Grant.reads=0;Grant.revoked=false;Grant.ct=0;Grant.action="";Vision.captures=0;
+     Grant.mode=mode;Grant.reads=0;Grant.valueReads=0;Grant.revoked=false;Grant.ct=0;Grant.action="";Vision.captures=0;
      var run=T.GetMethod("Run",BindingFlags.NonPublic|BindingFlags.Static);
      bool ok=false;
      try {
@@ -151,6 +151,11 @@ public static class Runner {
     Call("group",exec,true,"","set:第一行\r\n第二行\r\n");
     Call("group-title",exec,false,"变化");
     Call("group-drift",exec,false,"变化");
+    Call("group-latedrift",exec,false,"原文已变化");
+    Check(!Submitted,"text drift between ticket validation and dispatch blocked");
+    Call("group-noaccess",new[]{"scope","root",pin,"auto","set","@"+key},false,"后台接口");
+    Call("group-noaccess",exec,false,"后台接口");
+    Check(!Submitted,"no fallback if the main-session accessibility pattern is absent");
     var nested=Call("group-popup",windows,true);
     var modal=nested.GetProperty("windows")[1];
     Check(modal.GetProperty("modal").GetBoolean() && nested.GetProperty("current").GetString()==modal.GetProperty("key").GetString()
@@ -325,7 +330,7 @@ public static class Runner {
 public class Grant {
  public static string mode,action;
  public static string value="测试";
- public static bool revoked; public static int ct; public static int reads; public static volatile bool borrowed;
+ public static bool revoked; public static int ct; public static int reads,valueReads; public static volatile bool borrowed;
  public static bool SelectSlot(string name)=>true;
  public static bool Multiline(int handle)=>mode.StartsWith("group");
  public bool FollowWindows=mode.StartsWith("group"), FollowDialogs=mode.StartsWith("group") && mode!="group-nongrant",FollowTitle=mode.StartsWith("group");
@@ -403,7 +408,17 @@ namespace System.Windows.Automation {
      }
  }}
  public class TextPattern { public static AutomationPattern Pattern=new AutomationPattern(); public TextPattern DocumentRange=>this; public string GetText(int n)=>"Read Only"; }
- public class ValuePattern {public ValuePattern Current=>this; public string Value {get {Grant.reads++; return Grant.mode=="group-drift"?"外部修改":Grant.value;}} public bool IsReadOnly=false;public static AutomationPattern Pattern=new AutomationPattern();public void SetValue(string s){Grant.action="set:"+s;}}
+ public class ValuePattern {
+   public ValuePattern Current=>this;
+   public string Value {get {
+     Grant.reads++;
+     Grant.valueReads++;
+     return Grant.mode=="group-drift" || (Grant.mode=="group-latedrift" && Grant.valueReads>1) ? "外部修改" : Grant.value;
+   }}
+   public bool IsReadOnly=false;
+   public static AutomationPattern Pattern=new AutomationPattern();
+   public void SetValue(string s){Grant.action="set:"+s;}
+ }
  public class AutomationElement {
    public AutomationElement Current=>this;
    public int NativeWindowHandle=19;

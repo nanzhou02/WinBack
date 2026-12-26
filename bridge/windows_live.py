@@ -118,6 +118,7 @@ class Bound:
     args: tuple
     key: str | None
     state: str | None
+    provider: str | None
 
 
 class Panels:
@@ -568,6 +569,15 @@ class Panels:
         )
         proposal = self._request(s, "auto", action, label, pin=row["pin"])["result"]
         self.backend._check(row, proposal["route"], proposal["session"])
+        native_edit = raw and raw.get("nativeEdit") is True and action == "set"
+        if native_edit:
+            require(
+                raw["type"] in ("Document", "Edit")
+                and raw.get("multiline") is True
+                and not any(w["dialog"] for w in row["windows"]),
+                "invalid Windows multiline control",
+            )
+        expected = "win32-edit" if native_edit else "uia"
         require(
             proposal.get("operation") == action
             and proposal.get("target") == label
@@ -575,10 +585,7 @@ class Panels:
             and (
                 (
                     raw
-                    and proposal["route"]
-                    == (
-                        "win32-edit" if raw.get("nativeEdit") is True and action == "set" else "uia"
-                    )
+                    and proposal["route"] == expected
                     and proposal.get("control", {}).get("key") == raw["key"]
                 )
                 or (
@@ -597,7 +604,7 @@ class Panels:
         args = (action, label, proposal["ticket"])
         if action == "set":
             args += (job["text"],)
-        return proposal["route"], args, raw, control
+        return proposal["route"], args, raw, control, self.backend._provider(proposal, action)
 
     def prepare(self, job):
         s = self._check(job["session"])
@@ -613,7 +620,7 @@ class Panels:
             "supply the current window reference",
         )
         args = ()
-        key = state = None
+        key = state = provider = None
         control = None
         if op == "switch":
             self._shape(job, "destination")
@@ -624,7 +631,7 @@ class Panels:
             route = "verified UIA copy"
             key, _ = self._copy_source(s, row, job)
         else:
-            route, args, raw, control = self._resolve(s, row, job)
+            route, args, raw, control, provider = self._resolve(s, row, job)
             if raw:
                 key, state = raw["key"], raw.get("state")
         plan = dict(
@@ -636,13 +643,24 @@ class Panels:
         )
         if control:
             plan["control"] = control
+        if provider:
+            plan["provider"] = provider
         for k in ("command", "destination", "filename", "sha256", "target", "start", "finish"):
             if k in job:
                 plan[k] = job[k]
         if "text" in job:
             plan["characters"] = len(job["text"])
         return plan, Bound(
-            s.session, s.generation, row["pin"], row["current"], route, job, args, key, state
+            s.session,
+            s.generation,
+            row["pin"],
+            row["current"],
+            route,
+            job,
+            args,
+            key,
+            state,
+            provider,
         )
 
     def _verify_write(self, s, binding):
@@ -748,6 +766,7 @@ class Panels:
                 result.get("submitted") is True
                 and result.get("session") == s.desktop
                 and result.get("route") == binding.route
+                and result.get("provider") == binding.provider
                 and reply["foreground"]["allowed"],
                 "uncertain Windows submission; do not replay",
                 uncertain=True,
@@ -763,6 +782,8 @@ class Panels:
                         verified = self._verify_write(s, binding)
             except Refused as exc:
                 raise Refused(exc.reason, uncertain=True) from exc
+        if binding.provider:
+            extra["provider"] = binding.provider
         info.update(
             op=op,
             action=action,

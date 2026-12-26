@@ -103,9 +103,16 @@ internal static partial class WinBack
         return list.ToArray();
     }
     sealed class Plan {
-        public string route,op,target,state,signature,key,method;
+        public string route,op,target,state,signature,key,method,before;
         public int x,y,w,h,endX,endY;
         public Row row;
+    }
+    static string Provider(Plan p) {
+        if(p.row==null || p.op=="find") return null;
+        if(p.route=="win32-edit") return "EM_REPLACESEL";
+        if(child) return "UIAutomation";
+        return "LegacyIAccessible."+(p.method=="set" ? "SetValue" :
+            p.method=="select" ? "Select" : "DoDefaultAction");
     }
     static Plan FromUI(Row r,string op,string target,string method,string source) {
         Check(r.enabled && !r.offscreen && r.actions.Contains(method),"控件不可操作，未切换为其他点击方式。");
@@ -192,9 +199,10 @@ internal static partial class WinBack
             Check(!dialog.partial && !dialog.password,"弹窗内容无法核实。");
             message=HashText(dialog.rows.Select(r=>new {r.key,r.enabled,r.offscreen,r.state}).ToArray());
         }
+        p.before=scoped!=null && p.op=="set" && p.row!=null ? Read(p.row) : null;
         return until.ToString(CultureInfo.InvariantCulture)+"-"+HashText(until,g.Id,parentId,Location(),
             p.route,p.op,p.target,p.key,p.state,p.signature,p.x,p.y,p.w,p.h,scoped==null?null:scoped.pin,message,
-            scoped!=null && p.op=="set" && p.row!=null ? Read(p.row) : null);
+            Provider(p),p.before);
     }
     static object DemoLayers() {
         DemoOnly();
@@ -233,8 +241,12 @@ internal static partial class WinBack
         CheckGrant(go);
         if (!go && p.op!="find") RequireWriteFocus();
         if(!go) {
+            // A nominal UIA action does not guarantee the target exposes a
+            // background-safe interface. Resolve without invoking it.
+            if(g.CanAct && !child && p.row!=null && p.op!="find" && p.route!="win32-edit")
+                NoFocus.Bind(g,p.row.element,p.method,p.state);
             string ticket=g.CanAct && p.op!="find"?Ticket(p,DateTime.UtcNow.AddSeconds(60).Ticks):null;
-            return new {ok=true,session=Location(),app=g.App,title=Clip(g.Title),route=p.route,
+            return new {ok=true,session=Location(),app=g.App,title=Clip(g.Title),route=p.route,provider=Provider(p),
                 operation=p.op,target=p.target,control=p.row,x=p.x,y=p.y,endX=p.endX,endY=p.endY,width=p.w,height=p.h,
                 ticket=ticket,note="仅定位，未执行。操作前请核对账号、窗口和目标。凭据 60 秒有效。"};
         }
@@ -243,7 +255,7 @@ internal static partial class WinBack
             until<=DateTime.UtcNow.AddSeconds(61).Ticks && Ticket(p,until)==args[3],
             "定位结果、授权或图像已变化，或凭据超时，请重新核对。");
         if(p.row!=null) {
-            Act(p.row,p.method,p.op=="set"?args[4]:p.state);
+            Act(p.row,p.method,p.op=="set"?args[4]:p.state,p.before);
         } else {
             Check(child && g.CanClick && g.CanSee && g.AllowChild,"只允许子会话内的已授权点击。");
             using(var image=Capture()) {
@@ -256,7 +268,7 @@ internal static partial class WinBack
                 else ChildClick.Click(g,p.x,p.y,p.w,p.h,confirm);
             });
         }
-        return new {ok=true,session=Location(),submitted=true,route=p.route,
+        return new {ok=true,session=Location(),submitted=true,route=p.route,provider=Provider(p),
             note="调用已发出。请通过 scan 或 vision 核对实际结果，避免重复。"};
     }
 }

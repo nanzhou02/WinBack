@@ -592,11 +592,12 @@ class Task:
         )
         proposed = self.service._dispatch("winback_plan", decision)
         plan = proposed["plan"]
-        if job["op"] in ("click", "select", "toggle", "set") and plan["route"] not in (
-            "AT-SPI",
-            "uia",
-            *(("win32-edit",) if job["op"] == "set" and self.backend.platform == "windows" else ()),
-        ):
+        semantic = plan["route"] in ("AT-SPI", "uia") or (
+            plan["route"] == "win32-edit"
+            and self.backend.platform == "windows"
+            and job["op"] == "set"
+        )
+        if job["op"] in ("click", "select", "toggle", "set") and not semantic:
             require(
                 self.scope[app].get("visual")
                 and not active(snap)["dialog"]

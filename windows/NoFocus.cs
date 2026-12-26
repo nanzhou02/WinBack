@@ -5,9 +5,10 @@ using System.Windows.Automation;
 
 // System.Windows.Automation has no AutoSetFocus switch. Its patterns are
 // suitable for discovery and reads, but the default UIA client can activate
-// another program BEFORE SetValue/Invoke/etc. Bind a separate CUIAutomation8
-// client for mutations and verify the flag on that exact client. Never retry
-// with the managed pattern if COM or the identity comparison fails.
+// another program BEFORE SetValue/Invoke/etc. Even when AutoSetFocus is
+// disabled, the standard patterns on tested providers can still take focus.
+// Validate the semantic pattern, then use its LegacyIAccessible counterpart
+// on the SAME element. Do not retry on a different path.
 //
 // Partial declarations in Windows SDK UIAutomationClient.h vtable order.
 // Only the methods with full signatures below are called. No SDK, tlbimp or
@@ -80,15 +81,10 @@ internal static class NoFocus
         try { return (T)Marshal.GetObjectForIUnknown(handle); }
         finally { Marshal.Release(handle); }
     }
-    [ThreadStatic] static Client client;
-    public static void Initialize() {
-        client=(Client)Activator.CreateInstance(Type.GetTypeFromCLSID(
+    public static Action Bind(Grant g, AutomationElement selected, string operation, string text) {
+        var client=(Client)Activator.CreateInstance(Type.GetTypeFromCLSID(
             new Guid("e22ad333-b25f-460c-83d0-0581107395c9"),true));
         client.PutAutoSetFocus(0);
-        Need(client.GetAutoSetFocus()==0);
-    }
-    public static Action Bind(Grant g, AutomationElement selected, string operation, string text) {
-        if(client==null) Initialize();
         Need(client.GetAutoSetFocus()==0);
         var root=client.ElementFromHandle(new IntPtr(g.Hwnd));
         Need(root!=null && Object.Equals(root.Property(30002),g.Pid));
@@ -115,31 +111,28 @@ internal static class NoFocus
             Object.Equals(target.Property(30019),false) && Object.Equals(target.Property(30010),true) &&
             Object.Equals(target.Property(30022),false) && Object.Equals(target.Property(30005),c.Name) &&
             Object.Equals(target.Property(30011),c.AutomationId));
+        var legacy=Pattern<Legacy>(target,10018);
         Action send;
         switch(operation) {
             case "set":
                 var value=Pattern<Value>(target,10002);
                 Need(value!=null && value.IsReadOnly()==0);
-                var textPattern=Pattern<Legacy>(target,10018);
-                send=delegate { textPattern.SetValue(text); };
+                send=delegate { legacy.SetValue(text); };
                 break;
             case "invoke":
                 var button=Pattern<Button>(target,10000);
                 Need(button!=null);
-                var buttonPattern=Pattern<Legacy>(target,10018);
-                send=buttonPattern.DoDefaultAction;
+                send=legacy.DoDefaultAction;
                 break;
             case "select":
                 var item=Pattern<Item>(target,10010);
                 Need(item!=null && item.Selected()==0);
-                var choice=Pattern<Legacy>(target,10018);
-                send=delegate { choice.Select(2); }; // SELFLAG_TAKESELECTION, no SELFLAG_TAKEFOCUS
+                send=delegate { legacy.Select(2); }; // SELFLAG_TAKESELECTION, no SELFLAG_TAKEFOCUS
                 break;
             case "toggle":
                 var toggle=Pattern<Toggle>(target,10015);
                 Need(toggle!=null && ((ToggleState)toggle.CurrentState()).ToString()==text);
-                var togglePattern=Pattern<Legacy>(target,10018);
-                send=togglePattern.DoDefaultAction;
+                send=legacy.DoDefaultAction;
                 break;
             default: throw new InvalidOperationException("不支持的控件操作。");
         }
