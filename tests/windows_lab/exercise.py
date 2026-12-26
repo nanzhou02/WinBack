@@ -2,7 +2,6 @@
 
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -10,7 +9,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from checks import CORE, check
+from checks import OFFICE, check
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -24,7 +23,7 @@ def require(ok, message):
 
 
 def exercise(app, slot, pid, result):
-    call = Service(Windows(grants={app: slot})).call
+    call = Service(Windows(grants={app: slot}, agents={app})).call
     probe = call("winback_probe", dict(app=app))["probe"]
     require(probe["foreground"]["allowed"] and probe["session"] == "main", "wrong desktop")
     result["can_act"] = probe["canAct"]
@@ -69,101 +68,73 @@ def exercise(app, slot, pid, result):
         result.setdefault("providers", []).append(plan["provider"])
         result.setdefault("submissions", []).append(op)
 
-    if app in ("word", "excel", "powerpoint", "wechat"):
-        # Only return aggregate capabilities, never login text, QR codes or images.
-        expected = {
-            "Sign in",
-            "Activate Office",
-            "Accept",
-            "Close",
-            "Get started",
-            "Skip for now",
-            "Scan QR Code",
-            "Log In",
-            "Switch Account",
-            "Settings",
-            "Language",
-            "View",
-            "Home",
-            "File",
-            "A1",
-            "Slide 1",
-            "Zoom In",
-            "Zoom Out",
-            "Viewer Mode",
-            "Zoom",
-            "登录",
-            "设置",
-            "切换账号",
-            "微信",
-            "Weixin",
-            "WeChat",
-        }
-        result["labels"] = sorted({c["name"] for c in controls} & expected)
+    if app == "wechat":
+        # Do not log the UI tree, QR data, strings from the user or screenshots.
+        names = ["Transfer files only", "Network proxy settings", "Close"]
+        result["labels"] = [name for name in names if any(c["name"] == name for c in controls)]
+        require(not result["dialog"] and not probe["canAct"], "expected read-only login window")
+        require(len(result["labels"]) == len(names), "unknown login window")
+        result["stage"] = "verify-available-controls"
+        checks = [
+            dict(app=app, source="control", role="button", name=n, enabled=True) for n in names
+        ]
+        task = call(
+            "winback_goal",
+            dict(
+                mode="client",
+                goal="Identify available pre-login controls without signing in",
+                scope=[dict(session=sid, read=True)],
+                checks=checks,
+            ),
+        )["task"]
+        task = call(
+            "winback_advance",
+            dict(
+                turn=task["turn"],
+                decision=dict(
+                    op="finish", plan=["Inspect controls"], summary="Checked login controls"
+                ),
+            ),
+        )["task"]
+        require(task["state"] == "complete" and task["actions"] == 0, "read-only checks failed")
+        result["checks_passed"] = sum(r["passed"] for r in task["verification"]["results"])
+        result["submissions"] = []
+        result["outcome"] = "verified-read-only"
+        return
+
+    if app in OFFICE:
         result["viewer_banner"] = any(
             "viewer mode" in c["name"].lower() or "view and print only" in c["name"].lower()
             for c in controls
         )
         result["fixture_title"] = "winback" in view["title"].lower()
-        if app == "wechat":
-            result["buttons"] = [
-                c["name"]
-                for c in controls
-                if c["role"] == "button" and re.fullmatch(r"[A-Za-z .-]{1,38}", c["name"])
-            ]
-        if app == "wechat":
-            require(not result["dialog"] and "Weixin" in result["labels"], "unexpected login page")
-            hits = [
-                c
-                for c in controls
-                if c["name"] == "Close" and "click" in c["actions"]
-            ]
-            require(len(hits) == 1, "no unambiguous pre-login close button")
-            act("click", hits[0])
-            time.sleep(1.2)
-            info = call("winback_windows", dict(session=sid))["inventory"]
-            result["settings_dialog"] = any(w["dialog"] for w in info["windows"])
-            result["proxy_title"] = "proxy" in info["title"].lower()
-            if result["settings_dialog"]:
-                return
-            after = inventory()
-            result["after_buttons"] = [
-                c["name"]
+        require(
+            result["viewer_banner"] and result["fixture_title"] and not result["dialog"],
+            "expected our document in Viewer Mode",
+        )
+        found = any("WB-Office-17" in c["name"] for c in controls)
+        for c in controls:
+            if not found and c["role"] == "document" and "read" in c["actions"]:
+                found = "WB-Office-17" in observe(ref=c["ref"])["text"]
+        result["uia_marker"] = found
+        tabs = [
+            c
+            for c in controls
+            if c["role"] == "page tab"
+            and c["name"] == "View"
+            and "select" in c["actions"]
+            and c.get("selected") is False
+        ]
+        require(len(tabs) == 1, "no unique View tab")
+        act("select", tabs[0])
+        after = inventory()
+        result["view_selected"] = (
+            sum(
+                c["role"] == "page tab" and c["name"] == "View" and c.get("selected") is True
                 for c in after
-                if c["role"] == "button" and re.fullmatch(r"[A-Za-z .-]{1,38}", c["name"])
-            ]
-            result["after_controls"] = len(after)
-            result["mode_label_changed"] = {
-                c["name"] for c in after if c["role"] == "label" and "transfer" in c["name"].lower()
-            } != {
-                c["name"]
-                for c in controls
-                if c["role"] == "label" and "transfer" in c["name"].lower()
-            }
-            result["visible_text_changed"] = {(c["role"], c["name"]) for c in after} != {
-                (c["role"], c["name"]) for c in controls
-            }
-        else:
-            found = any("WB-Office-17" in c["name"] for c in controls)
-            for c in controls:
-                if not found and c["role"] == "document" and "read" in c["actions"]:
-                    found = "WB-Office-17" in observe(ref=c["ref"])["text"]
-            result["uia_marker"] = found
-            tabs = [
-                c
-                for c in controls
-                if c["role"] == "page tab"
-                and c["name"] == "View"
-                and "select" in c["actions"]
-                and not c.get("selected")
-            ]
-            if not result["dialog"] and result["fixture_title"] and len(tabs) == 1:
-                act("select", tabs[0])
-                after = inventory()
-                result["view_selected"] = any(
-                    c["name"] == "View" and c.get("selected") for c in after
-                )
-        result["outcome"] = "observed" if controls else "no-controls"
+            )
+            == 1
+        )
         return
 
     def match(rows, op, name=None, automation_id=None):
@@ -288,11 +259,10 @@ def main():
                 "line": exc.__traceback__.tb_lineno,
             }
         print("LAB-result", json.dumps(row, sort_keys=True), flush=True)
-        if app in CORE:
-            try:
-                check(row, os.environ["WB_SWITCH"] == "true")
-            except (KeyError, ValueError, TypeError) as exc:
-                errors.append(f"{app} {exc}")
+        try:
+            check(row, os.environ["WB_SWITCH"] == "true")
+        except (KeyError, ValueError, TypeError) as exc:
+            errors.append(f"{app} {exc}")
     if errors or not sys.argv[1:]:
         raise SystemExit("Windows desktop checks failed. " + " | ".join(errors))
 

@@ -131,9 +131,9 @@ internal static class Programs
             }
             if(viewer && (!target.Title.ToLowerInvariant().Contains("winback") ||
                 !Grant.IsWindowEnabled(new IntPtr(target.Hwnd)))) throw new InvalidOperationException("viewer blocked");
-            target.CanAct=writable || app=="wechat" || (viewer && target.Title.ToLowerInvariant().Contains("winback"));
-            target.FollowTitle=writable || app=="wechat";
-            target.FollowDialogs=viewer || app=="wechat";
+            target.CanAct=writable || viewer;
+            target.FollowTitle=writable;
+            target.FollowDialogs=false;
             return target;
         }
     }

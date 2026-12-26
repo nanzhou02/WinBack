@@ -70,9 +70,19 @@ def check_foreground(f, switching):
 def check(row, switching):
     app = row["app"]
     require(app in CORE | OFFICE | WEIXIN, "unknown case")
-    require(row["outcome"] == "verified" and not row.get("issue"), "effect not verified")
-    require(row["controls"] > 0 and row["can_act"] and not row["dialog"], "unexpected window")
+    require(not row.get("issue") and row["controls"] > 0 and not row["dialog"], "unexpected window")
     check_foreground(row["foreground"], switching)
+    if app == "wechat":
+        require(
+            row["outcome"] == "verified-read-only"
+            and not row["can_act"]
+            and not row["submissions"]
+            and row["labels"] == ["Transfer files only", "Network proxy settings", "Close"]
+            and row["checks_passed"] == 3,
+            "Weixin read-only task failed",
+        )
+        return
+    require(row["outcome"] == "verified" and row["can_act"], "effect not verified")
     if app in CORE:
         require(row["readback"] is True, "text changed")
         wanted = ["set"]
@@ -83,12 +93,15 @@ def check(row, switching):
             require(row["form_controls"] is True, "checkbox or radio failed")
             wanted += ["toggle", "select"]
     elif app in OFFICE:
-        require(row["fixture_title"] and row["document_marker"], "wrong Office fixture")
+        require(
+            row["fixture_title"]
+            and row["viewer_banner"]
+            and row["document_marker"]
+            and row["native_marker"] == "verified",
+            "wrong Office fixture",
+        )
         require(row["view_selected"], "no Office tab change")
         wanted = ["select"]
-    else:
-        require(row["mode_changed"], "Weixin did not change mode")
-        wanted = ["click"]
     route = "win32-edit" if app == "notepad" else "uia"
     api = {
         "set": "EM_REPLACESEL" if app == "notepad" else "LegacyIAccessible.SetValue",
