@@ -101,6 +101,7 @@ def check(row, switching):
             "wrong Office fixture",
         )
         require(row["view_selected"], "no Office tab change")
+        require(row["file_unchanged"] is True, "Office file changed during a viewer operation")
         wanted = ["select"]
     route = "win32-edit" if app == "notepad" else "uia"
     api = {

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       packages:
-        description: Test Tencent Weixin on a fresh hosted VM instead of core tests
+        description: Check Tencent Weixin before signing in on a fresh hosted VM instead of the core suite
         type: boolean
         default: false
       viewer:
@@ -50,7 +50,7 @@ jobs:
       - name: Install the local broker's schema validator
         run: >-
           python -m pip install --disable-pip-version-check --only-binary=:all: jsonschema==4.26.0
-      - name: Check published, signed packages
+      - name: Verify packages and prepare selected applications
         env:
           WB_LAB: ${{ runner.environment }}
           WB_VIEWER: ${{ inputs.viewer }}

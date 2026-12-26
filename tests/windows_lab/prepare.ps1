@@ -37,7 +37,7 @@ try {
     }
     Write-Host "LAB-Weixin version=$($binary[0].VersionInfo.FileVersion)"
     New-Item -Type File -Path (Join-Path $work 'wx-ready') | Out-Null
-} catch { Write-Warning "LAB-Weixin $($_.Exception.Message)" }
+} catch { throw "Weixin preparation failed. $($_.Exception.Message)" }
 
 # SHA-256 from microsoft/winget-pkgs, Microsoft.Office 16.0.20527.20150.
 if ($env:WB_VIEWER -ne 'true') { return }
@@ -93,4 +93,4 @@ try {
         $app = Join-Path $env:ProgramFiles "Microsoft Office\root\Office16\$exe.EXE"
         if (Test-Path $app) { Write-Host "LAB-Office $exe $((Get-Item $app).VersionInfo.FileVersion)" }
     }
-} catch { Write-Warning "LAB-Office $($_.Exception.Message)" }
+} catch { throw "Office preparation failed. $($_.Exception.Message)" }

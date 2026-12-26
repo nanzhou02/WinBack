@@ -1,5 +1,6 @@
 """Run the production broker in an isolated, logged-in Windows runner."""
 
+import hashlib
 import json
 import os
 import shutil
@@ -250,7 +251,13 @@ def main():
     errors = []
     for app in sys.argv[1:]:
         try:
+            if app in OFFICE:
+                suffix = {"word": "docx", "excel": "xlsx", "powerpoint": "pptx"}[app]
+                fixture = work / ("winback." + suffix)
+                original = hashlib.sha256(fixture.read_bytes()).digest()
             row = run(app)
+            if app in OFFICE:
+                row["file_unchanged"] = original == hashlib.sha256(fixture.read_bytes()).digest()
         except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as exc:
             row = {
                 "app": app,
