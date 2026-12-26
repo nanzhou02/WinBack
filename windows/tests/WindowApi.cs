@@ -83,6 +83,13 @@ internal static class WindowApi {
         SetScenario(8);
         Expect(!anchor.ValidWindow(),"hidden root");
         Blocked(anchor,false,9);   // Native enumeration failure.
+        SetScenario(30);
+        Expect(anchor.Related(true).Length==0,"disabled transparent no-activate shadow");
+        for(int mode=31;mode<=37;mode++) {
+            SetScenario(mode);
+            Expect(anchor.Related(true).Single().Hwnd==44,"non-shadow popup remains visible "+mode);
+        }
+        Blocked(anchor,true,38);   // Foreign-process decorations are never accepted.
         SetScenario(0);
         anchor.Started++;
         Expect(!anchor.ValidWindow(),"recycled process ID");

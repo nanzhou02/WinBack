@@ -32,7 +32,7 @@ grep -Fxq 'Total: 201, failures: 0' "$testdir/results.txt"
 "$dotnet_bin" "$csc" -noconfig -nostdlib+ -nologo -langversion:5 -main:WindowApi \
     "-out:$testdir/WindowApi.dll" "${refs[@]}" tests/WindowApi.cs ./Common.cs ./NativeEdit.cs
 "$dotnet_bin" exec --runtimeconfig "$testdir/Runner.runtimeconfig.json" "$testdir/WindowApi.dll" | tee -a "$testdir/results.txt"
-grep -Fxq 'Window API: 39, failures: 0' "$testdir/results.txt"
+grep -Fxq 'Window API: 48, failures: 0' "$testdir/results.txt"
 if [[ -n "${WB_BROKER_PYTHON:-}" ]]; then
     export WB_DOTNET="$dotnet_bin" WB_RUNNER="$testdir/Runner.dll"
     printf '%s\n' '#!/usr/bin/env bash' 'exec "$WB_DOTNET" "$WB_RUNNER" "$@"' >"$testdir/adapter"
