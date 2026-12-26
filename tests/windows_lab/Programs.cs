@@ -10,7 +10,6 @@ using System.Windows.Automation;
 internal static class Programs
 {
     [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h,uint relation);
-    [DllImport("user32.dll",EntryPoint="GetWindowLongW")] static extern int Style(IntPtr h,int i);
     static string Env(string name) { return Environment.GetEnvironmentVariable(name); }
     static string Quote(string s) { return "\"" + s + "\""; }
 
@@ -81,7 +80,7 @@ internal static class Programs
                 break;
             case "wechat":
                 if(!File.Exists(Path.Combine(lab,"wx-ready"))) throw new InvalidOperationException("package not verified");
-                path=Path.Combine(lab,"wx","[3.9.12.57]","WeChat.exe");
+                path=Directory.GetFiles(Path.Combine(lab,"wx"),"Weixin.exe",SearchOption.AllDirectories).Single();
                 break;
             case "word":
                 path=Path.Combine(office,"WINWORD.EXE");
@@ -119,14 +118,6 @@ internal static class Programs
                     +" enabled="+Grant.IsWindowEnabled(new IntPtr(win.Hwnd))+" fixture="+win.Title.ToLowerInvariant().Contains("winback"));
             if(roots.Length!=1) throw new InvalidOperationException("root count="+roots.Length+" exited="+process.HasExited);
             var target=roots[0];
-            if(app=="wechat") {
-                foreach(var d in target.Related(true)) {
-                    var dh=new IntPtr(d.Hwnd);
-                    Console.WriteLine("WINDOW decoration class="+d.ClassName+" empty="+(d.Title=="")+
-                        " enabled="+Grant.IsWindowEnabled(dh)+" style="+Style(dh,-16).ToString("X8")+
-                        " ex="+Style(dh,-20).ToString("X8")+" leaf="+(GetWindow(dh,5)==IntPtr.Zero));
-                }
-            }
             Console.WriteLine("WINDOW active-at-start="+(Grant.GetForegroundWindow()==new IntPtr(target.Hwnd)));
             if(viewer && target.Title.ToLowerInvariant().Contains("winback") &&
                 !Grant.IsWindowEnabled(new IntPtr(target.Hwnd))) {
