@@ -53,7 +53,7 @@ internal sealed class Foreground : Form
     long lastKey, maxKeyGap;
     readonly Stopwatch clock = new Stopwatch();
     readonly System.Windows.Forms.Timer keys = new System.Windows.Forms.Timer { Interval=45 };
-    volatile bool stop, measuring;
+    volatile bool stop, measuring, acknowledged;
     IntPtr host;
     System.Drawing.Point point;
     uint sequence;
@@ -190,17 +190,23 @@ internal sealed class Foreground : Form
                 throw new InvalidOperationException("keyboard baseline failed sends="+expected.Length+
                     " received="+input.Text.Length+" lost="+lostFocus+" foreign="+foreignEvents);
             Grant.Publish(target);
+            int startKeys=letters, startSwitch=switches, startSamples=Volatile.Read(ref samples);
+            long started=clock.ElapsedMilliseconds;
             Console.WriteLine("READY " + Grant.Slot + " " + target.Pid);
             Console.Out.Flush();
-            new Thread(delegate() { Console.ReadLine(); stop=true; }) { IsBackground=true }.Start();
+            new Thread(delegate() { acknowledged=Console.ReadLine()=="stop"; stop=true; }) { IsBackground=true }.Start();
             while(!stop && clock.ElapsedMilliseconds<150000) Pump(20);
+            int activeKeys=letters-startKeys, activeSwitch=switches-startSwitch;
+            int activeSamples=Volatile.Read(ref samples)-startSamples;
+            long activeMs=clock.ElapsedMilliseconds-started;
             Pump(850); // include late focus changes after the response
             keys.Stop();
             Pump(150);
             measuring=false;
             monitor.Join();
             bool matched=input.Text==expected.ToString() && other.Text==second.ToString();
-            bool clean=stop && matched && letters>=10 && samples>10 && (!switching || switches>=1) &&
+            bool clean=acknowledged && matched && activeKeys>=1 && activeSamples>0 &&
+                (!switching || activeSwitch>=1) &&
                 wrongFront+foreignEvents+lostFocus+inputErrors+moved+clipboard+unknown==0;
             Console.WriteLine(new JavaScriptSerializer().Serialize(new {
                 clean=clean, elapsed_ms=clock.ElapsedMilliseconds, samples=samples, max_gap_ms=maxGap,
@@ -208,6 +214,7 @@ internal sealed class Foreground : Form
                 foreground_mismatches=wrongFront, foreign_events=foreignEvents, lost_focus=lostFocus,
                 pointer_changes=moved, clipboard_changes=clipboard, unknown=unknown, input_errors=inputErrors,
                 switching=switching, switches=switches, marker_pastes=pastes, key_events=letters, max_key_gap_ms=maxKeyGap,
+                task_keys=activeKeys, task_switches=activeSwitch, task_samples=activeSamples, task_ms=activeMs,
                 sent=expected.Length+second.Length, received=input.Text.Length+other.Text.Length, exact=matched
             }));
             return clean ? 0 : 1;
