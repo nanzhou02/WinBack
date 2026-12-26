@@ -1,6 +1,7 @@
 # Disposable GitHub runner only. Never use a consumer profile or a license key.
 $ErrorActionPreference = 'Stop'
-if ($env:WB_LAB -ne 'github-hosted' -or $env:GITHUB_ACTIONS -ne 'true') { throw 'Hosted runner only' }
+if ($env:WB_LAB -ne 'github-hosted' -or $env:GITHUB_ACTIONS -ne 'true' -or
+    $env:GITHUB_EVENT_NAME -ne 'workflow_dispatch' -or [IntPtr]::Size -ne 8) { throw 'Hosted runner only' }
 $work = Join-Path $env:RUNNER_TEMP 'wb-programs'
 New-Item -Type Directory -Path $work -ErrorAction Stop | Out-Null
 
@@ -39,9 +40,16 @@ try {
 } catch { Write-Warning "LAB-Weixin $($_.Exception.Message)" }
 
 # SHA-256 from microsoft/winget-pkgs, Microsoft.Office 16.0.20527.20150.
+if ($env:WB_VIEWER -ne 'true') { return }
 try {
     $setup = Get-SignedProgram 'https://officecdn.microsoft.com/pr/wsus/setup.exe' 'setup.exe' `
         'DAEA2A1C2BEEF16E88DDED58916B9C4D816FF247E76EE5EBB41C3810FEE16BE1' 'Microsoft Corporation'
+    # Microsoft Office16.admx L_ViewerMode, only on the fresh hosted VM.
+    $policy = 'HKLM:\Software\Policies\Microsoft\Office\16.0\Common\Licensing'
+    New-Item -Path $policy -Force | Out-Null
+    New-ItemProperty -Path $policy -Name ViewerMode -Value 1 -PropertyType DWord -Force | Out-Null
+    if ((Get-ItemPropertyValue $policy -Name ViewerMode) -ne 1) { throw 'Viewer mode unavailable' }
+    Write-Host 'LAB-Office ViewerMode=1 AutoActivate=0'
     $config = Join-Path $work 'office.xml'
     @'
 <Configuration>
@@ -59,13 +67,17 @@ try {
       <ExcludeApp ID="Teams" />
     </Product>
   </Add>
-  <Display Level="None" AcceptEULA="FALSE" />
+  <Display Level="None" AcceptEULA="TRUE" />
   <Property Name="AUTOACTIVATE" Value="0" />
 </Configuration>
 '@ | Set-Content -Encoding ASCII -LiteralPath $config
     $proc = Start-Process -FilePath $setup -ArgumentList @('/configure', ('"' + $config + '"')) -PassThru
     if (!$proc.WaitForExit(300000)) { throw 'Setup timeout' }
     Write-Host "LAB-Office setup=$($proc.ExitCode)"
+    if ($proc.ExitCode -ne 0 -or (Get-ItemPropertyValue $policy -Name ViewerMode) -ne 1) {
+        throw 'Viewer setup failed'
+    }
+    New-Item -Type File -Path (Join-Path $work 'office-ready') | Out-Null
     foreach ($exe in @('WINWORD', 'EXCEL', 'POWERPNT')) {
         $app = Join-Path $env:ProgramFiles "Microsoft Office\root\Office16\$exe.EXE"
         if (Test-Path $app) { Write-Host "LAB-Office $exe $((Get-Item $app).VersionInfo.FileVersion)" }

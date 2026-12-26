@@ -20,6 +20,9 @@ internal static class Programs
         string path, args="";
         bool writable=false;
         Directory.CreateDirectory(lab);
+        bool viewer=app=="word" || app=="excel" || app=="powerpoint";
+        if(viewer && !File.Exists(Path.Combine(lab,"office-ready")))
+            throw new InvalidOperationException("Office viewer not prepared");
         switch(app) {
             case "chrome":
             case "chrome-app":
@@ -62,7 +65,7 @@ internal static class Programs
         // A GUI child must not retain the lab's redirected stdin/stdout pipes.
         var start=new ProcessStartInfo(path,args) {UseShellExecute=true, WorkingDirectory=Path.GetDirectoryName(path)};
         using(var process=Process.Start(start)) {
-            Thread.Sleep(writable ? 2400 : 9000);
+            Thread.Sleep(writable ? 2400 : viewer ? 9000 : 21500);
             Grant[] matches, roots;
             int waits=0;
             do {
@@ -80,7 +83,7 @@ internal static class Programs
             var target=roots[0];
             target.CanAct=writable;
             target.FollowTitle=writable;
-            target.FollowDialogs=app=="word" || app=="excel" || app=="powerpoint";
+            target.FollowDialogs=viewer;
             return target;
         }
     }

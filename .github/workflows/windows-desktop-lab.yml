@@ -3,7 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       packages:
-        description: Include Tencent Weixin and Office on a fresh hosted VM
+        description: Test Tencent Weixin on a fresh hosted VM instead of core tests
+        type: boolean
+        default: false
+      viewer:
+        description: I accept the Microsoft 365 Apps license for Viewer Mode only on this disposable VM (requires packages)
         type: boolean
         default: false
 
@@ -36,6 +40,7 @@ jobs:
       - name: Check published, signed packages
         env:
           WB_LAB: ${{ runner.environment }}
+          WB_VIEWER: ${{ inputs.viewer }}
         if: inputs.packages
         shell: powershell
         run: .\tests\windows_lab\prepare.ps1
@@ -58,13 +63,13 @@ jobs:
         timeout-minutes: 2
         run: python -B tests/windows_lab/exercise.py wechat
       - name: Create local Office fixtures
-        if: inputs.packages
+        if: inputs.packages && inputs.viewer
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: python-pptx==1.0.2 python-docx==1.2.0 openpyxl==3.1.5
           python -B tests/windows_lab/fixtures.py
       - name: Examine Office without signing in
         env:
           WB_LAB: ${{ runner.environment }}
-        if: inputs.packages
+        if: inputs.packages && inputs.viewer
         timeout-minutes: 4
         run: python -B tests/windows_lab/exercise.py word excel powerpoint

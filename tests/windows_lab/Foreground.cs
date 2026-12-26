@@ -138,8 +138,10 @@ internal sealed class Foreground : Form
             var monitor=new Thread(Sample) { IsBackground=true };
             monitor.Start();
             keys.Start();
-            Pump(500);
-            if(input.Text.Length<3 || inputErrors!=0) throw new InvalidOperationException("keyboard baseline failed");
+            Pump(700);
+            if(input.Text.Length<3 || inputErrors!=0 || lostFocus!=0 || foreignEvents!=0)
+                throw new InvalidOperationException("keyboard baseline failed sends="+expected.Length+
+                    " received="+input.Text.Length+" lost="+lostFocus+" foreign="+foreignEvents);
             Grant.Publish(target);
             Console.WriteLine("READY " + Grant.Slot + " " + target.Pid);
             Console.Out.Flush();

@@ -71,6 +71,15 @@ def exercise(app, slot, pid, result):
             "Switch Account",
             "Settings",
             "Language",
+            "View",
+            "Home",
+            "File",
+            "A1",
+            "Slide 1",
+            "Zoom In",
+            "Zoom Out",
+            "Viewer Mode",
+            "Zoom",
             "登录",
             "设置",
             "切换账号",
@@ -79,6 +88,8 @@ def exercise(app, slot, pid, result):
             "WeChat",
         }
         result["labels"] = sorted({c["name"] for c in controls} & expected)
+        result["viewer_banner"] = any("viewer mode" in c["name"].lower() for c in controls)
+        result["fixture_title"] = "winback" in view["title"].lower()
         if app != "wechat":
             found = any("WB-Office-17" in c["name"] for c in controls)
             for c in controls:
