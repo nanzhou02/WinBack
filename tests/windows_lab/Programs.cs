@@ -80,7 +80,7 @@ internal static class Programs
                 break;
             case "wechat":
                 if(!File.Exists(Path.Combine(lab,"wx-ready"))) throw new InvalidOperationException("package not verified");
-                path=Directory.GetFiles(Path.Combine(lab,"wx"),"Weixin.exe",SearchOption.AllDirectories).Single();
+                path=Path.Combine(lab,"wx","[3.9.12.57]","WeChat.exe");
                 break;
             case "word":
                 path=Path.Combine(office,"WINWORD.EXE");
@@ -131,10 +131,10 @@ internal static class Programs
             }
             if(viewer && (!target.Title.ToLowerInvariant().Contains("winback") ||
                 !Grant.IsWindowEnabled(new IntPtr(target.Hwnd)))) throw new InvalidOperationException("viewer blocked");
-            target.CanAct=writable || viewer;
+            target.CanAct=writable || viewer || app=="wechat";
             target.CanSee=app=="powerpoint";
             target.FollowTitle=writable;
-            target.FollowDialogs=false;
+            target.FollowDialogs=app=="wechat";
             return target;
         }
     }

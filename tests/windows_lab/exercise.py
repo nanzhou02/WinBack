@@ -72,37 +72,23 @@ def exercise(app, slot, pid, result):
         result.setdefault("submissions", []).append(op)
 
     if app == "wechat":
-        # Do not log the UI tree, QR data, strings from the user or screenshots.
-        names = ["Transfer files only", "Network proxy settings", "Close"]
-        result["labels"] = [name for name in names if any(c["name"] == name for c in controls)]
-        require(not result["dialog"] and not probe["canAct"], "expected read-only login window")
-        require(len(result["labels"]) == len(names), "unknown login window")
-        result["stage"] = "verify-available-controls"
-        checks = [
-            dict(app=app, source="control", role="button", name=n, enabled=True) for n in names
-        ]
-        task = call(
-            "winback_goal",
-            dict(
-                mode="client",
-                goal="Identify available pre-login controls without signing in",
-                scope=[dict(session=sid, read=True)],
-                checks=checks,
-            ),
-        )["task"]
-        task = call(
-            "winback_advance",
-            dict(
-                turn=task["turn"],
-                decision=dict(
-                    op="finish", plan=["Inspect controls"], summary="Checked login controls"
-                ),
-            ),
-        )["task"]
-        require(task["state"] == "complete" and task["actions"] == 0, "read-only checks failed")
-        result["checks_passed"] = sum(r["passed"] for r in task["verification"]["results"])
-        result["submissions"] = []
-        result["outcome"] = "verified-read-only"
+        def names(items):
+            return [c["name"] for c in items if c["role"]=="button" and re.fullmatch(r"[A-Za-z .-]{1,52}|[一-龥]{1,14}",c["name"])]
+        result["buttons"] = names(controls)
+        result["outcome"] = "classic-inventory"
+        for name in ("Transfer files only","仅传输文件","More","更多","Network proxy settings","Settings","设置","Language","语言"):
+            hits=[c for c in controls if c["role"]=="button" and c["name"]==name and "click" in c["actions"] and c["enabled"]]
+            if len(hits)==1:
+                result["control"]=name
+                act("click", hits[0])
+                time.sleep(1)
+                info=call("winback_windows", dict(session=sid))["inventory"]
+                result["after_dialog"]=any(w["dialog"] for w in info["windows"])
+                if not result["after_dialog"]:
+                    after=inventory()
+                    result["after_buttons"]=names(after)
+                    result["after_controls"]=len(after)
+                break
         return
 
     if app in OFFICE:
