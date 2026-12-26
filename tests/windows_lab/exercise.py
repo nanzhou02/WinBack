@@ -249,6 +249,9 @@ def run(app):
             host.stdin.flush()
             result["foreground"] = json.loads(host.stdout.readline())
             marker = result["foreground"].pop("office_marker", None)
+            related = result["foreground"].pop("related", None)
+            if related is not None:
+                result["related"] = related
             if marker is not None:
                 result["native_marker"] = marker
                 result["document_marker"] = result.get("uia_marker", False) or marker == "verified"

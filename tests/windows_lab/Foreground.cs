@@ -2,6 +2,7 @@
 // user, never part of WinBack.exe or Panel.exe. The target gets no keystrokes.
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -200,6 +201,19 @@ internal sealed class Foreground : Form
             int activeSamples=Volatile.Read(ref samples)-startSamples;
             long activeMs=clock.ElapsedMilliseconds-started;
             string marker=null;
+            object related=null;
+            if(acknowledged && app=="wechat") {
+                // A Qt settings sheet can be a second, independent top-level.
+                // Count only this synthetic instance; never capture its pixels.
+                var windows=Grant.Windows().Where(w=>w.Pid==target.Pid &&
+                    w.Started==target.Started && w.ValidWindow()).ToArray();
+                related=new {
+                    count=windows.Length, original=windows.Any(w=>w.Hwnd==target.Hwnd),
+                    proxy=windows.Count(w=>w.Title.ToLowerInvariant().Contains("proxy")),
+                    settings=windows.Count(w=>w.Title.ToLowerInvariant().Contains("settings")),
+                    enabled=Grant.IsWindowEnabled(new IntPtr(target.Hwnd))
+                };
+            }
             if(acknowledged && (app=="word" || app=="excel" || app=="powerpoint")) {
                 var inspector=new Thread(delegate() { marker=OfficeFixture.Verify(target,app); });
                 inspector.SetApartmentState(ApartmentState.STA);
@@ -224,7 +238,7 @@ internal sealed class Foreground : Form
                 pointer_changes=moved, clipboard_changes=clipboard, unknown=unknown, input_errors=inputErrors,
                 switching=switching, switches=switches, marker_pastes=pastes, key_events=letters, max_key_gap_ms=maxKeyGap,
                 task_keys=activeKeys, task_switches=activeSwitch, task_samples=activeSamples, task_ms=activeMs,
-                office_marker=marker,
+                office_marker=marker, related=related,
                 sent=expected.Length+second.Length, received=input.Text.Length+other.Text.Length, exact=matched
             }));
             return clean ? 0 : 1;
